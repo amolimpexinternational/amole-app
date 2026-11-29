@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../constants/app_colors.dart';
-import 'welcome_screen.dart';
+import 'onboarding_screen.dart'; // ✅ नवीन इम्पोर्ट जोडला
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -29,11 +29,13 @@ class _SplashScreenState extends State<SplashScreen>
       CurvedAnimation(parent: _controller, curve: Curves.easeOutBack),
     );
     _controller.forward();
+    
+    // ✅ इथे ३ सेकंदानंतर नवीन OnboardingScreen ला पाठवले आहे
     Future.delayed(const Duration(seconds: 3), () {
       if (mounted) {
         Navigator.pushReplacement(
           context,
-          MaterialPageRoute(builder: (_) => const WelcomeScreen()),
+          MaterialPageRoute(builder: (_) => const OnboardingScreen()), // इथे बदल केला
         );
       }
     });
@@ -70,7 +72,7 @@ class _SplashScreenState extends State<SplashScreen>
                     height: 164,
                     decoration: BoxDecoration(
                       color: AppColors.white,
-                      shape: BoxShape.circle, // ✅ गोल
+                      shape: BoxShape.circle,
                       boxShadow: [
                         BoxShadow(
                           color: Colors.black.withOpacity(0.25),
