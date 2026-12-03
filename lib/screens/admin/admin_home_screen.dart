@@ -19,6 +19,7 @@ import 'admin_send_notification_screen.dart';
 import 'admin_settlement_screen.dart';
 import 'admin_live_ads_screen.dart';
 import 'admin_settings_screen.dart'; // ✅ नवीन इम्पोर्ट
+import 'admin_kyc_lookup_screen.dart'; // ✅ नवीन इम्पोर्ट
 import '../buyer/promoter_catalog_screen.dart';
 
 class AdminHomeScreen extends StatefulWidget {
@@ -74,7 +75,11 @@ class _AdminDashboard extends StatelessWidget {
           Container(
             padding: const EdgeInsets.fromLTRB(16, 48, 16, 20),
             decoration: const BoxDecoration(
-              gradient: LinearGradient(colors: [AppColors.royalBlue, AppColors.primaryBlue], begin: Alignment.topLeft, end: Alignment.bottomRight),
+              gradient: LinearGradient(
+                colors: [AppColors.royalBlue, AppColors.primaryBlue],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -82,32 +87,45 @@ class _AdminDashboard extends StatelessWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text('नमस्कार, Admin! 👋', style: TextStyle(color: Colors.white70, fontSize: 13)),
-                      Text('AMOLE Admin Panel', style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold)),
-                    ]),
-                    Row(children: [
-                      GestureDetector(
-                        onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AdminWalletScreen())),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                          decoration: BoxDecoration(color: Colors.green.shade600, borderRadius: BorderRadius.circular(20)),
-                          child: const Row(children: [
-                            Icon(Icons.currency_rupee, color: Colors.white, size: 16),
-                            SizedBox(width: 4),
-                            Text('₹0', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13)),
-                          ]),
+                    const Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('नमस्कार, Admin! 👋', style: TextStyle(color: Colors.white70, fontSize: 13)),
+                        Text('AMOLE Admin Panel', style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold)),
+                      ],
+                    ),
+                    Row(
+                      children: [
+                        GestureDetector(
+                          onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AdminWalletScreen())),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                            decoration: BoxDecoration(color: Colors.green.shade600, borderRadius: BorderRadius.circular(20)),
+                            child: const Row(
+                              children: [
+                                Icon(Icons.currency_rupee, color: Colors.white, size: 16),
+                                SizedBox(width: 4),
+                                Text('₹0', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13)),
+                              ],
+                            ),
+                          ),
                         ),
-                      ),
-                      const SizedBox(width: 6),
-                      // ✅ नवीन सेटिंग्ज बटन
-                      IconButton(
-                        icon: const Icon(Icons.settings_outlined, color: Colors.white),
-                        onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AdminSettingsScreen())),
-                      ),
-                      IconButton(icon: const Icon(Icons.notifications_outlined, color: Colors.white), onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AdminNotificationScreen()))),
-                      IconButton(icon: const Icon(Icons.account_circle_outlined, color: Colors.white), onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AdminProfileScreen()))),
-                    ]),
+                        const SizedBox(width: 6),
+                        // ✅ Settings Icon
+                        IconButton(
+                          icon: const Icon(Icons.settings_outlined, color: Colors.white),
+                          onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AdminSettingsScreen())),
+                        ),
+                        IconButton(
+                          icon: const Icon(Icons.notifications_outlined, color: Colors.white),
+                          onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AdminNotificationScreen())),
+                        ),
+                        IconButton(
+                          icon: const Icon(Icons.account_circle_outlined, color: Colors.white),
+                          onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AdminProfileScreen())),
+                        ),
+                      ],
+                    ),
                   ],
                 ),
                 const SizedBox(height: 12),
@@ -117,11 +135,13 @@ class _AdminDashboard extends StatelessWidget {
                   child: const Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Row(children: [
-                        Icon(Icons.corporate_fare, color: Colors.white, size: 18),
-                        SizedBox(width: 8),
-                        Text('संपूर्ण भारत — सर्व टेरिटरी', style: TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold)),
-                      ]),
+                      Row(
+                        children: [
+                          Icon(Icons.corporate_fare, color: Colors.white, size: 18),
+                          SizedBox(width: 8),
+                          Text('संपूर्ण भारत — सर्व टेरिटरी', style: TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold)),
+                        ],
+                      ),
                       Text('AM-ADMIN-000001', style: TextStyle(color: Colors.white70, fontSize: 11)),
                     ],
                   ),
@@ -140,12 +160,14 @@ class _AdminDashboard extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
               height: 48,
               decoration: BoxDecoration(color: Colors.orange.shade50, borderRadius: BorderRadius.circular(10), border: Border.all(color: Colors.orange.shade200)),
-              child: Row(children: [
-                Icon(Icons.warning_amber_outlined, color: Colors.orange.shade700, size: 20),
-                const SizedBox(width: 10),
-                Expanded(child: Text('Franchise/CP कडून Approvals प्रतीक्षेत', style: TextStyle(color: Colors.orange.shade800, fontWeight: FontWeight.bold, fontSize: 13))),
-                Text('बघा →', style: TextStyle(color: Colors.orange.shade700, fontWeight: FontWeight.bold)),
-              ]),
+              child: Row(
+                children: [
+                  Icon(Icons.warning_amber_outlined, color: Colors.orange.shade700, size: 20),
+                  const SizedBox(width: 10),
+                  Expanded(child: Text('Franchise/CP कडून Approvals प्रतीक्षेत', style: TextStyle(color: Colors.orange.shade800, fontWeight: FontWeight.bold, fontSize: 13))),
+                  Text('बघा →', style: TextStyle(color: Colors.orange.shade700, fontWeight: FontWeight.bold)),
+                ],
+              ),
             ),
           ),
 
@@ -202,6 +224,13 @@ class _AdminDashboard extends StatelessWidget {
                   onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AdminSettingsScreen())),
                 ),
                 _quickActionTile(
+                  icon: Icons.person_search,
+                  label: 'Mobile Search (KYC)',
+                  subtitle: 'मोबाईल नंबरने कोणत्याही युजरची माहिती शोधा',
+                  color: Colors.blue,
+                  onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AdminKycLookupScreen())),
+                ),
+                _quickActionTile(
                   icon: Icons.workspace_premium,
                   label: 'प्रमोटर कॅटलॉग',
                   subtitle: 'सर्व प्रमोटर आणि कॅटलॉग बघा',
@@ -238,13 +267,16 @@ class _AdminDashboard extends StatelessWidget {
     );
   }
 
-  // === बाकीचे मेथड्स (Income Detail, Weekly Market, Quick Action, KPI) जसे होते तसेच आहेत ===
+  // === Income Detail Dialog ===
   void _showIncomeDetail(BuildContext context) {
     DateTime? selectedDate;
+
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setSheetState) => DraggableScrollableSheet(
           initialChildSize: 0.8,
@@ -256,7 +288,11 @@ class _AdminDashboard extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: const BoxDecoration(
-                  gradient: LinearGradient(colors: [AppColors.primaryBlue, AppColors.royalBlue], begin: Alignment.topLeft, end: Alignment.bottomRight),
+                  gradient: LinearGradient(
+                    colors: [AppColors.primaryBlue, AppColors.royalBlue],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
                   borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
                 ),
                 child: Row(
@@ -294,15 +330,26 @@ class _AdminDashboard extends StatelessWidget {
                     const SizedBox(height: 16),
                     OutlinedButton.icon(
                       onPressed: () async {
-                        final picked = await showDatePicker(context: ctx, initialDate: DateTime.now(), firstDate: DateTime(2024), lastDate: DateTime.now());
+                        final picked = await showDatePicker(
+                          context: ctx,
+                          initialDate: DateTime.now(),
+                          firstDate: DateTime(2024),
+                          lastDate: DateTime.now(),
+                        );
                         if (picked != null) setSheetState(() => selectedDate = picked);
                       },
                       icon: const Icon(Icons.calendar_today, color: AppColors.primaryBlue, size: 18),
                       label: Text(
-                        selectedDate == null ? 'तारीख निवडा — विशिष्ट दिवसाचे उत्पन्न बघा' : '${selectedDate!.day}/${selectedDate!.month}/${selectedDate!.year} — ₹8,250',
+                        selectedDate == null
+                            ? 'तारीख निवडा — विशिष्ट दिवसाचे उत्पन्न बघा'
+                            : '${selectedDate!.day}/${selectedDate!.month}/${selectedDate!.year} — ₹8,250',
                         style: const TextStyle(color: AppColors.primaryBlue),
                       ),
-                      style: OutlinedButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 14), side: const BorderSide(color: AppColors.primaryBlue), minimumSize: const Size(double.infinity, 44)),
+                      style: OutlinedButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(vertical: 14),
+                        side: const BorderSide(color: AppColors.primaryBlue),
+                        minimumSize: const Size(double.infinity, 44),
+                      ),
                     ),
                     const SizedBox(height: 20),
                     const Text('स्रोत-निहाय विभाजन', style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: AppColors.textDark)),
@@ -314,7 +361,11 @@ class _AdminDashboard extends StatelessWidget {
                     const Divider(height: 24),
                     Container(
                       padding: const EdgeInsets.all(14),
-                      decoration: BoxDecoration(color: Colors.green.shade50, borderRadius: BorderRadius.circular(10), border: Border.all(color: Colors.green.shade200)),
+                      decoration: BoxDecoration(
+                        color: Colors.green.shade50,
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(color: Colors.green.shade200),
+                      ),
                       child: const Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
@@ -336,7 +387,11 @@ class _AdminDashboard extends StatelessWidget {
   Widget _incomeCard(String label, String amount, Color color) {
     return Container(
       padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(color: color.withValues(alpha: 0.08), borderRadius: BorderRadius.circular(10), border: Border.all(color: color.withValues(alpha: 0.3))),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: color.withValues(alpha: 0.3)),
+      ),
       child: Column(
         children: [
           Text(label, style: const TextStyle(fontSize: 11, color: AppColors.textLight)),
@@ -351,7 +406,11 @@ class _AdminDashboard extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(10), border: Border.all(color: Colors.grey.shade200)),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: Colors.grey.shade200),
+      ),
       child: Row(
         children: [
           CircleAvatar(radius: 18, backgroundColor: color.withValues(alpha: 0.12), child: Icon(icon, color: color, size: 18)),
@@ -363,6 +422,7 @@ class _AdminDashboard extends StatelessWidget {
     );
   }
 
+  // === Weekly Market Products Dialog ===
   void _showWeeklyMarketDetails(BuildContext context) {
     final products = [
       {'name': 'हातमाग साडी', 'seller': 'सुनीता जाधव', 'price': '₹1,200', 'district': 'पुणे', 'category': 'कपडे'},
@@ -387,7 +447,11 @@ class _AdminDashboard extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(16),
               decoration: const BoxDecoration(
-                gradient: LinearGradient(colors: [Color(0xFF00897B), Color(0xFF26C6DA)], begin: Alignment.topLeft, end: Alignment.bottomRight),
+                gradient: LinearGradient(
+                  colors: [Color(0xFF00897B), Color(0xFF26C6DA)],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
                 borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
               ),
               child: Row(
@@ -443,13 +507,15 @@ class _AdminDashboard extends StatelessWidget {
                               const SizedBox(height: 2),
                               Text('🏪 ${p['seller']}', style: const TextStyle(fontSize: 12, color: AppColors.textLight)),
                               const SizedBox(height: 2),
-                              Row(children: [
-                                Icon(Icons.location_on, size: 11, color: Colors.grey.shade500),
-                                const SizedBox(width: 2),
-                                Text(p['district'] as String, style: const TextStyle(fontSize: 11, color: AppColors.textLight)),
-                                const SizedBox(width: 8),
-                                Container(padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1), decoration: BoxDecoration(color: Colors.grey.shade100, borderRadius: BorderRadius.circular(4)), child: Text(p['category'] as String, style: const TextStyle(fontSize: 10, color: AppColors.textLight))),
-                              ]),
+                              Row(
+                                children: [
+                                  Icon(Icons.location_on, size: 11, color: Colors.grey.shade500),
+                                  const SizedBox(width: 2),
+                                  Text(p['district'] as String, style: const TextStyle(fontSize: 11, color: AppColors.textLight)),
+                                  const SizedBox(width: 8),
+                                  Container(padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1), decoration: BoxDecoration(color: Colors.grey.shade100, borderRadius: BorderRadius.circular(4)), child: Text(p['category'] as String, style: const TextStyle(fontSize: 10, color: AppColors.textLight))),
+                                ],
+                              ),
                             ],
                           ),
                         ),
