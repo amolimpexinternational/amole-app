@@ -1,5 +1,6 @@
-
+import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 import '../../constants/app_colors.dart';
 
 class AdminAddSellerScreen extends StatefulWidget {
@@ -12,66 +13,106 @@ class AdminAddSellerScreen extends StatefulWidget {
 class _AdminAddSellerScreenState extends State<AdminAddSellerScreen> {
   final _formKey = GlobalKey<FormState>();
 
-  final _shopNameController = TextEditingController();
-  final _ownerNameController = TextEditingController();
-  final _mobileController = TextEditingController();
-  final _pincodeController = TextEditingController();
-
+  // --- हायरार्की (CP & Franchise) ---
   String? _selectedChannelPartner;
   String? _selectedFranchise;
 
-  // Stage 2: Demo Channel Partners
+  // --- मूलभूत माहिती ---
+  final _shopNameController = TextEditingController();
+  final _ownerNameController = TextEditingController();
+  final _mobileController = TextEditingController();
+  String _selectedCategory = 'किराणा';
+  String _selectedPlan = 'Free Plan';
+
+  // --- पत्ता व लोकेशन ---
+  final _pincodeController = TextEditingController();
+  final _addressController = TextEditingController();
+  final _stateController = TextEditingController();
+  final _districtController = TextEditingController();
+  final _talukaController = TextEditingController();
+  String _gpsLocation = '';
+
+  // --- KYC माहिती ---
+  final _aadhaarController = TextEditingController();
+  final _panController = TextEditingController();
+  final _bankAccController = TextEditingController();
+  final _ifscController = TextEditingController();
+
+  // --- फोटो अपलोड ---
+  File? _shopPhoto;
+  File? _aadhaarPhoto;
+  File? _panPhoto;
+
+  // --- शोध कीवर्ड ---
+  final _keywordsController = TextEditingController();
+
+  // Stage 2: Demo Data
   final List<Map<String, String>> _channelPartners = [
-    {
-      'id': 'CP-001',
-      'name': 'अमोल देशमुख',
-      'mobile': '9876543210',
-    },
-    {
-      'id': 'CP-002',
-      'name': 'संजय पाटील',
-      'mobile': '9876543211',
-    },
-    {
-      'id': 'CP-003',
-      'name': 'राजेश शिंदे',
-      'mobile': '9876543212',
-    },
+    {'id': 'CP-001', 'name': 'अमोल देशमुख', 'mobile': '9876543210'},
+    {'id': 'CP-002', 'name': 'संजय पाटील', 'mobile': '9876543211'},
   ];
 
-  // Stage 2: Demo Franchise list with CP mapping
   final List<Map<String, String>> _franchises = [
-    {
-      'id': 'FR-001',
-      'name': 'नाशिक फ्रँचायझी',
-      'cpId': 'CP-001',
-    },
-    {
-      'id': 'FR-002',
-      'name': 'पुणे फ्रँचायझी',
-      'cpId': 'CP-001',
-    },
-    {
-      'id': 'FR-003',
-      'name': 'मुंबई फ्रँचायझी',
-      'cpId': 'CP-002',
-    },
-    {
-      'id': 'FR-004',
-      'name': 'औरंगाबाद फ्रँचायझी',
-      'cpId': 'CP-003',
-    },
+    {'id': 'FR-001', 'name': 'नाशिक फ्रँचायझी', 'cpId': 'CP-001'},
+    {'id': 'FR-002', 'name': 'पुणे फ्रँचायझी', 'cpId': 'CP-001'},
+    {'id': 'FR-003', 'name': 'मुंबई फ्रँचायझी', 'cpId': 'CP-002'},
   ];
+
+  final List<String> _categories = ['किराणा', 'भाजीपाला', 'मेडिकल', 'कपडे', 'खाद्यपदार्थ', 'इलेक्ट्रॉनिक्स'];
+  final List<String> _plans = ['Free Plan', 'Plan 2 (₹499 / 5 months)', 'Plan 3 (₹999 / 1 year)', 'Plan 4 (₹1500 / 1 year)'];
 
   List<Map<String, String>> get _filteredFranchises {
-    if (_selectedChannelPartner == null) {
-      return [];
+    if (_selectedChannelPartner == null) return [];
+    return _franchises.where((f) => f['cpId'] == _selectedChannelPartner).toList();
+  }
+
+  Future<void> _pickImage(String type) async {
+    final picker = ImagePicker();
+    final pickedFile = await picker.pickImage(source: ImageSource.gallery, imageQuality: 70);
+    if (pickedFile != null) {
+      setState(() {
+        if (type == 'shop') _shopPhoto = File(pickedFile.path);
+        if (type == 'aadhaar') _aadhaarPhoto = File(pickedFile.path);
+        if (type == 'pan') _panPhoto = File(pickedFile.path);
+      });
+    }
+  }
+
+  void _getGpsLocation() {
+    // Stage 3: Geolocator वापरून खरे लोकेशन घ्यावे लागेल. सध्या फक्त डेमो.
+    setState(() {
+      _gpsLocation = '18.5204° N, 73.8567° E (हवेली, पुणे)';
+    });
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('✅ GPS लोकेशन मिळालं (Demo)')),
+    );
+  }
+
+  void _addSeller() {
+    if (!_formKey.currentState!.validate()) return;
+
+    if (_selectedChannelPartner == null || _selectedFranchise == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('कृपया CP आणि Franchise निवडा'), backgroundColor: Colors.red),
+      );
+      return;
     }
 
-    return _franchises
-        .where((franchise) =>
-            franchise['cpId'] == _selectedChannelPartner)
-        .toList();
+    if (_shopPhoto == null || _aadhaarPhoto == null || _panPhoto == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('कृपया सर्व फोटो अपलोड करा'), backgroundColor: Colors.red),
+      );
+      return;
+    }
+
+    // TODO: Stage 3 - Save to Supabase
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('✅ नवीन Seller संपूर्ण KYC सह जोडला गेला! (Demo)'),
+        backgroundColor: Colors.green,
+      ),
+    );
+    Navigator.pop(context);
   }
 
   @override
@@ -80,39 +121,23 @@ class _AdminAddSellerScreenState extends State<AdminAddSellerScreen> {
     _ownerNameController.dispose();
     _mobileController.dispose();
     _pincodeController.dispose();
+    _addressController.dispose();
+    _stateController.dispose();
+    _districtController.dispose();
+    _talukaController.dispose();
+    _aadhaarController.dispose();
+    _panController.dispose();
+    _bankAccController.dispose();
+    _ifscController.dispose();
+    _keywordsController.dispose();
     super.dispose();
-  }
-
-  void _addSeller() {
-    if (!_formKey.currentState!.validate()) return;
-
-    final selectedCP = _channelPartners.firstWhere(
-      (cp) => cp['id'] == _selectedChannelPartner,
-    );
-
-    final selectedFranchise = _franchises.firstWhere(
-      (franchise) => franchise['id'] == _selectedFranchise,
-    );
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          '${_shopNameController.text.trim()} Seller म्हणून जोडला गेला. '
-          'CP: ${selectedCP['name']}, '
-          'Franchise: ${selectedFranchise['name']}',
-        ),
-        duration: const Duration(seconds: 3),
-      ),
-    );
-
-    Navigator.pop(context);
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('नवीन Seller जोडा'),
+        title: const Text('नवीन Seller जोडा (Admin)'),
         backgroundColor: AppColors.primaryBlue,
         foregroundColor: Colors.white,
       ),
@@ -121,285 +146,188 @@ class _AdminAddSellerScreenState extends State<AdminAddSellerScreen> {
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            _label('दुकानाचे नाव'),
-            TextFormField(
-              controller: _shopNameController,
-              decoration: _inputDecoration('उदा. पाटील किराणा स्टोअर'),
-              validator: (v) {
-                if (v == null || v.trim().isEmpty) {
-                  return 'दुकानाचे नाव टाका';
-                }
-                return null;
-              },
-            ),
-
-            const SizedBox(height: 14),
-
-            _label('मालकाचे नाव'),
-            TextFormField(
-              controller: _ownerNameController,
-              decoration: _inputDecoration('मालकाचे नाव'),
-              validator: (v) {
-                if (v == null || v.trim().isEmpty) {
-                  return 'मालकाचे नाव टाका';
-                }
-                return null;
-              },
-            ),
-
-            const SizedBox(height: 14),
-
-            _label('मोबाईल नंबर'),
-            TextFormField(
-              controller: _mobileController,
-              keyboardType: TextInputType.phone,
-              maxLength: 10,
-              decoration: _inputDecoration('10 अंकी मोबाईल नंबर'),
-              validator: (v) {
-                if (v == null || !RegExp(r'^[0-9]{10}$').hasMatch(v)) {
-                  return 'योग्य 10 अंकी मोबाईल नंबर टाका';
-                }
-                return null;
-              },
-            ),
-
-            const SizedBox(height: 14),
-
-            _label('पिनकोड'),
-            TextFormField(
-              controller: _pincodeController,
-              keyboardType: TextInputType.number,
-              maxLength: 6,
-              decoration: _inputDecoration('6 अंकी पिनकोड'),
-              validator: (v) {
-                if (v == null || !RegExp(r'^[0-9]{6}$').hasMatch(v)) {
-                  return 'योग्य 6 अंकी पिनकोड टाका';
-                }
-                return null;
-              },
-            ),
-
-            const SizedBox(height: 14),
-
-            _label('संबंधित Channel Partner (CP)'),
+            // === १. हायरार्की (CP & Franchise) ===
+            _sectionTitle('१. हायरार्की (CP & Franchise)'),
+            _label('Channel Partner निवडा *'),
             DropdownButtonFormField<String>(
               initialValue: _selectedChannelPartner,
               isExpanded: true,
-              decoration: _inputDecoration('Channel Partner निवडा'),
-              items: _channelPartners.map((cp) {
-                return DropdownMenuItem<String>(
-                  value: cp['id'],
-                  child: Text(
-                    '${cp['name']} (${cp['id']})',
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                );
-              }).toList(),
-              onChanged: (value) {
-                setState(() {
-                  _selectedChannelPartner = value;
-                  _selectedFranchise = null;
-                });
-              },
-              validator: (value) {
-                if (value == null) {
-                  return 'Channel Partner निवडा';
-                }
-                return null;
-              },
+              decoration: _inputDecoration('CP निवडा'),
+              items: _channelPartners.map((cp) => DropdownMenuItem(
+                value: cp['id'],
+                child: Text('${cp['name']} (${cp['id']})'),
+              )).toList(),
+              onChanged: (v) => setState(() {
+                _selectedChannelPartner = v;
+                _selectedFranchise = null;
+              }),
+              validator: (v) => v == null ? 'CP निवडा' : null,
             ),
-
-            if (_selectedChannelPartner != null) ...[
-              const SizedBox(height: 10),
-              _buildSelectedCPDetails(),
-            ],
-
             const SizedBox(height: 14),
-
-            _label('संबंधित Franchise'),
+            _label('Franchise निवडा *'),
             DropdownButtonFormField<String>(
               key: ValueKey(_selectedChannelPartner),
               initialValue: _selectedFranchise,
               isExpanded: true,
-              decoration: _inputDecoration(
-                _selectedChannelPartner == null
-                    ? 'आधी Channel Partner निवडा'
-                    : 'Franchise निवडा',
-              ),
-              items: _filteredFranchises.map((franchise) {
-                return DropdownMenuItem<String>(
-                  value: franchise['id'],
-                  child: Text(
-                    '${franchise['name']} (${franchise['id']})',
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                );
-              }).toList(),
-              onChanged: _selectedChannelPartner == null
-                  ? null
-                  : (value) {
-                      setState(() {
-                        _selectedFranchise = value;
-                      });
-                    },
-              validator: (value) {
-                if (value == null) {
-                  return 'Franchise निवडा';
-                }
-                return null;
-              },
+              decoration: _inputDecoration(_selectedChannelPartner == null ? 'आधी CP निवडा' : 'Franchise निवडा'),
+              items: _filteredFranchises.map((f) => DropdownMenuItem(
+                value: f['id'],
+                child: Text('${f['name']} (${f['id']})'),
+              )).toList(),
+              onChanged: _selectedChannelPartner == null ? null : (v) => setState(() => _selectedFranchise = v),
+              validator: (v) => v == null ? 'Franchise निवडा' : null,
             ),
 
-            if (_selectedFranchise != null) ...[
-              const SizedBox(height: 10),
-              _buildSelectedFranchiseDetails(),
-            ],
+            // === २. मूलभूत माहिती ===
+            _sectionTitle('२. मूलभूत माहिती'),
+            _buildField('दुकानाचे नाव *', _shopNameController, 'उदा. पाटील किराणा स्टोअर', isRequired: true),
+            _buildField('मालकाचे नाव *', _ownerNameController, 'उदा. राजेश पाटील', isRequired: true),
+            _buildField('मोबाईल नंबर *', _mobileController, '10 अंकी नंबर', keyboard: TextInputType.phone, isRequired: true),
+            
+            _label('श्रेणी (Category) *'),
+            DropdownButtonFormField<String>(
+              initialValue: _selectedCategory,
+              decoration: _inputDecoration(''),
+              items: _categories.map((c) => DropdownMenuItem(value: c, child: Text(c))).toList(),
+              onChanged: (v) => setState(() => _selectedCategory = v!),
+            ),
+            const SizedBox(height: 14),
 
-            const SizedBox(height: 16),
-
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: Colors.blue.shade50,
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Icon(
-                    Icons.info_outline,
-                    color: Colors.blue.shade700,
-                    size: 18,
-                  ),
-                  const SizedBox(width: 8),
-                  const Expanded(
-                    child: Text(
-                      'Admin ने जोडलेल्या Seller ला स्वयंचलित पडताळणी '
-                      '(Verified) दर्जा मिळेल — GPS व्हेरिफिकेशनची गरज नाही.',
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: AppColors.textDark,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
+            _label('सबस्क्रिप्शन प्लॅन *'),
+            DropdownButtonFormField<String>(
+              initialValue: _selectedPlan,
+              decoration: _inputDecoration(''),
+              items: _plans.map((p) => DropdownMenuItem(value: p, child: Text(p))).toList(),
+              onChanged: (v) => setState(() => _selectedPlan = v!),
             ),
 
-            const SizedBox(height: 28),
+            // === ३. पत्ता व लोकेशन ===
+            _sectionTitle('३. पत्ता व लोकेशन'),
+            _buildField('पूर्ण पत्ता', _addressController, 'घर क्र., गल्ली, परिसर', maxLines: 2),
+            Row(
+              children: [
+                Expanded(child: _buildField('राज्य', _stateController, 'उदा. महाराष्ट्र')),
+                const SizedBox(width: 10),
+                Expanded(child: _buildField('जिल्हा', _districtController, 'उदा. पुणे')),
+              ],
+            ),
+            Row(
+              children: [
+                Expanded(child: _buildField('तालुका', _talukaController, 'उदा. हवेली')),
+                const SizedBox(width: 10),
+                Expanded(child: _buildField('पिनकोड *', _pincodeController, '6 अंकी', keyboard: TextInputType.number, isRequired: true)),
+              ],
+            ),
+            const SizedBox(height: 10),
+            OutlinedButton.icon(
+              onPressed: _getGpsLocation,
+              icon: const Icon(Icons.my_location, color: AppColors.primaryBlue),
+              label: Text(_gpsLocation.isEmpty ? 'GPS लोकेशन घ्या' : _gpsLocation, style: const TextStyle(color: AppColors.primaryBlue)),
+              style: OutlinedButton.styleFrom(minimumSize: const Size(double.infinity, 44)),
+            ),
 
+            // === ४. KYC माहिती ===
+            _sectionTitle('४. KYC माहिती'),
+            _buildField('आधार क्रमांक *', _aadhaarController, 'XXXX XXXX XXXX', keyboard: TextInputType.number, isRequired: true),
+            _buildField('पॅन कार्ड क्रमांक *', _panController, 'ABCDE1234F', isRequired: true),
+            _buildField('बँक खाते क्रमांक *', _bankAccController, 'Account Number', keyboard: TextInputType.number, isRequired: true),
+            _buildField('IFSC कोड *', _ifscController, 'SBIN0001234', isRequired: true),
+
+            // === ५. फोटो अपलोड ===
+            _sectionTitle('५. फोटो अपलोड'),
+            _buildUploadButton('दुकानाचा फोटो *', _shopPhoto, () => _pickImage('shop')),
+            _buildUploadButton('आधार कार्ड फोटो *', _aadhaarPhoto, () => _pickImage('aadhaar')),
+            _buildUploadButton('पॅन कार्ड फोटो *', _panPhoto, () => _pickImage('pan')),
+
+            // === ६. शोध कीवर्ड ===
+            _sectionTitle('६. शोध कीवर्ड'),
+            _label('Keywords (स्वल्पविरामाने वेगळे करा)'),
+            TextFormField(
+              controller: _keywordsController,
+              maxLines: 2,
+              decoration: _inputDecoration('उदा. किराणा, तांदूळ, साखर, पुणे'),
+            ),
+
+            const SizedBox(height: 30),
             SizedBox(
-              width: double.infinity,
+              height: 50,
               child: ElevatedButton(
                 onPressed: _addSeller,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primaryBlue,
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(vertical: 14),
+                  backgroundColor: AppColors.successGreen,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                 ),
                 child: const Text(
-                  'Seller जोडा',
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600,
-                  ),
+                  'Seller जोडा (KYC सबमिट करा)',
+                  style: TextStyle(fontSize: 16, color: Colors.white, fontWeight: FontWeight.bold),
                 ),
               ),
             ),
+            const SizedBox(height: 30),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildSelectedCPDetails() {
-    final cp = _channelPartners.firstWhere(
-      (item) => item['id'] == _selectedChannelPartner,
-    );
+  // === Helpers ===
 
-    return _detailsCard(
-      icon: Icons.people_alt_outlined,
-      title: 'निवडलेला Channel Partner',
-      lines: [
-        'नाव: ${cp['name']}',
-        'CP ID: ${cp['id']}',
-        'मोबाईल: ${cp['mobile']}',
-      ],
-    );
-  }
-
-  Widget _buildSelectedFranchiseDetails() {
-    final franchise = _franchises.firstWhere(
-      (item) => item['id'] == _selectedFranchise,
-    );
-
-    return _detailsCard(
-      icon: Icons.store_outlined,
-      title: 'निवडलेली Franchise',
-      lines: [
-        'नाव: ${franchise['name']}',
-        'Franchise ID: ${franchise['id']}',
-      ],
-    );
-  }
-
-  Widget _detailsCard({
-    required IconData icon,
-    required String title,
-    required List<String> lines,
-  }) {
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: Colors.blue.shade50,
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: Colors.blue.shade100),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(icon, size: 18, color: AppColors.primaryBlue),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  title,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.primaryBlue,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          ...lines.map(
-            (line) => Padding(
-              padding: const EdgeInsets.only(bottom: 3),
-              child: Text(
-                line,
-                style: const TextStyle(
-                  fontSize: 12,
-                  color: AppColors.textDark,
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
+  Widget _sectionTitle(String title) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 20, bottom: 10),
+      child: Text(title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AppColors.primaryBlue)),
     );
   }
 
   Widget _label(String text) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 6),
-      child: Text(
-        text,
-        style: const TextStyle(
-          fontSize: 13,
-          fontWeight: FontWeight.w600,
-          color: AppColors.textDark,
+      child: Text(text, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textDark)),
+    );
+  }
+
+  Widget _buildField(String label, TextEditingController ctrl, String hint, {bool isRequired = false, TextInputType? keyboard, int maxLines = 1}) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _label(label),
+        TextFormField(
+          controller: ctrl,
+          keyboardType: keyboard,
+          maxLines: maxLines,
+          decoration: _inputDecoration(hint),
+          validator: isRequired ? (v) => (v == null || v.trim().isEmpty) ? 'आवश्यक आहे' : null : null,
+        ),
+        const SizedBox(height: 14),
+      ],
+    );
+  }
+
+  Widget _buildUploadButton(String label, File? file, VoidCallback onTap) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 14),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(10),
+        child: Container(
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: file == null ? Colors.white : Colors.green.shade50,
+            border: Border.all(color: file == null ? Colors.grey.shade300 : Colors.green),
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: Row(
+            children: [
+              Icon(file == null ? Icons.upload_file : Icons.check_circle, color: file == null ? AppColors.primaryBlue : Colors.green),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  file == null ? label : 'फाईल निवडली ✓',
+                  style: TextStyle(fontWeight: FontWeight.w600, color: file == null ? AppColors.primaryBlue : Colors.green),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -410,15 +338,8 @@ class _AdminAddSellerScreenState extends State<AdminAddSellerScreen> {
       hintText: hint,
       filled: true,
       fillColor: AppColors.lightGrey,
-      counterText: '',
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(10),
-        borderSide: BorderSide.none,
-      ),
-      contentPadding: const EdgeInsets.symmetric(
-        horizontal: 14,
-        vertical: 12,
-      ),
+      border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide.none),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
     );
   }
 }
