@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:image_cropper/image_cropper.dart'; // ✅ नवीन इम्पोर्ट
 import '../../constants/app_colors.dart';
 
 class SellerAdvertisementScreen extends StatefulWidget {
@@ -273,14 +274,45 @@ class _SellerAdvertisementScreenState extends State<SellerAdvertisementScreen> {
     );
   }
 
+  // ✅ Image Crop & Video Pick
   Future<void> _pickMedia(ImageSource source) async {
     final picker = ImagePicker();
     if (_adType == 'Photo') {
       final img = await picker.pickImage(source: source, imageQuality: 80, maxWidth: 1200);
-      if (img != null) setState(() { _mediaFile = File(img.path); _isMediaSelected = true; });
+      if (img != null) {
+        // फोटो निवडल्यावर 16:9 (Ad Window) मध्ये क्रॉप करण्याचा पर्याय
+        final croppedFile = await ImageCropper().cropImage(
+          sourcePath: img.path,
+          aspectRatio: const CropAspectRatio(ratioX: 16, ratioY: 9),
+          uiSettings: [
+            AndroidUiSettings(
+                toolbarTitle: 'जाहिरातीसाठी फोटो ॲडजस्ट करा',
+                toolbarColor: AppColors.primaryBlue,
+                toolbarWidgetColor: Colors.white,
+                initAspectRatio: CropAspectRatioPreset.ratio16x9,
+                lockAspectRatio: true),
+            IOSUiSettings(
+              title: 'जाहिरातीसाठी फोटो ॲडजस्ट करा',
+            ),
+          ],
+        );
+        
+        if (croppedFile != null) {
+          setState(() { 
+            _mediaFile = File(croppedFile.path); 
+            _isMediaSelected = true; 
+          });
+        }
+      }
     } else if (_adType == 'Video') {
       final vid = await picker.pickVideo(source: source, maxDuration: const Duration(minutes: 3));
-      if (vid != null) setState(() { _mediaFile = File(vid.path); _isMediaSelected = true; });
+      if (vid != null) {
+        // व्हिडिओ सध्या डायरेक्ट निवडू, पण UI मध्ये 16:9 मध्ये दाखवू
+        setState(() { 
+          _mediaFile = File(vid.path); 
+          _isMediaSelected = true; 
+        });
+      }
     }
   }
 
@@ -303,7 +335,7 @@ class _SellerAdvertisementScreenState extends State<SellerAdvertisementScreen> {
     final budget = double.tryParse(_budgetController.text) ?? 0;
     if (budget < 100) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('किमान बजेट ₹100 असणे आवश्यक आहे'), backgroundColor: AppColors.errorRed),
+        const SnackBar(content: Text('किमान बजेट १०० च्या पुढे टाकावे'), backgroundColor: AppColors.errorRed),
       );
       return false;
     }
@@ -666,7 +698,7 @@ class _SellerAdvertisementScreenState extends State<SellerAdvertisementScreen> {
                           ? const Column(mainAxisAlignment: MainAxisAlignment.center, children: [
                               Icon(Icons.check_circle, color: AppColors.successGreen, size: 40),
                               SizedBox(height: 8),
-                              Text('निवड झाली ✓', style: TextStyle(color: AppColors.successGreen, fontWeight: FontWeight.bold)),
+                              Text('निवड झाली ✓ (Crop पूर्ण)', style: TextStyle(color: AppColors.successGreen, fontWeight: FontWeight.bold)),
                             ])
                           : Column(mainAxisAlignment: MainAxisAlignment.center, children: [
                               Icon(_adType == 'Video' ? Icons.video_library_outlined : Icons.add_photo_alternate_outlined, size: 40, color: AppColors.textLight),
@@ -760,22 +792,24 @@ class _SellerAdvertisementScreenState extends State<SellerAdvertisementScreen> {
                 _buildSectionTitle('५. Adv Generator (जाहिरात निर्माता)'),
                 _buildDropdown('जाहिरात कोणी बनवली?', _advGenerator, _generatorOptions, (val) => setState(() => _advGenerator = val!)),
 
-                // === ६. बजेट आणि कालावधी ===
-                _buildSectionTitle('६. बजेट आणि कालावधी'),
-                Row(
-                  children: [
-                    Expanded(
-                      child: TextFormField(
-                        controller: _budgetController,
-                        keyboardType: TextInputType.number,
-                        decoration: _inputStyle('किमान बजेट (₹100)'),
-                        validator: (v) => v!.isEmpty ? 'बजेट टाका' : null,
-                      ),
-                    ),
-                  ],
+                // === ६. बजेट ===
+                _buildSectionTitle('६. जाहिरात बजेट'),
+                TextFormField(
+                  controller: _budgetController,
+                  keyboardType: TextInputType.number,
+                  decoration: _inputStyle('किमान बजेट (₹100)'),
+                  validator: (v) {
+                    final val = double.tryParse(v ?? '');
+                    if (val == null || val < 100) return 'किमान १०० च्या पुढे बजेट टाकावे';
+                    return null;
+                  },
                 ),
-                const SizedBox(height: 12),
-                const Text('कालावधी (कमाल ७ दिवस):', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textLight)),
+                const SizedBox(height: 8),
+                const Text('टीप: बजेट संपल्यास जाहिरात आपोआप बंद होईल.', style: TextStyle(fontSize: 11, color: AppColors.textLight)),
+
+                // === ७. कालावधी ===
+                _buildSectionTitle('७. जाहिरात कालावधी निवडा'),
+                const Text('कमाल ७ दिवस:', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textLight)),
                 const SizedBox(height: 6),
                 Wrap(
                   spacing: 8,
@@ -791,7 +825,7 @@ class _SellerAdvertisementScreenState extends State<SellerAdvertisementScreen> {
                   }).toList(),
                 ),
 
-                // === ७. किंमत तपशील ===
+                // === ८. किंमत तपशील ===
                 const SizedBox(height: 24),
                 Container(
                   padding: const EdgeInsets.all(16),
@@ -802,9 +836,7 @@ class _SellerAdvertisementScreenState extends State<SellerAdvertisementScreen> {
                       const Text('अंदाजित खर्च (Cost Estimate)', style: TextStyle(fontWeight: FontWeight.bold, color: Colors.blue)),
                       const SizedBox(height: 8),
                       Text('प्रति पोल रिप्लाय: ₹${_costPerReply.toStringAsFixed(2)}', style: const TextStyle(fontSize: 13)),
-                      Text('कमाल कालावधी: $_selectedDays दिवस', style: const TextStyle(fontSize: 13)),
-                      const SizedBox(height: 4),
-                      const Text('टीप: बजेट संपल्यास जाहिरात आपोआप बंद होईल.', style: TextStyle(fontSize: 11, color: AppColors.textLight)),
+                      Text('निवडलेला कालावधी: $_selectedDays दिवस', style: const TextStyle(fontSize: 13)),
                     ],
                   ),
                 ),
