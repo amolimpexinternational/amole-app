@@ -289,28 +289,16 @@ class _ListingsHomeScreenState extends State<ListingsHomeScreen> {
           padding: const EdgeInsets.all(20),
           children: [
             // === फोटो (डमी) ===
-            if (media > 0)
-              Container(
-                height: 160,
-                decoration: BoxDecoration(
-                  color: AppColors.lightGrey,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: const Center(
-                  child: Icon(Icons.image_outlined, size: 80, color: AppColors.textLight),
-                ),
-              )
-            else
-              Container(
-                height: 120,
-                decoration: BoxDecoration(
-                  color: AppColors.lightGrey,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: const Center(
-                  child: Icon(Icons.image_outlined, size: 60, color: AppColors.textLight),
-                ),
+            Container(
+              height: 200, // थोडा मोठा केला
+              decoration: BoxDecoration(
+                color: AppColors.lightGrey,
+                borderRadius: BorderRadius.circular(12),
               ),
+              child: const Center(
+                child: Icon(Icons.image_outlined, size: 80, color: AppColors.textLight),
+              ),
+            ),
             const SizedBox(height: 16),
 
             // === शीर्षक + किंमत ===
@@ -471,36 +459,75 @@ class _ListingsHomeScreenState extends State<ListingsHomeScreen> {
     );
   }
 
-  // === Resale/Rent कार्ड (आता onTap जोडला) ===
+  // === ✅ Resale/Rent कार्ड (फोटोसह) ===
   Widget _card(Map<String, dynamic> p) {
     final icon = _type == 'job'
         ? Icons.work_outline
         : (_type == 'rent' ? Icons.key_outlined : Icons.sell_outlined);
     return GestureDetector(
-      onTap: () => _showListingDetail(p),   // ✅ onTap जोडला
+      onTap: () => _showListingDetail(p),
       child: Container(
         margin: const EdgeInsets.only(bottom: 10),
-        padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14), border: Border.all(color: AppColors.lightGrey)),
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: AppColors.lightGrey),
+        ),
         child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            // ✅ मोठा फोटो प्लेसहोल्डर
             Container(
-              width: 48, height: 48,
-              decoration: BoxDecoration(color: AppColors.primaryBlue.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(12)),
-              child: Icon(icon, color: AppColors.primaryBlue),
+              width: 85,
+              height: 85,
+              decoration: BoxDecoration(
+                color: AppColors.primaryBlue.withValues(alpha: 0.08),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Icon(icon, color: AppColors.primaryBlue, size: 40),
             ),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(ListingStore.title(p), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: AppColors.textDark)),
-                  const SizedBox(height: 2),
-                  Text(ListingStore.subtitle(p), style: const TextStyle(fontSize: 12, color: AppColors.textLight)),
+                  Text(
+                    ListingStore.title(p),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 15,
+                      color: AppColors.textDark,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    ListingStore.subtitle(p),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: AppColors.textLight,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  // Optional: location placeholder
+                  Row(
+                    children: [
+                      const Icon(Icons.location_on, size: 12, color: Colors.grey),
+                      const SizedBox(width: 2),
+                      Text('पुणे', style: TextStyle(fontSize: 11, color: Colors.grey.shade600)),
+                    ],
+                  )
                 ],
               ),
             ),
-            const Icon(Icons.chevron_right, color: AppColors.textLight),
+            const Padding(
+              padding: EdgeInsets.only(top: 30),
+              child: Icon(Icons.chevron_right, color: AppColors.textLight),
+            ),
           ],
         ),
       ),
