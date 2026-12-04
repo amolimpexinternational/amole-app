@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart'; // ✅ नवीन इम्पोर्ट
 import '../constants/app_colors.dart';
 import '../screens/buyer/seller_profile_screen.dart';
 
@@ -16,7 +17,6 @@ class _AdFeedWidgetState extends State<AdFeedWidget> {
   int _currentPage = 0;
   int _selectedTab = 0;
 
-  // ✅ "Create Offer" → "Create Offer free"
   List<String> get _tabs => widget.isSeller
       ? ['📢 जाहिराती', '🎁 My Offers', '🎯 Create Offer free']
       : ['📢 जाहिराती', '🎁 My Offers'];
@@ -40,10 +40,11 @@ class _AdFeedWidgetState extends State<AdFeedWidget> {
     },
   ];
 
+  // ✅ माय ऑफर्स मध्ये productLink जोडले
   final List<Map<String, dynamic>> _myOffers = [
-    {'title': 'किराणा 10% Off', 'seller': 'श्री गणेश किराणा', 'validity': '31 July पर्यंत', 'color': Colors.orange, 'desc': 'सर्व किराणा मालावर 10% सूट. आजच खरेदी करा!', 'saved': false},
-    {'title': 'Free Delivery', 'seller': 'स्वाद हॉटेल', 'validity': 'आठवडाभर', 'color': Colors.green, 'desc': 'Rs.200 वरील ऑर्डरवर मोफत डिलिव्हरी.', 'saved': false},
-    {'title': 'Mobile Cashback Rs.500', 'seller': 'राज इलेक्ट्रॉनिक्स', 'validity': '5 Aug पर्यंत', 'color': Colors.blue, 'desc': 'नवीन मोबाईल खरेदीवर Rs.500 कॅशबॅक.', 'saved': false},
+    {'title': 'किराणा 10% Off', 'seller': 'श्री गणेश किराणा', 'validity': '31 July पर्यंत', 'color': Colors.orange, 'desc': 'सर्व किराणा मालावर 10% सूट. आजच खरेदी करा!', 'saved': false, 'productLink': 'https://amole.in/product/123'},
+    {'title': 'Free Delivery', 'seller': 'स्वाद हॉटेल', 'validity': 'आठवडाभर', 'color': Colors.green, 'desc': 'Rs.200 वरील ऑर्डरवर मोफत डिलिव्हरी.', 'saved': false, 'productLink': 'https://amole.in/product/456'},
+    {'title': 'Mobile Cashback Rs.500', 'seller': 'राज इलेक्ट्रॉनिक्स', 'validity': '5 Aug पर्यंत', 'color': Colors.blue, 'desc': 'नवीन मोबाईल खरेदीवर Rs.500 कॅशबॅक.', 'saved': false, 'productLink': 'https://amole.in/product/789'},
   ];
 
   @override
@@ -245,12 +246,15 @@ class _AdFeedWidgetState extends State<AdFeedWidget> {
     );
   }
 
+  // ✅ अपडेटेड My Offers Tab (बटनसह)
   Widget _buildMyOffersTab() {
     return ListView.builder(
       padding: const EdgeInsets.all(16),
       itemCount: _myOffers.length,
       itemBuilder: (context, index) {
         final offer = _myOffers[index];
+        final hasLink = offer['productLink'] != null && offer['productLink'].toString().isNotEmpty;
+
         return GestureDetector(
           onTap: () {
             Navigator.push(context, MaterialPageRoute(builder: (_) => OfferDetailScreen(offer: offer)));
@@ -264,34 +268,77 @@ class _AdFeedWidgetState extends State<AdFeedWidget> {
               border: Border.all(color: (offer['color'] as Color).withValues(alpha: 0.3)),
               boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.05), blurRadius: 6)],
             ),
-            child: Row(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Container(
-                  width: 50, height: 50,
-                  decoration: BoxDecoration(
-                    color: (offer['color'] as Color).withValues(alpha: 0.15),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Icon(Icons.local_offer, color: offer['color'] as Color, size: 26),
+                Row(
+                  children: [
+                    Container(
+                      width: 50, height: 50,
+                      decoration: BoxDecoration(
+                        color: (offer['color'] as Color).withValues(alpha: 0.15),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Icon(Icons.local_offer, color: offer['color'] as Color, size: 26),
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(offer['title'], style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: AppColors.textDark)),
+                          const SizedBox(height: 3),
+                          Text(offer['seller'], style: const TextStyle(fontSize: 12, color: AppColors.textLight)),
+                          const SizedBox(height: 3),
+                          Row(children: [
+                            const Icon(Icons.access_time, size: 12, color: AppColors.textLight),
+                            const SizedBox(width: 3),
+                            Text(offer['validity'], style: const TextStyle(fontSize: 11, color: AppColors.textLight)),
+                          ]),
+                        ],
+                      ),
+                    ),
+                    const Icon(Icons.chevron_right, color: AppColors.textLight),
+                  ],
                 ),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(offer['title'], style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: AppColors.textDark)),
-                      const SizedBox(height: 3),
-                      Text(offer['seller'], style: const TextStyle(fontSize: 12, color: AppColors.textLight)),
-                      const SizedBox(height: 3),
-                      Row(children: [
-                        const Icon(Icons.access_time, size: 12, color: AppColors.textLight),
-                        const SizedBox(width: 3),
-                        Text(offer['validity'], style: const TextStyle(fontSize: 11, color: AppColors.textLight)),
-                      ]),
-                    ],
+                // ✅ प्रॉडक्ट खरेदी करा बटन (फक्त लिंक असेल तर)
+                if (hasLink) ...[
+                  const SizedBox(height: 12),
+                  SizedBox(
+                    width: double.infinity,
+                    child: ElevatedButton.icon(
+                      onPressed: () async {
+                        final url = offer['productLink'] as String;
+                        final uri = Uri.parse(url);
+                        try {
+                          if (await canLaunchUrl(uri)) {
+                            await launchUrl(uri, mode: LaunchMode.externalApplication);
+                          } else {
+                            if (context.mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(content: Text('लिंक उघडता आली नाही'), backgroundColor: Colors.red),
+                              );
+                            }
+                          }
+                        } catch (e) {
+                          if (context.mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(content: Text('लिंक उघडताना त्रुटी: $e'), backgroundColor: Colors.red),
+                            );
+                          }
+                        }
+                      },
+                      icon: const Icon(Icons.shopping_bag, size: 18, color: Colors.white),
+                      label: const Text('प्रॉडक्ट खरेदी करा', style: TextStyle(fontSize: 14, color: Colors.white, fontWeight: FontWeight.bold)),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.successGreen,
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                        minimumSize: const Size(double.infinity, 0),
+                      ),
+                    ),
                   ),
-                ),
-                const Icon(Icons.chevron_right, color: AppColors.textLight),
+                ],
               ],
             ),
           ),
@@ -315,7 +362,6 @@ class _AdFeedWidgetState extends State<AdFeedWidget> {
             const SizedBox(height: 4),
             const Text('हे ऑफर फक्त तुमच्या जिल्ह्यातील ग्राहकांना दिसेल', style: TextStyle(fontSize: 12, color: AppColors.textLight)),
             const SizedBox(height: 16),
-
             Center(
               child: GestureDetector(
                 onTap: () {
@@ -340,14 +386,12 @@ class _AdFeedWidgetState extends State<AdFeedWidget> {
               ),
             ),
             const SizedBox(height: 16),
-
             const TextField(decoration: InputDecoration(labelText: 'Offer Title', hintText: 'उदा. दिवाळी 20% सूट', border: OutlineInputBorder())),
             const SizedBox(height: 12),
             const TextField(decoration: InputDecoration(labelText: 'Validity (दिवस)', hintText: '7', border: OutlineInputBorder()), keyboardType: TextInputType.number),
             const SizedBox(height: 12),
             const TextField(decoration: InputDecoration(labelText: 'Description', hintText: 'Offer बद्दल सांगा...', border: OutlineInputBorder()), maxLines: 2),
             const SizedBox(height: 16),
-
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(color: AppColors.successGreen.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(10)),
@@ -358,7 +402,6 @@ class _AdFeedWidgetState extends State<AdFeedWidget> {
               ]),
             ),
             const SizedBox(height: 16),
-
             SizedBox(
               width: double.infinity,
               child: ElevatedButton(
@@ -483,6 +526,42 @@ class OfferDetailScreen extends StatelessWidget {
             const Text('Offer Details:', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
             const SizedBox(height: 8),
             Text(offer['desc'], style: const TextStyle(fontSize: 15, height: 1.5)),
+            const SizedBox(height: 24),
+            // ✅ डिटेल स्क्रीनमध्ये पण बटन
+            if (offer['productLink'] != null && offer['productLink'].toString().isNotEmpty)
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton.icon(
+                  onPressed: () async {
+                    final url = offer['productLink'] as String;
+                    final uri = Uri.parse(url);
+                    try {
+                      if (await canLaunchUrl(uri)) {
+                        await launchUrl(uri, mode: LaunchMode.externalApplication);
+                      } else {
+                        if (context.mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(content: Text('लिंक उघडता आली नाही'), backgroundColor: Colors.red),
+                          );
+                        }
+                      }
+                    } catch (e) {
+                      if (context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(content: Text('लिंक उघडताना त्रुटी: $e'), backgroundColor: Colors.red),
+                        );
+                      }
+                    }
+                  },
+                  icon: const Icon(Icons.shopping_bag, size: 18, color: Colors.white),
+                  label: const Text('प्रॉडक्ट खरेदी करा', style: TextStyle(fontSize: 15, color: Colors.white, fontWeight: FontWeight.bold)),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.successGreen,
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                  ),
+                ),
+              ),
           ],
         ),
       ),
