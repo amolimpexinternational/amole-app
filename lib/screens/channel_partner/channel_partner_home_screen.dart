@@ -1,4 +1,3 @@
-
 import '../shared/top_offer_create_screen.dart';
 import '../shared/weekly_market_catalog_screen.dart';
 import 'package:flutter/material.dart';
@@ -14,9 +13,9 @@ import 'cp_seller_revenue_screen.dart';
 import 'cp_profile_screen.dart';
 import 'cp_notification_screen.dart';
 import 'cp_send_notification_screen.dart';
-import 'cp_ecosystem_screen.dart';
 import 'promoter_list_screen.dart';
 import '../buyer/promoter_catalog_screen.dart';
+import '../admin/admin_ecosystem_screen.dart'; // ✅ Master Ecosystem Screen साठी
 
 class ChannelPartnerHomeScreen extends StatelessWidget {
   const ChannelPartnerHomeScreen({super.key});
@@ -315,6 +314,16 @@ class ChannelPartnerHomeScreen extends StatelessWidget {
                       crossAxisSpacing: 12,
                       childAspectRatio: 1.4,
                       children: [
+                        // 1. ✅ नवीन - Amole Ecosystem (Master Screen)
+                        _buildKpiCard(
+                          context,
+                          'Amole Ecosystem',
+                          '∞',
+                          Icons.all_inclusive,
+                          AppColors.primaryBlue,
+                          const AdminEcosystemScreen(),
+                        ),
+                        // 2. Franchise
                         _buildKpiCard(
                           context,
                           'एकूण Franchise',
@@ -323,6 +332,7 @@ class ChannelPartnerHomeScreen extends StatelessWidget {
                           AppColors.primaryBlue,
                           const CpFranchiseScreen(),
                         ),
+                        // 3. Active Sellers
                         _buildKpiCard(
                           context,
                           'Active Sellers',
@@ -331,6 +341,7 @@ class ChannelPartnerHomeScreen extends StatelessWidget {
                           AppColors.successGreen,
                           const CpSellerScreen(),
                         ),
+                        // 4. Buyers
                         _buildKpiCard(
                           context,
                           'एकूण Buyers',
@@ -339,6 +350,7 @@ class ChannelPartnerHomeScreen extends StatelessWidget {
                           AppColors.primaryOrange,
                           const CpBuyerScreen(),
                         ),
+                        // 5. Accounting
                         _buildKpiCard(
                           context,
                           'महिन्याचं Accounting',
@@ -347,6 +359,7 @@ class ChannelPartnerHomeScreen extends StatelessWidget {
                           AppColors.successGreen,
                           const CpAccountingScreen(),
                         ),
+                        // 6. Ads
                         _buildKpiCard(
                           context,
                           'जाहिरात विभाग',
@@ -355,6 +368,7 @@ class ChannelPartnerHomeScreen extends StatelessWidget {
                           Colors.orange,
                           const CpAdsScreen(),
                         ),
+                        // 7. Top Offer
                         _buildKpiCard(
                           context,
                           'क्रिएट टॉप ऑफर',
@@ -363,6 +377,7 @@ class ChannelPartnerHomeScreen extends StatelessWidget {
                           Colors.pink,
                           const TopOfferCreateScreen(isSeller: false),
                         ),
+                        // 8. Promoter List
                         _buildKpiCard(
                           context,
                           'प्रमोटर यादी',
@@ -451,7 +466,6 @@ class ChannelPartnerHomeScreen extends StatelessWidget {
                       ),
                     ),
 
-                    // CP Accounting
                     _quickActionTile(
                       icon: Icons.account_balance_wallet_outlined,
                       label: 'Accounting Report',
@@ -465,7 +479,6 @@ class ChannelPartnerHomeScreen extends StatelessWidget {
                       ),
                     ),
 
-                    // Seller-wise Revenue retained separately
                     _quickActionTile(
                       icon: Icons.store_mall_directory_outlined,
                       label: 'Seller-wise Revenue',
@@ -479,7 +492,6 @@ class ChannelPartnerHomeScreen extends StatelessWidget {
                       ),
                     ),
 
-                    // Send Notification
                     _quickActionTile(
                       icon: Icons.notifications_active_outlined,
                       label: 'नोटिफिकेशन पाठवा',
@@ -552,7 +564,7 @@ class ChannelPartnerHomeScreen extends StatelessWidget {
             Navigator.push(
               context,
               MaterialPageRoute(
-                builder: (_) => const CpEcosystemScreen(),
+                builder: (_) => const AdminEcosystemScreen(), // ✅ Master Screen
               ),
             );
           } else if (index == 4) {
