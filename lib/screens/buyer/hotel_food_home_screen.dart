@@ -293,8 +293,10 @@ class _HotelFoodHomeScreenState extends State<HotelFoodHomeScreen> {
       appBar: AppBar(
         backgroundColor: AppColors.primaryBlue,
         iconTheme: const IconThemeData(color: Colors.white),
+        toolbarHeight: 75, // ✅ हेडरची उंची वाढवली (सर्च बार साठी)
         title: const Column(
           crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Text('🍽️ Hotel Food',
                 style: TextStyle(
@@ -302,17 +304,36 @@ class _HotelFoodHomeScreenState extends State<HotelFoodHomeScreen> {
                     fontSize: 18,
                     fontWeight: FontWeight.bold)),
             Text('तुमच्या 10 km मधली हॉटेले',
-                style: TextStyle(color: Colors.white70, fontSize: 12)),
+                style: TextStyle(color: Colors.white70, fontSize: 11)),
           ],
         ),
         actionsPadding: const EdgeInsets.only(right: 8),
         actions: [
-          // ✅ Favourite icon (नवीन)
+          // ✅ शोध बार (Search Bar) हेडर मध्ये आणला
+          Container(
+            width: 120,
+            height: 34,
+            margin: const EdgeInsets.only(right: 6),
+            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(8)),
+            child: TextField(
+              onChanged: (v) => setState(() => _query = v),
+              style: const TextStyle(fontSize: 12, color: Colors.black),
+              decoration: const InputDecoration(
+                hintText: 'शोधा...',
+                hintStyle: TextStyle(fontSize: 10, color: Colors.grey),
+                prefixIcon: Icon(Icons.search, size: 16, color: AppColors.primaryBlue),
+                contentPadding: EdgeInsets.symmetric(vertical: 10),
+                border: InputBorder.none,
+                isDense: true,
+              ),
+            ),
+          ),
+          // Favourite icon
           IconButton(
             tooltip: 'आवडते',
             padding: EdgeInsets.zero,
-            constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
-            iconSize: 22,
+            constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
+            iconSize: 20,
             icon: const Icon(Icons.favorite_border, color: Colors.white),
             onPressed: () {
               Navigator.push(
@@ -324,9 +345,9 @@ class _HotelFoodHomeScreenState extends State<HotelFoodHomeScreen> {
             },
           ),
           const SizedBox(width: 2),
-          // ✅ Cart — 2mm shift toward center
+          // Cart
           Padding(
-            padding: const EdgeInsets.only(right: 16),
+            padding: const EdgeInsets.only(right: 8),
             child: Badge(
               isLabelVisible: cartCount > 0,
               label: Text(
@@ -336,8 +357,8 @@ class _HotelFoodHomeScreenState extends State<HotelFoodHomeScreen> {
               backgroundColor: AppColors.successGreen,
               child: IconButton(
                 padding: EdgeInsets.zero,
-                constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
-                iconSize: 24,
+                constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
+                iconSize: 22,
                 icon: const Icon(Icons.shopping_cart_outlined, color: Colors.white),
                 onPressed: () {
                   Navigator.push(
@@ -355,40 +376,16 @@ class _HotelFoodHomeScreenState extends State<HotelFoodHomeScreen> {
           ),
         ],
       ),
-      body: Column(
-        children: [
-          Container(
-            color: Colors.white,
-            padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
-            child: TextField(
-              onChanged: (v) => setState(() => _query = v),
-              decoration: InputDecoration(
-                hintText: 'पदार्थ किंवा हॉटेल शोधा...',
-                prefixIcon:
-                    const Icon(Icons.search, color: AppColors.primaryBlue),
-                filled: true,
-                fillColor: const Color(0xFFF1F3F6),
-                contentPadding: const EdgeInsets.symmetric(vertical: 10),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide.none,
-                ),
-              ),
+      // ✅ खालचा सर्च बार काढून टाकला, थेट लिस्ट दाखवली
+      body: items.isEmpty
+          ? const Center(
+              child: Text('या शोधासाठी हॉटेल सापडले नाही',
+                  style: TextStyle(color: AppColors.textLight)))
+          : ListView.builder(
+              padding: const EdgeInsets.all(16),
+              itemCount: items.length,
+              itemBuilder: (context, i) => _hotelCard(items[i]),
             ),
-          ),
-          Expanded(
-            child: items.isEmpty
-                ? const Center(
-                    child: Text('या शोधासाठी हॉटेल सापडले नाही',
-                        style: TextStyle(color: AppColors.textLight)))
-                : ListView.builder(
-                    padding: const EdgeInsets.all(16),
-                    itemCount: items.length,
-                    itemBuilder: (context, i) => _hotelCard(items[i]),
-                  ),
-          ),
-        ],
-      ),
     );
   }
 }
