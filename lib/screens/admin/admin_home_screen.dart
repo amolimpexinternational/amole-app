@@ -20,6 +20,7 @@ import 'admin_settlement_screen.dart';
 import 'admin_live_ads_screen.dart';
 import 'admin_settings_screen.dart'; // ✅ नवीन इम्पोर्ट
 import 'admin_kyc_lookup_screen.dart'; // ✅ नवीन इम्पोर्ट
+import 'admin_top_products_screen.dart';
 import '../buyer/promoter_catalog_screen.dart';
 
 class AdminHomeScreen extends StatefulWidget {
@@ -196,6 +197,7 @@ class _AdminDashboard extends StatelessWidget {
               _kpi(context, 'एकूण Sellers', '0', 'नोंदणीकृत', Icons.store_outlined, Colors.teal, onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AdminSellerListScreen())), onAdd: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AdminAddSellerScreen()))),
               _kpi(context, 'एकूण Buyers', '0', 'नोंदणीकृत', Icons.people_outlined, Colors.purple, onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AdminBuyerListScreen()))),
               _kpi(context, 'Income', '₹0', 'आज / आठवडा / महिना', Icons.currency_rupee_outlined, Colors.green, onTap: () => _showIncomeDetail(context)),
+              _kpi(context, 'Top Products', 'बघा', 'Top Selling / Top Revenue', Icons.trending_up, Colors.deepOrange, onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AdminTopProductsScreen()))),
               _kpi(context, 'एकूण प्रमोटर', '0', 'प्रमोटर यादी', Icons.workspace_premium_outlined, Colors.amber.shade700, onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const PromoterCatalogScreen()))),
               _kpi(context, 'जाहिरात विभाग', '५', 'Live / Pending / Rejected', Icons.campaign_outlined, Colors.orange, onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AdminLiveAdsScreen()))),
               _kpi(context, 'क्रिएट टॉप ऑफर', 'नवीन', 'ऑफर तयार करा', Icons.local_offer_outlined, Colors.pink, onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const TopOfferCreateScreen(isSeller: false)))),
