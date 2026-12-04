@@ -1,6 +1,6 @@
-
 import 'package:flutter/material.dart';
 import '../../constants/app_colors.dart';
+import '../franchise/franchise_add_seller_screen.dart';
 import 'cp_seller_kyc_screen.dart';
 
 class CpSellerScreen extends StatefulWidget {
@@ -12,14 +12,6 @@ class CpSellerScreen extends StatefulWidget {
 
 class _CpSellerScreenState extends State<CpSellerScreen> {
   int _selectedTab = 0;
-
-  // Only active franchises are available for new seller registration.
-  final List<String> _availableFranchises = [
-    'हडपसर फ्रँचाइजी',
-    'कोथरूड फ्रँचाइजी',
-    'वडगाव फ्रँचाइजी',
-    'भोसरी फ्रँचाइजी',
-  ];
 
   final List<Map<String, dynamic>> _sellers = [
     {
@@ -90,232 +82,13 @@ class _CpSellerScreenState extends State<CpSellerScreen> {
     );
   }
 
-  void _showAddSellerDialog() {
-    final shopController = TextEditingController();
-    final ownerController = TextEditingController();
-    final phoneController = TextEditingController();
-    final pincodeController = TextEditingController();
-
-    String selectedFranchise = _availableFranchises.first;
-
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setModalState) => Padding(
-          padding: EdgeInsets.only(
-            left: 20,
-            right: 20,
-            top: 20,
-            bottom: MediaQuery.of(ctx).viewInsets.bottom + 20,
-          ),
-          child: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    const Text(
-                      'नवीन Seller जोडा',
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                        color: AppColors.textDark,
-                      ),
-                    ),
-                    IconButton(
-                      icon: const Icon(Icons.close),
-                      onPressed: () => Navigator.pop(ctx),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 16),
-                _buildField(
-                  shopController,
-                  'दुकानाचे नाव',
-                  Icons.storefront_outlined,
-                ),
-                const SizedBox(height: 12),
-                _buildField(
-                  ownerController,
-                  'मालकाचे नाव',
-                  Icons.person_outlined,
-                ),
-                const SizedBox(height: 12),
-                _buildField(
-                  phoneController,
-                  'मोबाईल नंबर',
-                  Icons.phone_outlined,
-                  isPhone: true,
-                  maxLength: 10,
-                ),
-                const SizedBox(height: 12),
-                _buildField(
-                  pincodeController,
-                  'पिनकोड',
-                  Icons.pin_drop_outlined,
-                  isPhone: true,
-                  maxLength: 6,
-                ),
-                const SizedBox(height: 12),
-                DropdownButtonFormField<String>(
-                  initialValue: selectedFranchise,
-                  decoration: InputDecoration(
-                    prefixIcon: const Icon(
-                      Icons.business_outlined,
-                      color: AppColors.primaryBlue,
-                    ),
-                    labelText: 'Franchise निवडा',
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                  ),
-                  items: _availableFranchises
-                      .map(
-                        (f) => DropdownMenuItem(
-                          value: f,
-                          child: Text(f),
-                        ),
-                      )
-                      .toList(),
-                  onChanged: (v) {
-                    if (v != null) {
-                      setModalState(() => selectedFranchise = v);
-                    }
-                  },
-                ),
-                const SizedBox(height: 10),
-                Container(
-                  padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(
-                    color: Colors.blue.shade50,
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: const Row(
-                    children: [
-                      Icon(
-                        Icons.info_outline,
-                        color: AppColors.primaryBlue,
-                        size: 18,
-                      ),
-                      SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          'Channel Partner ने जोडलेला Seller थेट verified राहील.',
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: AppColors.textDark,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 20),
-                SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton(
-                    onPressed: () {
-                      final shopName = shopController.text.trim();
-                      final owner = ownerController.text.trim();
-                      final phone = phoneController.text.trim();
-                      final pincode = pincodeController.text.trim();
-
-                      String? errorMessage;
-
-                      if (shopName.isEmpty) {
-                        errorMessage = 'दुकानाचे नाव भरा.';
-                      } else if (owner.isEmpty) {
-                        errorMessage = 'मालकाचे नाव भरा.';
-                      } else if (!RegExp(r'^[0-9]{10}$').hasMatch(phone)) {
-                        errorMessage = 'मोबाईल नंबर 10 अंकी असावा.';
-                      } else if (!RegExp(r'^[0-9]{6}$')
-                          .hasMatch(pincode)) {
-                        errorMessage = 'पिनकोड 6 अंकी असावा.';
-                      }
-
-                      if (errorMessage != null) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text(errorMessage!),
-                            backgroundColor: Colors.red,
-                          ),
-                        );
-                        return;
-                      }
-
-                      setState(() {
-                        _sellers.insert(0, {
-                          'shopName': shopName,
-                          'owner': owner,
-                          'phone': phone,
-                          'pincode': pincode,
-                          'franchise': selectedFranchise,
-                          'status': 'Verified',
-                          'expiry': '—',
-                          'active': true,
-                        });
-                      });
-
-                      Navigator.pop(ctx);
-
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text('✅ नवीन Seller जोडला!'),
-                          backgroundColor: AppColors.successGreen,
-                        ),
-                      );
-                    },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primaryBlue,
-                      padding: const EdgeInsets.symmetric(vertical: 14),
-                    ),
-                    child: const Text(
-                      'Seller जोडा',
-                      style: TextStyle(
-                        color: AppColors.white,
-                        fontSize: 16,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
+  // ✅ जुना डायलॉग काढून नवीन स्क्रीन उघडणे
+  void _openAddSellerScreen() async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const FranchiseAddSellerScreen(isCp: true)),
     );
-  }
-
-  Widget _buildField(
-    TextEditingController c,
-    String hint,
-    IconData icon, {
-    bool isPhone = false,
-    int? maxLength,
-  }) {
-    return TextField(
-      controller: c,
-      keyboardType: isPhone ? TextInputType.phone : TextInputType.text,
-      maxLength: maxLength,
-      decoration: InputDecoration(
-        hintText: hint,
-        counterText: '',
-        prefixIcon: Icon(icon, color: AppColors.primaryBlue),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
-        ),
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: 12,
-          vertical: 12,
-        ),
-      ),
-    );
+    // (Stage 3 मध्ये इथे रिफ्रेशची लॉजिक असेल)
   }
 
   Color _statusColor(String status) {
@@ -344,7 +117,7 @@ class _CpSellerScreenState extends State<CpSellerScreen> {
           Padding(
             padding: const EdgeInsets.only(right: 12),
             child: TextButton.icon(
-              onPressed: _showAddSellerDialog,
+              onPressed: _openAddSellerScreen, // ✅ नवीन स्क्रीन ला जोडले
               icon: const Icon(Icons.add, color: AppColors.white),
               label: const Text(
                 'Add',
@@ -434,7 +207,7 @@ class _CpSellerScreenState extends State<CpSellerScreen> {
         ],
       ),
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: _showAddSellerDialog,
+        onPressed: _openAddSellerScreen, // ✅ FAB पण नवीन स्क्रीनला जोडले
         backgroundColor: AppColors.primaryBlue,
         icon: const Icon(Icons.add, color: AppColors.white),
         label: const Text(
@@ -635,20 +408,6 @@ class _CpSellerScreenState extends State<CpSellerScreen> {
                           color: AppColors.textDark,
                         ),
                       ),
-                      if (s['pincode'] != null) ...[
-                        const Icon(
-                          Icons.pin_drop_outlined,
-                          size: 14,
-                          color: AppColors.textLight,
-                        ),
-                        Text(
-                          'PIN: ${s['pincode']}',
-                          style: const TextStyle(
-                            fontSize: 13,
-                            color: AppColors.textDark,
-                          ),
-                        ),
-                      ],
                     ],
                   ),
                 ],
