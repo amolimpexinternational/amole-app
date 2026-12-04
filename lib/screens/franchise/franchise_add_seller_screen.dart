@@ -23,7 +23,36 @@ class _FranchiseAddSellerScreenState extends State<FranchiseAddSellerScreen> {
   final _addressCtrl = TextEditingController();
   final _pincodeCtrl = TextEditingController();
   final _mapsLinkCtrl = TextEditingController();
+  final _searchKeywordCtrl = TextEditingController(); // ✅ Search Keyword
   String _category = 'किराणा';
+  String _selectedPlan = 'Free Plan'; // ✅ Subscription Plan
+
+  // ✅ Hierarchical Location State
+  String _selectedState = 'महाराष्ट्र';
+  String _selectedDistrict = 'पुणे';
+  String _selectedTaluka = 'हवेली';
+  String _selectedPincode = '411028';
+
+  // ✅ Hierarchical Location Data
+  final Map<String, Map<String, Map<String, List<String>>>> _locationData = {
+    'महाराष्ट्र': {
+      'पुणे': {
+        'हवेली': ['411028', '411014', '412308'],
+        'मुळशी': ['412115', '412108'],
+        'जुन्नर': ['410502', '410503'],
+      },
+      'मुंबई': {
+        'अंधेरी': ['400053', '400058'],
+        'बोरिवली': ['400066', '400091'],
+      },
+    },
+    'कर्नाटक': {
+      'बेंगळुरू': {
+        'बेंगळुरू उत्तर': ['560001', '560002'],
+        'बेंगळुरू दक्षिण': ['560004', '560005'],
+      },
+    },
+  };
 
   // Step 2 Controllers
   final _aadharCtrl = TextEditingController();
@@ -43,21 +72,25 @@ class _FranchiseAddSellerScreenState extends State<FranchiseAddSellerScreen> {
     'किराणा', 'भाजीपाला', 'मेडिकल', 'कपडे', 'खाद्यपदार्थ',
     'इलेक्ट्रॉनिक', 'हार्डवेअर', 'सौंदर्य', 'इतर',
   ];
+  final List<String> _plans = ['Free Plan', 'Plan 2 (₹499 / 5 months)', 'Plan 3 (₹999 / 1 year)', 'Plan 4 (₹1500 / 1 year)'];
 
   @override
   void dispose() {
     _shopNameCtrl.dispose(); _ownerNameCtrl.dispose();
     _mobileCtrl.dispose(); _altMobileCtrl.dispose();
     _addressCtrl.dispose(); _pincodeCtrl.dispose();
-    _mapsLinkCtrl.dispose(); _aadharCtrl.dispose();
-    _panCtrl.dispose(); _vehicleCtrl.dispose();
-    _licenseCtrl.dispose(); _bankAccCtrl.dispose();
-    _ifscCtrl.dispose(); _bankNameCtrl.dispose();
+    _mapsLinkCtrl.dispose(); _searchKeywordCtrl.dispose();
+    _aadharCtrl.dispose(); _panCtrl.dispose();
+    _vehicleCtrl.dispose(); _licenseCtrl.dispose();
+    _bankAccCtrl.dispose(); _ifscCtrl.dispose();
+    _bankNameCtrl.dispose();
     super.dispose();
   }
 
   void _nextStep() {
     if (_formKey1.currentState!.validate()) {
+      // Hierarchical location ची पिनकोड देखील _pincodeCtrl मध्ये सेव्ह करा (बॅकएंड साठी)
+      _pincodeCtrl.text = _selectedPincode;
       setState(() => _currentStep = 1);
     }
   }
@@ -77,6 +110,15 @@ class _FranchiseAddSellerScreenState extends State<FranchiseAddSellerScreen> {
         }
       });
     }
+  }
+
+  void _getGpsLocation() {
+    setState(() {
+      _mapsLinkCtrl.text = '18.5204° N, 73.8567° E (हवेली, पुणे)';
+    });
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('✅ GPS लोकेशन मिळालं (Demo)'), backgroundColor: Colors.green),
+    );
   }
 
   void _submitSeller() {
@@ -168,6 +210,10 @@ class _FranchiseAddSellerScreenState extends State<FranchiseAddSellerScreen> {
   Widget _stepDivider() => Container(width: 40, height: 2, color: AppColors.lightGrey);
 
   Widget _buildStep1() {
+    final List<String> districts = _locationData[_selectedState]?.keys.toList() ?? [];
+    final List<String> talukas = _locationData[_selectedState]?[_selectedDistrict]?.keys.toList() ?? [];
+    final List<String> pincodes = _locationData[_selectedState]?[_selectedDistrict]?[_selectedTaluka] ?? [];
+
     return Form(
       key: _formKey1,
       child: ListView(
@@ -180,18 +226,107 @@ class _FranchiseAddSellerScreenState extends State<FranchiseAddSellerScreen> {
           _field('मालकाचे नाव *', _ownerNameCtrl, 'उदा. राजेश पाटील', (v) => v!.trim().isEmpty ? 'आवश्यक' : null),
           _field('मोबाईल नंबर *', _mobileCtrl, '१० अंकी', (v) => v!.trim().length != 10 ? '१० अंकी नंबर' : null, keyboardType: TextInputType.phone, maxLength: 10),
           _field('पर्यायी मोबाईल', _altMobileCtrl, 'पर्यायी नंबर (ऐच्छिक)', (v) => null, keyboardType: TextInputType.phone, maxLength: 10),
+          
+          // ✅ नवीन: शोध कीवर्ड
+          _field('शोध कीवर्ड (Search Keyword)', _searchKeywordCtrl, 'उदा. किराणा, तांदूळ, साखर', (v) => null),
+          
           _field('पूर्ण पत्ता *', _addressCtrl, 'दुकानाचा पूर्ण पत्ता', (v) => v!.trim().isEmpty ? 'आवश्यक' : null, maxLines: 3),
-          _field('पिनकोड *', _pincodeCtrl, '६ अंकी', (v) => v!.trim().length != 6 ? '६ अंकी पिनकोड' : null, keyboardType: TextInputType.number, maxLength: 6),
-          _field('GPS / Google Maps Location Link *', _mapsLinkCtrl, 'https://maps.app.goo.gl/...', (v) => v!.trim().isEmpty ? 'Location link आवश्यक' : null),
 
+          // ✅ नवीन: Hierarchical Location
+          const SizedBox(height: 10),
+          const Text('स्थान (Location) *', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
           const SizedBox(height: 8),
-          const Text('श्रेणी *', style: TextStyle(fontWeight: FontWeight.w600)),
-          const SizedBox(height: 8),
+          
+          _label('राज्य'),
           DropdownButtonFormField<String>(
-            value: _category,
-            decoration: InputDecoration(border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)), contentPadding: const EdgeInsets.symmetric(horizontal: 12)),
+            initialValue: _selectedState,
+            decoration: _inputDecoration(''),
+            items: _locationData.keys.map((s) => DropdownMenuItem(value: s, child: Text(s))).toList(),
+            onChanged: (v) {
+              setState(() {
+                _selectedState = v!;
+                _selectedDistrict = _locationData[_selectedState]!.keys.first;
+                _selectedTaluka = _locationData[_selectedState]![_selectedDistrict]!.keys.first;
+                _selectedPincode = _locationData[_selectedState]![_selectedDistrict]![_selectedTaluka]!.first;
+              });
+            },
+          ),
+          const SizedBox(height: 10),
+
+          _label('जिल्हा'),
+          DropdownButtonFormField<String>(
+            initialValue: _selectedDistrict,
+            decoration: _inputDecoration(''),
+            items: districts.map((d) => DropdownMenuItem(value: d, child: Text(d))).toList(),
+            onChanged: (v) {
+              setState(() {
+                _selectedDistrict = v!;
+                _selectedTaluka = _locationData[_selectedState]![_selectedDistrict]!.keys.first;
+                _selectedPincode = _locationData[_selectedState]![_selectedDistrict]![_selectedTaluka]!.first;
+              });
+            },
+          ),
+          const SizedBox(height: 10),
+
+          _label('तालुका'),
+          DropdownButtonFormField<String>(
+            initialValue: _selectedTaluka,
+            decoration: _inputDecoration(''),
+            items: talukas.map((t) => DropdownMenuItem(value: t, child: Text(t))).toList(),
+            onChanged: (v) {
+              setState(() {
+                _selectedTaluka = v!;
+                _selectedPincode = _locationData[_selectedState]![_selectedDistrict]![_selectedTaluka]!.first;
+              });
+            },
+          ),
+          const SizedBox(height: 10),
+
+          _label('पिनकोड'),
+          DropdownButtonFormField<String>(
+            initialValue: _selectedPincode,
+            decoration: _inputDecoration(''),
+            items: pincodes.map((p) => DropdownMenuItem(value: p, child: Text(p))).toList(),
+            onChanged: (v) => setState(() => _selectedPincode = v!),
+          ),
+          const SizedBox(height: 14),
+
+          // ✅ नवीन: GPS Location Button
+          OutlinedButton.icon(
+            onPressed: _getGpsLocation,
+            icon: const Icon(Icons.my_location, color: AppColors.primaryBlue),
+            label: Text(
+              _mapsLinkCtrl.text.isEmpty ? 'GPS लोकेशन घ्या (किंवा खाली लिंक टाका)' : _mapsLinkCtrl.text,
+              style: const TextStyle(color: AppColors.primaryBlue),
+              overflow: TextOverflow.ellipsis,
+            ),
+            style: OutlinedButton.styleFrom(
+              padding: const EdgeInsets.symmetric(vertical: 12),
+              side: const BorderSide(color: AppColors.primaryBlue),
+              minimumSize: const Size(double.infinity, 44),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+            ),
+          ),
+          const SizedBox(height: 10),
+          _field('GPS / Google Maps Link *', _mapsLinkCtrl, 'https://maps.app.goo.gl/...', (v) => v!.trim().isEmpty ? 'Location आवश्यक' : null),
+
+          const SizedBox(height: 14),
+          _label('श्रेणी *'),
+          DropdownButtonFormField<String>(
+            initialValue: _category,
+            decoration: _inputDecoration(''),
             items: _categories.map((c) => DropdownMenuItem(value: c, child: Text(c))).toList(),
             onChanged: (v) => setState(() => _category = v!),
+          ),
+
+          // ✅ नवीन: Subscription Plan
+          const SizedBox(height: 14),
+          _label('सबस्क्रिप्शन प्लॅन *'),
+          DropdownButtonFormField<String>(
+            initialValue: _selectedPlan,
+            decoration: _inputDecoration(''),
+            items: _plans.map((p) => DropdownMenuItem(value: p, child: Text(p))).toList(),
+            onChanged: (v) => setState(() => _selectedPlan = v!),
           ),
 
           const SizedBox(height: 24),
@@ -334,6 +469,23 @@ class _FranchiseAddSellerScreenState extends State<FranchiseAddSellerScreen> {
                 ],
               ),
       ),
+    );
+  }
+
+  Widget _label(String text) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 6),
+      child: Text(text, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textDark)),
+    );
+  }
+
+  InputDecoration _inputDecoration(String hint) {
+    return InputDecoration(
+      hintText: hint,
+      filled: true,
+      fillColor: Colors.white,
+      border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide.none),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
     );
   }
 }
