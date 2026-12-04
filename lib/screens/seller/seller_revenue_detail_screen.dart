@@ -13,8 +13,9 @@ class _SellerRevenueDetailScreenState
     extends State<SellerRevenueDetailScreen> {
 
   String filter = "Last 30 Days";
-  DateTime? selectedDate;
-  String selectedDateStr = "";
+  DateTime? startDate;
+  DateTime? endDate;
+  String selectedRangeStr = "";
 
   Widget summaryCard(
       String title,
@@ -79,26 +80,62 @@ class _SellerRevenueDetailScreenState
     );
   }
 
+  // ✅ नवीन: Date Range Picker
+  Future<void> _pickDateRange() async {
+    final DateTimeRange? picked = await showDateRangePicker(
+      context: context,
+      firstDate: DateTime(DateTime.now().year - 3),
+      lastDate: DateTime.now(),
+      initialDateRange: DateTimeRange(
+        start: DateTime.now().subtract(const Duration(days: 7)),
+        end: DateTime.now(),
+      ),
+      helpText: 'कालावधी निवडा (Start ते End)',
+      saveText: 'लागू करा',
+      builder: (context, child) {
+        return Theme(
+          data: Theme.of(context).copyWith(
+            colorScheme: const ColorScheme.light(
+              primary: AppColors.primaryBlue,
+              onPrimary: Colors.white,
+              surface: Colors.white,
+              onSurface: AppColors.textDark,
+            ),
+          ),
+          child: child!,
+        );
+      },
+    );
+
+    if (picked != null) {
+      setState(() {
+        startDate = picked.start;
+        endDate = picked.end;
+        selectedRangeStr =
+            "${picked.start.day}/${picked.start.month}/${picked.start.year} ते ${picked.end.day}/${picked.end.month}/${picked.end.year}";
+      });
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-
     return Scaffold(
       backgroundColor: AppColors.lightGrey,
-
       appBar: AppBar(
         title: const Text("Wallet & Income"),
         backgroundColor: AppColors.primaryBlue,
         foregroundColor: Colors.white,
       ),
-
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-
           DropdownButtonFormField<String>(
             value: filter,
             decoration: const InputDecoration(
               labelText: "Income Period",
+              filled: true,
+              fillColor: Colors.white,
+              border: OutlineInputBorder(),
             ),
             items: const [
               DropdownMenuItem(
@@ -111,41 +148,54 @@ class _SellerRevenueDetailScreenState
               ),
               DropdownMenuItem(
                 value: "Custom Date",
-                child: Text("Custom Date (Last 3 Years)"),
+                child: Text("Custom Range (X ते Y दिवस)"),
               ),
             ],
             onChanged: (v) async {
-              setState(() { filter = v!; selectedDate = null; selectedDateStr = ""; });
+              setState(() {
+                filter = v!;
+                startDate = null;
+                endDate = null;
+                selectedRangeStr = "";
+              });
               if (v == "Custom Date") {
-                final picked = await showDatePicker(
-                  context: context,
-                  initialDate: DateTime.now(),
-                  firstDate: DateTime(DateTime.now().year - 3),
-                  lastDate: DateTime.now(),
-                  helpText: 'दिवस निवडा',
-                );
-                if (picked != null) {
-                  setState(() {
-                    selectedDate = picked;
-                    selectedDateStr = "\${picked.day}/\${picked.month}/\${picked.year}";
-                  });
-                }
+                await _pickDateRange();
               }
             },
           ),
 
-          const SizedBox(height: 8),
+          const SizedBox(height: 12),
 
-          if (filter == "Custom Date" && selectedDateStr.isNotEmpty)
+          // ✅ निवडलेला कालावधी दाखवणे
+          if (filter == "Custom Date" && selectedRangeStr.isNotEmpty)
             Padding(
               padding: const EdgeInsets.only(bottom: 12),
-              child: Row(
-                children: [
-                  const Icon(Icons.calendar_today, color: AppColors.primaryBlue, size: 16),
-                  const SizedBox(width: 8),
-                  Text("निवडलेला दिवस: \$selectedDateStr",
-                      style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.primaryBlue)),
-                ],
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                decoration: BoxDecoration(
+                  color: AppColors.primaryBlue.withValues(alpha: 0.08),
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: AppColors.primaryBlue.withValues(alpha: 0.3)),
+                ),
+                child: Row(
+                  children: [
+                    const Icon(Icons.calendar_today, color: AppColors.primaryBlue, size: 16),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        "निवडलेला कालावधी: $selectedRangeStr",
+                        style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.primaryBlue),
+                      ),
+                    ),
+                    IconButton(
+                      icon: const Icon(Icons.refresh, size: 18, color: AppColors.primaryBlue),
+                      onPressed: _pickDateRange,
+                      padding: EdgeInsets.zero,
+                      constraints: const BoxConstraints(),
+                      tooltip: 'पुन्हा निवडा',
+                    ),
+                  ],
+                ),
               ),
             ),
 
