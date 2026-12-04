@@ -749,7 +749,7 @@ class _AdminLiveAdsScreenState extends State<AdminLiveAdsScreen> {
               await Navigator.push(
                 context,
                 MaterialPageRoute(
-                    builder: (_) => const AdminCreateAdScreen()),
+                    builder: (_) => const SellerAdvertisementScreen(isSeller:false)),
               );
               if (mounted) setState(() {});
             },
