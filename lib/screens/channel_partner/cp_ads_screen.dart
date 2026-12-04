@@ -841,7 +841,7 @@ class _CpAdsScreenState extends State<CpAdsScreen> {
               await Navigator.push(
                 context,
                 MaterialPageRoute(
-                  builder: (_) => const CpCreateAdScreen(),
+                  builder: (_) => const SellerAdvertisementScreen(isSeller:false),
                 ),
               );
 
