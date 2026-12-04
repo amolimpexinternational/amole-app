@@ -6,6 +6,7 @@ import '../../data/product_database.dart';
 import '../../models/product_model.dart';
 import 'cart_screen.dart';
 import 'product_detail_screen.dart';
+import 'buyer_favourite_screen.dart'; // ✅ नवीन इम्पोर्ट
 
 class MomsMiracleScreen extends StatefulWidget {
   const MomsMiracleScreen({super.key});
@@ -113,12 +114,13 @@ class _MomsMiracleScreenState extends State<MomsMiracleScreen> {
     setState(() {});
   }
 
+  // ✅ उंची आणि पॅडिंग कमी केले
   Widget _chipBar() {
     return SizedBox(
-      height: 50,
+      height: 40,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
         itemCount: _chips.length,
         separatorBuilder: (_, __) => const SizedBox(width: 8),
         itemBuilder: (context, i) {
@@ -127,18 +129,18 @@ class _MomsMiracleScreenState extends State<MomsMiracleScreen> {
           return GestureDetector(
             onTap: () => setState(() => _selected = c),
             child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
+              padding: const EdgeInsets.symmetric(horizontal: 12),
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 color: selected ? AppColors.primaryBlue : Colors.white,
-                borderRadius: BorderRadius.circular(20),
+                borderRadius: BorderRadius.circular(15),
                 border: Border.all(
                     color: AppColors.primaryBlue.withValues(alpha: 0.3)),
               ),
               child: Text(
                 c,
                 style: TextStyle(
-                  fontSize: 13,
+                  fontSize: 12,
                   fontWeight: FontWeight.w600,
                   color: selected ? Colors.white : AppColors.primaryBlue,
                 ),
@@ -327,8 +329,10 @@ class _MomsMiracleScreenState extends State<MomsMiracleScreen> {
       appBar: AppBar(
         backgroundColor: AppColors.primaryBlue,
         iconTheme: const IconThemeData(color: Colors.white),
+        toolbarHeight: 75, // ✅ हेडरची उंची वाढवली
         title: const Column(
           crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Text("🧸 Mom's Miracle",
                 style: TextStyle(
@@ -336,50 +340,76 @@ class _MomsMiracleScreenState extends State<MomsMiracleScreen> {
                     fontSize: 18,
                     fontWeight: FontWeight.bold)),
             Text('लहान मुलांसाठी सर्व काही',
-                style: TextStyle(color: Colors.white70, fontSize: 12)),
+                style: TextStyle(color: Colors.white70, fontSize: 11)),
           ],
         ),
+        actionsPadding: const EdgeInsets.only(right: 8),
         actions: [
-          Badge(
-            isLabelVisible: cartCount > 0,
-            label: Text(
-              cartCount > 99 ? '99+' : '$cartCount',
-              style: const TextStyle(color: Colors.white, fontSize: 9, fontWeight: FontWeight.bold),
+          // ✅ शोध बार (Search Bar) हेडर मध्ये आणला
+          Container(
+            width: 120,
+            height: 34,
+            margin: const EdgeInsets.only(right: 6),
+            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(8)),
+            child: TextField(
+              onChanged: (v) => setState(() => _query = v),
+              style: const TextStyle(fontSize: 12, color: Colors.black),
+              decoration: const InputDecoration(
+                hintText: 'शोधा...',
+                hintStyle: TextStyle(fontSize: 10, color: Colors.grey),
+                prefixIcon: Icon(Icons.search, size: 16, color: AppColors.primaryBlue),
+                contentPadding: EdgeInsets.symmetric(vertical: 10),
+                border: InputBorder.none,
+                isDense: true,
+              ),
             ),
-            backgroundColor: AppColors.successGreen,
-            child: IconButton(
-              icon: const Icon(Icons.shopping_cart_outlined, color: Colors.white),
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (_) => const CartScreen()),
-                ).then((_) => setState(() {}));
-              },
+          ),
+          // Favourite icon
+          IconButton(
+            tooltip: 'आवडते',
+            padding: EdgeInsets.zero,
+            constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
+            iconSize: 20,
+            icon: const Icon(Icons.favorite_border, color: Colors.white),
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const BuyerFavouriteScreen()),
+              ).then((_) {
+                if (mounted) setState(() {});
+              });
+            },
+          ),
+          const SizedBox(width: 2),
+          // Cart (डावीकडे सरकवला)
+          Padding(
+            padding: const EdgeInsets.only(right: 8), // ✅ २ मिमी डावीकडे (आत)
+            child: Badge(
+              isLabelVisible: cartCount > 0,
+              label: Text(
+                cartCount > 99 ? '99+' : '$cartCount',
+                style: const TextStyle(color: Colors.white, fontSize: 9, fontWeight: FontWeight.bold),
+              ),
+              backgroundColor: AppColors.successGreen,
+              child: IconButton(
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
+                iconSize: 22,
+                icon: const Icon(Icons.shopping_cart_outlined, color: Colors.white),
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => const CartScreen()),
+                  ).then((_) => setState(() {}));
+                },
+              ),
             ),
           ),
         ],
       ),
+      // ✅ खालचा सर्च बार काढून टाकला, थेट लिस्ट दाखवली
       body: Column(
         children: [
-          Container(
-            color: Colors.white,
-            padding: const EdgeInsets.fromLTRB(16, 10, 16, 6),
-            child: TextField(
-              onChanged: (v) => setState(() => _query = v),
-              decoration: InputDecoration(
-                hintText: 'लहान मुलांचे प्रॉडक्ट शोधा...',
-                prefixIcon:
-                    const Icon(Icons.search, color: AppColors.primaryBlue),
-                filled: true,
-                fillColor: const Color(0xFFF1F3F6),
-                contentPadding: const EdgeInsets.symmetric(vertical: 10),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide.none,
-                ),
-              ),
-            ),
-          ),
           _chipBar(),
           Expanded(
             child: items.isEmpty
@@ -387,7 +417,7 @@ class _MomsMiracleScreenState extends State<MomsMiracleScreen> {
                     child: Text('सध्या कोणतेही प्रॉडक्ट सापडले नाही',
                         style: TextStyle(color: AppColors.textLight)))
                 : GridView.builder(
-                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
                     gridDelegate:
                         const SliverGridDelegateWithFixedCrossAxisCount(
                       crossAxisCount: 2,
