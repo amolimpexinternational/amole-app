@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import '../../constants/app_colors.dart';
 
@@ -6,13 +5,15 @@ class AdminEcosystemScreen extends StatefulWidget {
   const AdminEcosystemScreen({super.key});
 
   @override
-  State<AdminEcosystemScreen> createState() =>
-      _AdminEcosystemScreenState();
+  State<AdminEcosystemScreen> createState() => _AdminEcosystemScreenState();
 }
 
 class _AdminEcosystemScreenState extends State<AdminEcosystemScreen> {
   String _selectedPeriod = 'आज';
   DateTime? _selectedDate;
+
+  // ✅ नवीन: Top Products साठी Date Range
+  DateTimeRange? _reportDateRange;
 
   final List<Map<String, dynamic>> _kpis = [
     {
@@ -81,6 +82,23 @@ class _AdminEcosystemScreenState extends State<AdminEcosystemScreen> {
     },
   ];
 
+  // ✅ नवीन: Top Products साठी डेमो डेटा
+  final List<Map<String, dynamic>> _topSellingProducts = [
+    {'name': 'तांदूळ 5kg', 'seller': 'श्री गणेश किराणा', 'category': 'किराणा', 'soldQty': 450, 'revenue': '₹1,12,500'},
+    {'name': 'साखर 1kg', 'seller': 'श्री गणेश किराणा', 'category': 'किराणा', 'soldQty': 380, 'revenue': '₹17,100'},
+    {'name': 'हँड सॅनिटायझर 100ml', 'seller': 'राज मेडिकल', 'category': 'मेडिकल', 'soldQty': 290, 'revenue': '₹15,950'},
+    {'name': 'वडापाव (2)', 'seller': 'स्वाद हॉटेल', 'category': 'खाद्यपदार्थ', 'soldQty': 250, 'revenue': '₹7,500'},
+    {'name': 'ORS पावडर', 'seller': 'राज मेडिकल', 'category': 'मेडिकल', 'soldQty': 210, 'revenue': '₹4,620'},
+  ];
+
+  final List<Map<String, dynamic>> _topRevenueProducts = [
+    {'name': 'हातमाग साडी', 'seller': 'सुनीता जाधव', 'category': 'कपडे', 'soldQty': 85, 'revenue': '₹1,02,000'},
+    {'name': 'तांदूळ 5kg', 'seller': 'श्री गणेश किराणा', 'category': 'किराणा', 'soldQty': 450, 'revenue': '₹1,12,500'},
+    {'name': 'सेंद्रिय मध', 'seller': 'शेतकरी गट', 'category': 'खाद्यपदार्थ', 'soldQty': 120, 'revenue': '₹54,000'},
+    {'name': 'भरतकामाची पिशवी', 'seller': 'प्रिया देशमुख', 'category': 'कपडे', 'soldQty': 50, 'revenue': '₹40,000'},
+    {'name': 'मातीची भांडी', 'seller': 'रमेश कुंभार', 'category': 'घर', 'soldQty': 100, 'revenue': '₹35,000'},
+  ];
+
   final List<Map<String, dynamic>> _incomeSources = [
     {'name': 'Product Sales Income', 'amount': '₹2,45,000', 'icon': Icons.shopping_bag},
     {'name': 'Subscription Income', 'amount': '₹75,000', 'icon': Icons.card_membership},
@@ -93,6 +111,13 @@ class _AdminEcosystemScreenState extends State<AdminEcosystemScreen> {
       return '${_selectedDate!.day}/${_selectedDate!.month}/${_selectedDate!.year}';
     }
     return _selectedPeriod;
+  }
+
+  String get _reportRangeLabel {
+    if (_reportDateRange == null) return 'Select Date Range';
+    final start = _reportDateRange!.start;
+    final end = _reportDateRange!.end;
+    return '${start.day}/${start.month}/${start.year} ते ${end.day}/${end.month}/${end.year}';
   }
 
   Future<void> _selectDate() async {
@@ -108,6 +133,19 @@ class _AdminEcosystemScreenState extends State<AdminEcosystemScreen> {
         _selectedDate = picked;
         _selectedPeriod = 'Calendar';
       });
+    }
+  }
+
+  // ✅ नवीन: Top Products साठी Date Range Picker
+  Future<void> _selectReportRange() async {
+    final picked = await showDateRangePicker(
+      context: context,
+      firstDate: DateTime(2020),
+      lastDate: DateTime.now(),
+      initialDateRange: _reportDateRange,
+    );
+    if (picked != null) {
+      setState(() => _reportDateRange = picked);
     }
   }
 
@@ -241,6 +279,15 @@ class _AdminEcosystemScreenState extends State<AdminEcosystemScreen> {
             _buildSectionTitle('Ecosystem Hierarchy'),
             const SizedBox(height: 12),
             _buildHierarchy(),
+
+            // ✅ नवीन: Top Products विभाग
+            const SizedBox(height: 22),
+            _buildSectionTitle('🏆 Top Products Report'),
+            const SizedBox(height: 8),
+            _buildReportDateFilter(),
+            const SizedBox(height: 16),
+            _buildTopProductsTabs(),
+
             const SizedBox(height: 22),
             _buildExcelButton(),
             const SizedBox(height: 30),
@@ -313,6 +360,148 @@ class _AdminEcosystemScreenState extends State<AdminEcosystemScreen> {
           ],
         ),
       ),
+    );
+  }
+
+  // ✅ नवीन: Top Products साठी Date Range Filter
+  Widget _buildReportDateFilter() {
+    return OutlinedButton.icon(
+      onPressed: _selectReportRange,
+      icon: const Icon(Icons.date_range, size: 18),
+      label: Text(
+        _reportDateRange == null ? 'कालावधी निवडा (Date Range)' : _reportRangeLabel,
+        style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
+      ),
+      style: OutlinedButton.styleFrom(
+        foregroundColor: AppColors.primaryBlue,
+        side: const BorderSide(color: AppColors.primaryBlue),
+        padding: const EdgeInsets.symmetric(vertical: 12),
+        minimumSize: const Size(double.infinity, 44),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+      ),
+    );
+  }
+
+  // ✅ नवीन: Top Selling आणि Top Revenue चे Tabs
+  Widget _buildTopProductsTabs() {
+    return DefaultTabController(
+      length: 2,
+      child: Column(
+        children: [
+          Container(
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(color: Colors.grey.shade200),
+            ),
+            child: const TabBar(
+              labelColor: AppColors.primaryBlue,
+              unselectedLabelColor: Colors.grey,
+              indicatorColor: AppColors.primaryBlue,
+              indicatorSize: TabBarIndicatorSize.tab,
+              tabs: [
+                Tab(text: '🏆 Top Selling (Qty)'),
+                Tab(text: '💰 Top Revenue'),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+          SizedBox(
+            height: 350,
+            child: TabBarView(
+              children: [
+                _buildProductList(_topSellingProducts, showQtyFirst: true),
+                _buildProductList(_topRevenueProducts, showQtyFirst: false),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildProductList(List<Map<String, dynamic>> products, {required bool showQtyFirst}) {
+    return ListView.separated(
+      itemCount: products.length,
+      separatorBuilder: (_, __) => const SizedBox(height: 8),
+      itemBuilder: (context, index) {
+        final p = products[index];
+        return Container(
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(color: Colors.grey.shade200),
+          ),
+          child: Row(
+            children: [
+              // रँक बॅज (१, २, ३...)
+              Container(
+                width: 32,
+                height: 32,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: index == 0
+                      ? Colors.amber.shade100
+                      : index == 1
+                          ? Colors.grey.shade200
+                          : index == 2
+                              ? Colors.brown.shade100
+                              : AppColors.lightGrey,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Text(
+                  '${index + 1}',
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    color: index < 3 ? Colors.black87 : Colors.grey,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      p['name'],
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      '${p['seller']} • ${p['category']}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontSize: 11, color: AppColors.textLight),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Text(
+                    showQtyFirst ? '${p['soldQty']} विकले' : p['revenue'],
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 14,
+                      color: showQtyFirst ? AppColors.primaryBlue : Colors.green.shade700,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    showQtyFirst ? p['revenue'] : '${p['soldQty']} विकले',
+                    style: const TextStyle(fontSize: 11, color: AppColors.textLight),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 
