@@ -9,6 +9,7 @@ class SpecialOffer {
   final String title;
   final String description;
   final int validityDays;
+  final String? productLink; // ✅ नवीन फील्ड जोडले
   bool active;
   SpecialOffer({
     required this.id,
@@ -16,6 +17,7 @@ class SpecialOffer {
     required this.title,
     required this.description,
     required this.validityDays,
+    this.productLink,
     this.active = true,
   });
 }
@@ -58,7 +60,6 @@ class SellerDiscountOfferScreen extends StatefulWidget {
 }
 
 class _SellerDiscountOfferScreenState extends State<SellerDiscountOfferScreen> {
-  // TODO (Stage 3 - Backend): replace with Firestore collection 'seller_offers'
   final List<SpecialOffer> _offers = [];
 
   void _openAddOfferSheet() {
@@ -164,6 +165,25 @@ class _SellerDiscountOfferScreenState extends State<SellerDiscountOfferScreen> {
                         const SizedBox(height: 8),
                         Text(o.description, style: const TextStyle(fontSize: 13, color: AppColors.textDark)),
                       ],
+                      
+                      // ✅ प्रॉडक्ट लिंक दाखवणे
+                      if (o.productLink != null && o.productLink!.isNotEmpty) ...[
+                        const SizedBox(height: 6),
+                        Row(
+                          children: [
+                            const Icon(Icons.link, size: 14, color: Colors.blue),
+                            const SizedBox(width: 4),
+                            Expanded(
+                              child: Text(
+                                o.productLink!,
+                                style: const TextStyle(fontSize: 11, color: Colors.blue, decoration: TextDecoration.underline),
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+
                       const SizedBox(height: 8),
                       Row(children: [
                         Icon(Icons.access_time, size: 13, color: Colors.grey.shade500),
@@ -202,6 +222,9 @@ class _AddOfferSheet extends StatefulWidget {
 class _AddOfferSheetState extends State<_AddOfferSheet> {
   OfferKind _kind = OfferKind.percentDiscount;
   int _validityDays = 7;
+
+  // ✅ नवीन: प्रॉडक्ट लिंक साठी कंट्रोलर
+  final _productLinkCtrl = TextEditingController();
 
   // % सूट
   final _mrpCtrl = TextEditingController(text: '100');
@@ -257,6 +280,7 @@ class _AddOfferSheetState extends State<_AddOfferSheet> {
   }
 
   bool get _isValid {
+    // लिंक ऐच्छिक आहे, पण इतर फील्ड्स भरलेली असावीत.
     switch (_kind) {
       case OfferKind.percentDiscount:
         return _mrp > 0 && _price >= 0 && _price <= _mrp;
@@ -279,6 +303,7 @@ class _AddOfferSheetState extends State<_AddOfferSheet> {
       title: _previewTitle,
       description: _previewDesc,
       validityDays: _validityDays,
+      productLink: _productLinkCtrl.text.trim().isEmpty ? null : _productLinkCtrl.text.trim(), // ✅ लिंक सेव्ह केली
     ));
     Navigator.pop(context);
   }
@@ -356,6 +381,12 @@ class _AddOfferSheetState extends State<_AddOfferSheet> {
             Wrap(spacing: 8, runSpacing: 8, children: OfferKind.values.map(_chip).toList()),
             const SizedBox(height: 16),
             _kindFields(),
+            
+            // ✅ प्रॉडक्ट लिंक टाकण्याची जागा
+            const Text('प्रॉडक्ट लिंक (ऐच्छिक)', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textDark)),
+            const SizedBox(height: 4),
+            _field(_productLinkCtrl, 'उदा. www.amole.in/product/123', isNumber: false),
+
             const SizedBox(height: 4),
             Text('वैधता: $_validityDays दिवस', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textDark)),
             Slider(
