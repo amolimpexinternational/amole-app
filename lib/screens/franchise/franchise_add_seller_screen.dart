@@ -4,7 +4,8 @@ import 'package:image_picker/image_picker.dart';
 import '../../constants/app_colors.dart';
 
 class FranchiseAddSellerScreen extends StatefulWidget {
-  const FranchiseAddSellerScreen({super.key});
+  final bool isCp; // ✅ नवीन पॅरामीटर (CP साठी true)
+  const FranchiseAddSellerScreen({super.key, this.isCp = false});
 
   @override
   State<FranchiseAddSellerScreen> createState() => _FranchiseAddSellerScreenState();
@@ -23,9 +24,18 @@ class _FranchiseAddSellerScreenState extends State<FranchiseAddSellerScreen> {
   final _addressCtrl = TextEditingController();
   final _pincodeCtrl = TextEditingController();
   final _mapsLinkCtrl = TextEditingController();
-  final _searchKeywordCtrl = TextEditingController(); // ✅ Search Keyword
+  final _searchKeywordCtrl = TextEditingController();
   String _category = 'किराणा';
-  String _selectedPlan = 'Free Plan'; // ✅ Subscription Plan
+  String _selectedPlan = 'Free Plan';
+
+  // ✅ फ्रँचायझी निवड (फक्त CP साठी)
+  String _selectedFranchise = 'हडपसर फ्रँचाइजी';
+  final List<String> _franchises = [
+    'हडपसर फ्रँचाइजी',
+    'कोथरूड फ्रँचाइजी',
+    'वडगाव फ्रँचाइजी',
+    'भोसरी फ्रँचाइजी',
+  ];
 
   // ✅ Hierarchical Location State
   String _selectedState = 'महाराष्ट्र';
@@ -89,7 +99,6 @@ class _FranchiseAddSellerScreenState extends State<FranchiseAddSellerScreen> {
 
   void _nextStep() {
     if (_formKey1.currentState!.validate()) {
-      // Hierarchical location ची पिनकोड देखील _pincodeCtrl मध्ये सेव्ह करा (बॅकएंड साठी)
       _pincodeCtrl.text = _selectedPincode;
       setState(() => _currentStep = 1);
     }
@@ -136,6 +145,8 @@ class _FranchiseAddSellerScreenState extends State<FranchiseAddSellerScreen> {
       return;
     }
 
+    String extraMsg = widget.isCp ? "\n\nफ्रँचायझी: $_selectedFranchise" : "";
+
     showDialog(
       context: context,
       barrierDismissible: false,
@@ -143,7 +154,7 @@ class _FranchiseAddSellerScreenState extends State<FranchiseAddSellerScreen> {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: const Text('✅ सेलर जोडला'),
         content: Text(
-          "${_shopNameCtrl.text} ला यशस्वीरित्या जोडलं गेलं.\n\n"
+          "${_shopNameCtrl.text} ला यशस्वीरित्या जोडलं गेलं.$extraMsg\n\n"
           "स्थिती: Pending Verification (72 तास)\n"
           "Franchise GPS visit नंतर अप्रूव्ह होईल.",
         ),
@@ -167,7 +178,7 @@ class _FranchiseAddSellerScreenState extends State<FranchiseAddSellerScreen> {
       appBar: AppBar(
         backgroundColor: AppColors.primaryBlue,
         iconTheme: const IconThemeData(color: Colors.white),
-        title: const Text('नवीन सेलर जोडा', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+        title: Text(widget.isCp ? 'नवीन सेलर जोडा (CP)' : 'नवीन सेलर जोडा', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
       ),
       body: Column(
         children: [
@@ -222,17 +233,29 @@ class _FranchiseAddSellerScreenState extends State<FranchiseAddSellerScreen> {
           const Text('Step 1 — मूलभूत माहिती', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
           const SizedBox(height: 16),
 
+          // ✅ नवीन: CP साठी फ्रँचायझी निवड
+          if (widget.isCp) ...[
+            _label('फ्रँचायझी निवडा *'),
+            DropdownButtonFormField<String>(
+              initialValue: _selectedFranchise,
+              decoration: _inputDecoration('').copyWith(
+                prefixIcon: const Icon(Icons.business_outlined, color: AppColors.primaryBlue),
+              ),
+              items: _franchises.map((f) => DropdownMenuItem(value: f, child: Text(f))).toList(),
+              onChanged: (v) => setState(() => _selectedFranchise = v!),
+            ),
+            const SizedBox(height: 14),
+          ],
+
           _field('दुकानाचे / सेलरचे नाव *', _shopNameCtrl, 'उदा. राजेश किराणा स्टोअर', (v) => v!.trim().isEmpty ? 'आवश्यक' : null),
           _field('मालकाचे नाव *', _ownerNameCtrl, 'उदा. राजेश पाटील', (v) => v!.trim().isEmpty ? 'आवश्यक' : null),
           _field('मोबाईल नंबर *', _mobileCtrl, '१० अंकी', (v) => v!.trim().length != 10 ? '१० अंकी नंबर' : null, keyboardType: TextInputType.phone, maxLength: 10),
           _field('पर्यायी मोबाईल', _altMobileCtrl, 'पर्यायी नंबर (ऐच्छिक)', (v) => null, keyboardType: TextInputType.phone, maxLength: 10),
           
-          // ✅ नवीन: शोध कीवर्ड
           _field('शोध कीवर्ड (Search Keyword)', _searchKeywordCtrl, 'उदा. किराणा, तांदूळ, साखर', (v) => null),
           
           _field('पूर्ण पत्ता *', _addressCtrl, 'दुकानाचा पूर्ण पत्ता', (v) => v!.trim().isEmpty ? 'आवश्यक' : null, maxLines: 3),
 
-          // ✅ नवीन: Hierarchical Location
           const SizedBox(height: 10),
           const Text('स्थान (Location) *', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
           const SizedBox(height: 8),
@@ -291,7 +314,6 @@ class _FranchiseAddSellerScreenState extends State<FranchiseAddSellerScreen> {
           ),
           const SizedBox(height: 14),
 
-          // ✅ नवीन: GPS Location Button
           OutlinedButton.icon(
             onPressed: _getGpsLocation,
             icon: const Icon(Icons.my_location, color: AppColors.primaryBlue),
@@ -319,7 +341,6 @@ class _FranchiseAddSellerScreenState extends State<FranchiseAddSellerScreen> {
             onChanged: (v) => setState(() => _category = v!),
           ),
 
-          // ✅ नवीन: Subscription Plan
           const SizedBox(height: 14),
           _label('सबस्क्रिप्शन प्लॅन *'),
           DropdownButtonFormField<String>(
