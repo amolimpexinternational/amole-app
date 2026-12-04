@@ -43,12 +43,15 @@ class _RideBookingScreenState extends State<RideBookingScreen> {
         return Icons.airport_shuttle;
       case 'suv':
         return Icons.directions_car_filled;
+      case 'mini_bus_12':
+        return Icons.directions_bus_outlined;
+      case 'mini_bus_18':
+        return Icons.directions_bus_filled;
       default:
         return Icons.directions_car;
     }
   }
 
-  // ✅ Success साठी हिरवा, error साठी लाल
   void _toast(String msg, {bool success = false}) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
@@ -58,12 +61,10 @@ class _RideBookingScreenState extends State<RideBookingScreen> {
     );
   }
 
-  // === GPS लोकेशन घेणे + area नाव ===
   Future<void> _getPickupLocation() async {
     setState(() => _pickupLoading = true);
 
     try {
-      // Permission तपास
       LocationPermission permission = await Geolocator.checkPermission();
       if (permission == LocationPermission.denied) {
         permission = await Geolocator.requestPermission();
@@ -74,14 +75,12 @@ class _RideBookingScreenState extends State<RideBookingScreen> {
         }
       }
 
-      // ✅ GPS सेवा ON आहे का तपास
       if (permission == LocationPermission.deniedForever) {
         _toast('GPS परवानगी कायमची नाकारली. Settings मध्ये Allow करा.');
         setState(() => _pickupLoading = false);
         return;
       }
 
-      // लोकेशन घे
       final position = await Geolocator.getCurrentPosition(
         desiredAccuracy: LocationAccuracy.medium,
       );
@@ -89,7 +88,6 @@ class _RideBookingScreenState extends State<RideBookingScreen> {
       _pickupLat = position.latitude;
       _pickupLng = position.longitude;
 
-      // area नाव मिळव (geocoding)
       String areaName = 'सध्याचे लोकेशन';
       try {
         final placemarks = await placemarkFromCoordinates(
@@ -107,9 +105,7 @@ class _RideBookingScreenState extends State<RideBookingScreen> {
             areaName = parts.join(', ');
           }
         }
-      } catch (_) {
-        // geocoding fail झालं तरी lat/lng वापर
-      }
+      } catch (_) {}
 
       setState(() {
         _pickupCtrl.text = areaName;
@@ -123,21 +119,15 @@ class _RideBookingScreenState extends State<RideBookingScreen> {
     }
   }
 
-  // ✅ Google Maps — pickup GPS किंवा drop search वापरून उघडा
   Future<void> _openGoogleMaps() async {
     String url;
-
     if (_pickupLat != null && _pickupLng != null) {
-      // Pickup GPS coordinates available
       url = 'https://www.google.com/maps/search/?api=1&query=$_pickupLat,$_pickupLng';
     } else if (_dropCtrl.text.trim().isNotEmpty) {
-      // Drop location search
       url = 'https://www.google.com/maps/search/?api=1&query=${Uri.encodeComponent(_dropCtrl.text.trim())}';
     } else if (_pickupCtrl.text.trim().isNotEmpty) {
-      // Pickup text search
       url = 'https://www.google.com/maps/search/?api=1&query=${Uri.encodeComponent(_pickupCtrl.text.trim())}';
     } else {
-      // Fallback — homepage
       url = 'https://www.google.com/maps';
     }
 
@@ -196,15 +186,14 @@ class _RideBookingScreenState extends State<RideBookingScreen> {
     );
   }
 
+  // ✅ अपडेटेड वाहन टाईल (ग्रीड साठी)
   Widget _vehicleTile(Map<String, String> v) {
     final key = v['key']!;
     final selected = key == _vehicle;
     return GestureDetector(
       onTap: () => setState(() => _vehicle = key),
       child: Container(
-        width: 92,
-        margin: const EdgeInsets.only(right: 8),
-        padding: const EdgeInsets.symmetric(vertical: 10),
+        padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
         decoration: BoxDecoration(
           color: selected ? AppColors.primaryBlue : Colors.white,
           borderRadius: BorderRadius.circular(12),
@@ -217,7 +206,7 @@ class _RideBookingScreenState extends State<RideBookingScreen> {
           children: [
             Icon(
               _iconOf(key),
-              size: 30,
+              size: 28,
               color: selected ? Colors.white : AppColors.primaryBlue,
             ),
             const SizedBox(height: 6),
@@ -225,7 +214,7 @@ class _RideBookingScreenState extends State<RideBookingScreen> {
               v['label']!,
               textAlign: TextAlign.center,
               style: TextStyle(
-                fontSize: 11,
+                fontSize: 10,
                 fontWeight: FontWeight.w600,
                 color: selected ? Colors.white : AppColors.textDark,
               ),
@@ -254,16 +243,23 @@ class _RideBookingScreenState extends State<RideBookingScreen> {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          // === वाहन निवडा ===
+          // === वाहन निवडा (४x२ ग्रीड) ===
           const Text('वाहन निवडा',
               style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: AppColors.textDark)),
           const SizedBox(height: 8),
-          SizedBox(
-            height: 92,
-            child: ListView(
-              scrollDirection: Axis.horizontal,
-              children: RideRates.vehicles.map(_vehicleTile).toList(),
+          GridView.builder(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 4,
+              crossAxisSpacing: 8,
+              mainAxisSpacing: 8,
+              childAspectRatio: 0.9, // आयकॉन आणि मजकुरासाठी योग्य प्रमाण
             ),
+            itemCount: RideRates.vehicles.length,
+            itemBuilder: (context, index) {
+              return _vehicleTile(RideRates.vehicles[index]);
+            },
           ),
           const SizedBox(height: 12),
 
