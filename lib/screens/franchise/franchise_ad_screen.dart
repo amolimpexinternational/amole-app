@@ -151,7 +151,7 @@ class _FranchiseAdScreenState extends State<FranchiseAdScreen> {
     final result = await Navigator.push<Map<String, dynamic>>(
       context,
       MaterialPageRoute(
-        builder: (_) => const FranchiseCreateAdScreen(),
+        builder: (_) => const SellerAdvertisementScreen(isSeller:false),
       ),
     );
 
