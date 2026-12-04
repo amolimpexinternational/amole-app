@@ -48,21 +48,6 @@ class _ZatPatHomeScreenState extends State<ZatPatHomeScreen> {
 
   String _idOf(Map<String, dynamic> p) => '${p['seller']}|${p['name']}';
 
-  IconData _iconOf(String category) {
-    switch (category) {
-      case 'किराणा':
-        return Icons.shopping_basket_outlined;
-      case 'भाजीपाला':
-        return Icons.eco_outlined;
-      case 'मेडिकल':
-        return Icons.local_hospital_outlined;
-      case 'खाद्यपदार्थ':
-        return Icons.restaurant_outlined;
-      default:
-        return Icons.storefront_outlined;
-    }
-  }
-
   List<Map<String, dynamic>> get _visible {
     final q = _query.trim();
     final list = _products.where((p) {
@@ -128,54 +113,6 @@ class _ZatPatHomeScreenState extends State<ZatPatHomeScreen> {
     }
     if (maxKm == null) return 0;
     return DeliveryRates.chargeForKm(maxKm);
-  }
-
-  Widget _qtyControl(Map<String, dynamic> p) {
-    final id = _idOf(p);
-    final q = _qtyOf(id);
-    if (q == 0) {
-      return SizedBox(
-        height: 32,
-        width: double.infinity,
-        child: OutlinedButton(
-          onPressed: () => _add(p),
-          style: OutlinedButton.styleFrom(
-            padding: EdgeInsets.zero,
-            foregroundColor: AppColors.primaryBlue,
-            side: const BorderSide(color: AppColors.primaryBlue),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-          ),
-          child: const Text('ADD', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
-        ),
-      );
-    }
-    return Container(
-      height: 32,
-      decoration: BoxDecoration(
-        color: AppColors.primaryBlue,
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          InkWell(
-            onTap: () => _change(id, -1),
-            child: const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 12),
-              child: Icon(Icons.remove, color: Colors.white, size: 18),
-            ),
-          ),
-          Text('$q', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
-          InkWell(
-            onTap: () => _change(id, 1),
-            child: const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 12),
-              child: Icon(Icons.add, color: Colors.white, size: 18),
-            ),
-          ),
-        ],
-      ),
-    );
   }
 
   Widget _productCard(Map<String, dynamic> p) {
@@ -393,21 +330,45 @@ class _ZatPatHomeScreenState extends State<ZatPatHomeScreen> {
       appBar: AppBar(
         backgroundColor: AppColors.primaryBlue,
         iconTheme: const IconThemeData(color: Colors.white),
+        toolbarHeight: 85, // ✅ हेडरची उंची वाढवली (३ ओळींसाठी)
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Text(widget.title ?? '⚡ ZatPat', style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold)),
-            const Text('तुमच्या 10 km मधली दुकाने', style: TextStyle(color: Colors.white70, fontSize: 12)),
+            const Text('तुमच्या 10km परिसरातील दुकाने', style: TextStyle(color: Colors.white70, fontSize: 11)),
+            const SizedBox(height: 2),
+            // ✅ डिलिव्हरी चार्जेस हेडर मध्ये आणले
+            const Text('डिलिव्हरी: 3km ₹30 - 5km ₹45 - 7km ₹60 - 10km ₹100', style: TextStyle(color: Colors.amber, fontSize: 10, fontWeight: FontWeight.bold)),
           ],
         ),
         actionsPadding: const EdgeInsets.only(right: 8),
         actions: [
-          // ✅ Favourite icon (नवीन)
+          // ✅ शोध बार (Search Bar) हेडर मध्ये आणला
+          Container(
+            width: 110,
+            height: 32,
+            margin: const EdgeInsets.only(right: 6),
+            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(8)),
+            child: TextField(
+              onChanged: (v) => setState(() => _query = v),
+              style: const TextStyle(fontSize: 12, color: Colors.black),
+              decoration: const InputDecoration(
+                hintText: 'शोधा...',
+                hintStyle: TextStyle(fontSize: 10, color: Colors.grey),
+                prefixIcon: Icon(Icons.search, size: 14, color: AppColors.primaryBlue),
+                contentPadding: EdgeInsets.symmetric(vertical: 10),
+                border: InputBorder.none,
+                isDense: true,
+              ),
+            ),
+          ),
+          // Favourite icon
           IconButton(
             tooltip: 'आवडते',
             padding: EdgeInsets.zero,
-            constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
-            iconSize: 22,
+            constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
+            iconSize: 20,
             icon: const Icon(Icons.favorite_border, color: Colors.white),
             onPressed: () {
               Navigator.push(
@@ -419,9 +380,9 @@ class _ZatPatHomeScreenState extends State<ZatPatHomeScreen> {
             },
           ),
           const SizedBox(width: 2),
-          // ✅ Cart — 2mm shift toward center (right: 16 instead of 8)
+          // Cart
           Padding(
-            padding: const EdgeInsets.only(right: 16),
+            padding: const EdgeInsets.only(right: 8),
             child: Badge(
               isLabelVisible: cartCount > 0,
               label: Text(
@@ -431,8 +392,8 @@ class _ZatPatHomeScreenState extends State<ZatPatHomeScreen> {
               backgroundColor: AppColors.successGreen,
               child: IconButton(
                 padding: EdgeInsets.zero,
-                constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
-                iconSize: 24,
+                constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
+                iconSize: 22,
                 icon: const Icon(Icons.shopping_cart_outlined, color: Colors.white),
                 onPressed: () {
                   Navigator.push(
@@ -452,38 +413,12 @@ class _ZatPatHomeScreenState extends State<ZatPatHomeScreen> {
       ),
       body: Column(
         children: [
-          Container(
-            color: Colors.white,
-            padding: const EdgeInsets.fromLTRB(16, 10, 16, 8),
-            child: Column(
-              children: [
-                TextField(
-                  onChanged: (v) => setState(() => _query = v),
-                  decoration: InputDecoration(
-                    hintText: 'वस्तू किंवा दुकान शोधा...',
-                    prefixIcon: const Icon(Icons.search, color: AppColors.primaryBlue),
-                    filled: true,
-                    fillColor: const Color(0xFFF1F3F6),
-                    contentPadding: const EdgeInsets.symmetric(vertical: 10),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: BorderSide.none,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 8),
-                const Text(
-                  'डिलिव्हरी: 3 km ₹30 · 5 km ₹45 · 7 km ₹60 · 10 km ₹100',
-                  style: TextStyle(fontSize: 11, color: AppColors.textLight),
-                ),
-              ],
-            ),
-          ),
+          // ✅ आडवे टॅब्स (उंची आणि रुंदी कमी केली)
           SizedBox(
-            height: 52,
+            height: 40,
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
               itemCount: _categories.length,
               separatorBuilder: (_, __) => const SizedBox(width: 8),
               itemBuilder: (context, i) {
@@ -492,17 +427,17 @@ class _ZatPatHomeScreenState extends State<ZatPatHomeScreen> {
                 return GestureDetector(
                   onTap: () => setState(() => _category = c),
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 14),
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
                       color: selected ? AppColors.primaryBlue : Colors.white,
-                      borderRadius: BorderRadius.circular(20),
+                      borderRadius: BorderRadius.circular(15),
                       border: Border.all(color: AppColors.primaryBlue.withValues(alpha: 0.3)),
                     ),
                     child: Text(
                       c,
                       style: TextStyle(
-                        fontSize: 13,
+                        fontSize: 12,
                         fontWeight: FontWeight.w600,
                         color: selected ? Colors.white : AppColors.primaryBlue,
                       ),
@@ -521,7 +456,7 @@ class _ZatPatHomeScreenState extends State<ZatPatHomeScreen> {
                     ),
                   )
                 : GridView.builder(
-                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
                     gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                       crossAxisCount: 2,
                       mainAxisExtent: 290,
