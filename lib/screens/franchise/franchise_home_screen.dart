@@ -3,7 +3,7 @@ import '../shared/weekly_market_catalog_screen.dart';
 import 'package:flutter/material.dart';
 import '../../constants/app_colors.dart';
 import '../../widgets/offers_slider_widget.dart';
-import '../admin/admin_ecosystem_screen.dart'; // ✅ Master Ecosystem Screen साठी
+import '../admin/admin_ecosystem_screen.dart';
 import 'franchise_notification_screen.dart';
 import 'franchise_send_notification_screen.dart';
 import 'franchise_profile_screen.dart';
@@ -15,6 +15,7 @@ import 'franchise_ad_screen.dart';
 import 'franchise_add_seller_screen.dart';
 import 'franchise_wallet_screen.dart';
 import '../buyer/promoter_catalog_screen.dart';
+import '../channel_partner/promoter_list_screen.dart'; // ✅ नवीन इम्पोर्ट
 
 class FranchiseHomeScreen extends StatelessWidget {
   const FranchiseHomeScreen({super.key});
@@ -126,7 +127,7 @@ class FranchiseHomeScreen extends StatelessWidget {
                     mainAxisSpacing: 12,
                     childAspectRatio: 1.4,
                     children: [
-                      // 1. ✅ नवीन - Amole Ecosystem (Master Screen)
+                      // 1. Amole Ecosystem
                       _kpi(
                         context, 'Amole Ecosystem', '∞', 'संपूर्ण नेटवर्क',
                         Icons.all_inclusive, AppColors.primaryBlue,
@@ -144,7 +145,7 @@ class FranchiseHomeScreen extends StatelessWidget {
                         Icons.people_outline, Colors.purple,
                         () => Navigator.push(context, MaterialPageRoute(builder: (_) => const FranchiseBuyerListScreen())),
                       ),
-                      // 4. ✅ बदल - महिन्याचा व्यवसाय → Accounting Screen
+                      // 4. महिन्याचा व्यवसाय → Accounting Screen
                       _kpi(
                         context, 'महिन्याचा व्यवसाय', monthlyBusiness, 'Accounting बघा',
                         Icons.trending_up, AppColors.successGreen,
@@ -168,15 +169,18 @@ class FranchiseHomeScreen extends StatelessWidget {
                         Icons.local_offer_outlined, Colors.pink,
                         () => Navigator.push(context, MaterialPageRoute(builder: (_) => const TopOfferCreateScreen(isSeller: false))),
                       ),
+                      // ✅ 8. नवीन - प्रमोटर यादी
+                      _kpi(
+                        context, 'प्रमोटर यादी', '३', 'प्रमोटर बघा',
+                        Icons.people_alt_outlined, Colors.amber,
+                        () => Navigator.push(context, MaterialPageRoute(builder: (_) => const PromoterListScreen())),
+                      ),
                     ],
                   ),
 
                   const SizedBox(height: 24),
                   const Text('Quick Actions', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AppColors.textDark)),
                   const SizedBox(height: 12),
-
-                  // ❌ काढलं: Amole Ecosystem Quick Action (आता KPI मध्ये आहे)
-                  // ❌ काढलं: Accounting Quick Action (आता KPI मध्ये आहे)
 
                   _quickActionTile(
                     icon: Icons.person_add_alt_1_outlined,
