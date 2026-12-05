@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import '../../constants/app_colors.dart';
-import '../shared/chat_screen.dart';
 
 class SellerCustomerProfileScreen extends StatelessWidget {
   final String customerName;
@@ -14,13 +13,77 @@ class SellerCustomerProfileScreen extends StatelessWidget {
     required this.visits,
   });
 
-  // TODO (Stage 3 - Backend): replace with real purchase history from
-  // Firestore (collection: orders, filtered by sellerId + buyerId)
   static const List<Map<String, String>> _recentPurchases = [
     {'items': 'तांदूळ 5kg, तेल 1L', 'amount': '₹390', 'date': '2 दिवसांपूर्वी'},
     {'items': 'साखर 2kg, गहू 5kg', 'amount': '₹270', 'date': '1 आठवड्यापूर्वी'},
     {'items': 'डाळ 1kg', 'amount': '₹120', 'date': '2 आठवड्यांपूर्वी'},
   ];
+
+  // ✅ नवीन: नोटिफिकेशन पाठवण्याचा डायलॉग
+  void _showSendNotificationDialog(BuildContext context) {
+    final msgCtrl = TextEditingController();
+
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        title: const Row(
+          children: [
+            Icon(Icons.notifications_active_outlined, color: AppColors.primaryBlue),
+            SizedBox(width: 8),
+            Text('नोटिफिकेशन पाठवा'),
+          ],
+        ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('$customerName यांना एकतर्फी संदेश पाठवा.', style: const TextStyle(fontSize: 12, color: AppColors.textLight)),
+            const SizedBox(height: 12),
+            TextField(
+              controller: msgCtrl,
+              maxLines: 3,
+              maxLength: 200,
+              decoration: InputDecoration(
+                hintText: 'तुमचा संदेश लिहा...',
+                border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                counterText: '',
+              ),
+            ),
+            const SizedBox(height: 8),
+            Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(color: Colors.orange.shade50, borderRadius: BorderRadius.circular(8)),
+              child: const Row(
+                children: [
+                  Icon(Icons.info_outline, size: 14, color: Colors.orange),
+                  SizedBox(width: 6),
+                  Expanded(child: Text('हा संदेश फक्त पाठवता येईल. ग्राहक उत्तर देऊ शकणार नाही.', style: TextStyle(fontSize: 10, color: Colors.orange))),
+                ],
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('रद्द')),
+          ElevatedButton(
+            onPressed: () {
+              if (msgCtrl.text.trim().isEmpty) return;
+              Navigator.pop(ctx);
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text('✅ $customerName यांना नोटिफिकेशन पाठवले!'),
+                  backgroundColor: Colors.green,
+                ),
+              );
+            },
+            style: ElevatedButton.styleFrom(backgroundColor: AppColors.primaryBlue),
+            child: const Text('पाठवा', style: TextStyle(color: Colors.white)),
+          ),
+        ],
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -48,37 +111,20 @@ class SellerCustomerProfileScreen extends StatelessWidget {
                 const SizedBox(height: 12),
                 Text(customerName, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: AppColors.textDark)),
                 const SizedBox(height: 14),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    ElevatedButton.icon(
-                      onPressed: () => Navigator.push(context, MaterialPageRoute(
-                        builder: (_) => ChatScreen(contactName: customerName, contactRole: 'ग्राहक'),
-                      )),
-                      icon: const Icon(Icons.chat_bubble_outline, size: 18),
-                      label: const Text('Message'),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.primaryBlue,
-                        foregroundColor: Colors.white,
-                        minimumSize: const Size(130, 44),
-                      ),
+                // ✅ फक्त नोटिफिकेशन बटन (Message/Call काढले)
+                SizedBox(
+                  width: 220,
+                  height: 46,
+                  child: ElevatedButton.icon(
+                    onPressed: () => _showSendNotificationDialog(context),
+                    icon: const Icon(Icons.notifications_active, size: 18),
+                    label: const Text('नोटिफिकेशन पाठवा'),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.primaryBlue,
+                      foregroundColor: Colors.white,
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                     ),
-                    const SizedBox(width: 12),
-                    OutlinedButton.icon(
-                      onPressed: () => showDialog(
-                        context: context,
-                        barrierDismissible: false,
-                        builder: (_) => CallDialog(contactName: customerName),
-                      ),
-                      icon: const Icon(Icons.call_outlined, size: 18),
-                      label: const Text('Call'),
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: AppColors.primaryBlue,
-                        side: const BorderSide(color: AppColors.primaryBlue),
-                        minimumSize: const Size(110, 44),
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
               ],
             ),
