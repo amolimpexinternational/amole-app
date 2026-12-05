@@ -160,13 +160,13 @@ class _AdminTopProductsScreenState extends State<AdminTopProductsScreen> {
     );
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: AppColors.lightGrey,
       appBar: AppBar(
         title: const Text(
           'Top Products',
           style: TextStyle(fontWeight: FontWeight.bold),
         ),
-        backgroundColor: AppColors.primary,
+        backgroundColor: AppColors.primaryBlue,
         foregroundColor: Colors.white,
         elevation: 0,
       ),
@@ -176,7 +176,7 @@ class _AdminTopProductsScreenState extends State<AdminTopProductsScreen> {
             Container(
               width: double.infinity,
               padding: const EdgeInsets.all(16),
-              color: AppColors.primary,
+              color: AppColors.primaryBlue,
               child: Row(
                 children: [
                   Expanded(
@@ -340,10 +340,10 @@ class _AdminTopProductsScreenState extends State<AdminTopProductsScreen> {
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 12),
         decoration: BoxDecoration(
-          color: selected ? AppColors.primary : Colors.white,
+          color: selected ? AppColors.primaryBlue : Colors.white,
           borderRadius: BorderRadius.circular(10),
           border: Border.all(
-            color: selected ? AppColors.primary : Colors.grey.shade300,
+            color: selected ? AppColors.primaryBlue : Colors.grey.shade300,
           ),
         ),
         alignment: Alignment.center,
@@ -395,7 +395,7 @@ class _AdminTopProductsScreenState extends State<AdminTopProductsScreen> {
                     ),
                   ),
                   selected: selected,
-                  selectedColor: AppColors.primary,
+                  selectedColor: AppColors.primaryBlue,
                   backgroundColor: Colors.white,
                   onSelected: (_) => _selectFilter(
                     filter == '7 दिवस'
@@ -527,7 +527,7 @@ class _AdminTopProductsScreenState extends State<AdminTopProductsScreen> {
                           _formatCurrency(revenue),
                           textAlign: TextAlign.end,
                           style: TextStyle(
-                            color: AppColors.primary,
+                            color: AppColors.primaryBlue,
                             fontSize: 12,
                             fontWeight: FontWeight.bold,
                           ),

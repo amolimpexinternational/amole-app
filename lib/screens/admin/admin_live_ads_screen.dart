@@ -5,6 +5,7 @@ import 'admin_view_dashboard_screen.dart';
 import '../channel_partner/channel_partner_home_screen.dart';
 import '../franchise/franchise_home_screen.dart';
 import '../seller/seller_home_screen.dart';
+import '../seller/seller_advertisement_screen.dart';
 
 class AdminLiveAdsScreen extends StatefulWidget {
   final String? locationKeyword;
