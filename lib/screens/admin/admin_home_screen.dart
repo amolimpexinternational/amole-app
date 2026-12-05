@@ -22,6 +22,7 @@ import 'admin_settings_screen.dart'; // ✅ नवीन इम्पोर्�
 import 'admin_kyc_lookup_screen.dart'; // ✅ नवीन इम्पोर्ट
 import 'admin_top_products_screen.dart';
 import '../buyer/promoter_catalog_screen.dart';
+import 'admin_accounting_screen.dart';
 
 class AdminHomeScreen extends StatefulWidget {
   const AdminHomeScreen({super.key});
@@ -202,7 +203,8 @@ class _AdminDashboard extends StatelessWidget {
               _kpi(context, 'जाहिरात विभाग', '५', 'Live / Pending / Rejected', Icons.campaign_outlined, Colors.orange, onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AdminLiveAdsScreen()))),
               _kpi(context, 'क्रिएट टॉप ऑफर', 'नवीन', 'ऑफर तयार करा', Icons.local_offer_outlined, Colors.pink, onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const TopOfferCreateScreen(isSeller: false)))),
               _kpi(context, 'आठवडी बाजार', '६', 'एकूण वस्तू बघा', Icons.storefront, Colors.teal, onTap: () => _showWeeklyMarketDetails(context), onAdd: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const WeeklyMarketCatalogScreen()))),
-              _kpi(context, 'Accounting', '', 'पेमेंट / rewards / budget', Icons.account_balance_outlined, Colors.brown, onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AdminSettlementScreen()))),
+              _kpi(context, 'Accounting', '', 'पेमेंट / rewards / budget', Icons.account_balance_outlined, Colors.brown,
+  onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AdminAccountingScreen()))),
             ],
           ),
 
