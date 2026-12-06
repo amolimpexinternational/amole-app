@@ -1,5 +1,3 @@
-
-import '../seller/seller_advertisement_screen.dart';
 import 'package:flutter/material.dart';
 import '../../constants/app_colors.dart';
 import 'cp_create_ad_screen.dart';
@@ -12,7 +10,6 @@ class CpAdsScreen extends StatefulWidget {
 }
 
 class _CpAdsScreenState extends State<CpAdsScreen> {
-  // 0 = Live, 1 = Pending, 2 = Rejected
   int _selectedTab = 1;
 
   final List<Map<String, dynamic>> _ads = [
@@ -28,8 +25,16 @@ class _CpAdsScreenState extends State<CpAdsScreen> {
       'targetArea': 'पुणे जिल्हा',
       'targetAge': '18-45',
       'targetGender': 'सर्व',
+      'timeSlot': 'Full Day',
+      'contentType': 'text',
+      'pollQuestion': '',
+      'targetStates': <String>[],
+      'targetDistricts': <String>[],
+      'targetTalukas': <String>[],
+      'targetPincodes': <String>[],
       'image': null,
       'rejectReason': '',
+      'fileName': null,
     },
     {
       'owner': 'गणेश किराणा मार्ट',
@@ -43,8 +48,16 @@ class _CpAdsScreenState extends State<CpAdsScreen> {
       'targetArea': 'हडपसर',
       'targetAge': '18-35',
       'targetGender': 'सर्व',
+      'timeSlot': 'Full Day',
+      'contentType': 'text',
+      'pollQuestion': '',
+      'targetStates': <String>[],
+      'targetDistricts': <String>[],
+      'targetTalukas': <String>[],
+      'targetPincodes': <String>[],
       'image': null,
       'rejectReason': '',
+      'fileName': null,
     },
     {
       'owner': 'प्रिया',
@@ -58,8 +71,16 @@ class _CpAdsScreenState extends State<CpAdsScreen> {
       'targetArea': 'कोथरूड',
       'targetAge': '18-45',
       'targetGender': 'स्त्री',
+      'timeSlot': 'Full Day',
+      'contentType': 'text',
+      'pollQuestion': '',
+      'targetStates': <String>[],
+      'targetDistricts': <String>[],
+      'targetTalukas': <String>[],
+      'targetPincodes': <String>[],
       'image': null,
       'rejectReason': '',
+      'fileName': null,
     },
     {
       'owner': 'श्री मेडिकल',
@@ -73,8 +94,16 @@ class _CpAdsScreenState extends State<CpAdsScreen> {
       'targetArea': 'कोथरूड',
       'targetAge': 'सर्व',
       'targetGender': 'सर्व',
+      'timeSlot': 'Full Day',
+      'contentType': 'text',
+      'pollQuestion': '',
+      'targetStates': <String>[],
+      'targetDistricts': <String>[],
+      'targetTalukas': <String>[],
+      'targetPincodes': <String>[],
       'image': null,
       'rejectReason': '',
+      'fileName': null,
     },
     {
       'owner': 'AMOLE Channel Partner',
@@ -88,8 +117,16 @@ class _CpAdsScreenState extends State<CpAdsScreen> {
       'targetArea': 'पुणे जिल्हा',
       'targetAge': '18-45',
       'targetGender': 'सर्व',
+      'timeSlot': 'Full Day',
+      'contentType': 'text',
+      'pollQuestion': '',
+      'targetStates': <String>[],
+      'targetDistricts': <String>[],
+      'targetTalukas': <String>[],
+      'targetPincodes': <String>[],
       'image': null,
       'rejectReason': '',
+      'fileName': null,
     },
     {
       'owner': 'न्यू फॅशन पॉइंट',
@@ -103,8 +140,16 @@ class _CpAdsScreenState extends State<CpAdsScreen> {
       'targetArea': 'वडगाव',
       'targetAge': '18-40',
       'targetGender': 'सर्व',
+      'timeSlot': 'Full Day',
+      'contentType': 'text',
+      'pollQuestion': '',
+      'targetStates': <String>[],
+      'targetDistricts': <String>[],
+      'targetTalukas': <String>[],
+      'targetPincodes': <String>[],
       'image': null,
       'rejectReason': 'जाहिरातीमध्ये आवश्यक माहिती अपूर्ण आहे.',
+      'fileName': null,
     },
   ];
 
@@ -206,9 +251,8 @@ class _CpAdsScreenState extends State<CpAdsScreen> {
 
     setState(() {
       ad['status'] = 'नाकारले';
-      ad['rejectReason'] = reason.isEmpty
-          ? 'कारण नमूद केलेले नाही.'
-          : reason;
+      ad['rejectReason'] =
+          reason.isEmpty ? 'कारण नमूद केलेले नाही.' : reason;
     });
 
     ScaffoldMessenger.of(context).showSnackBar(
@@ -237,25 +281,15 @@ class _CpAdsScreenState extends State<CpAdsScreen> {
               padding: const EdgeInsets.all(16),
               child: Row(
                 children: [
-                  const Icon(
-                    Icons.visibility,
-                    color: AppColors.primaryBlue,
-                  ),
+                  const Icon(Icons.visibility, color: AppColors.primaryBlue),
                   const SizedBox(width: 8),
                   const Expanded(
-                    child: Text(
-                      'जाहिरात Preview',
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
+                    child: Text('जाहिरात Preview',
+                        style: TextStyle(
+                            fontSize: 18, fontWeight: FontWeight.bold)),
                   ),
                   IconButton(
-                    icon: const Icon(
-                      Icons.edit,
-                      color: AppColors.primaryBlue,
-                    ),
+                    icon: const Icon(Icons.edit, color: AppColors.primaryBlue),
                     tooltip: 'Edit',
                     onPressed: () {
                       Navigator.pop(sheetContext);
@@ -278,11 +312,8 @@ class _CpAdsScreenState extends State<CpAdsScreen> {
                   Container(
                     width: double.infinity,
                     decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        colors: [
-                          AppColors.primaryBlue,
-                          AppColors.royalBlue,
-                        ],
+                      gradient: const LinearGradient(
+                        colors: [AppColors.primaryBlue, AppColors.royalBlue],
                       ),
                       borderRadius: BorderRadius.circular(14),
                     ),
@@ -294,63 +325,45 @@ class _CpAdsScreenState extends State<CpAdsScreen> {
                           height: 140,
                           width: double.infinity,
                           decoration: BoxDecoration(
-                            color: Colors.white.withOpacity(0.2),
+                            color: Colors.white.withValues(alpha: 0.2),
                             borderRadius: BorderRadius.circular(10),
                           ),
                           child: ad['image'] != null
                               ? ClipRRect(
                                   borderRadius: BorderRadius.circular(10),
-                                  child: Image.file(
-                                    ad['image'],
-                                    fit: BoxFit.cover,
-                                  ),
+                                  child: Image.file(ad['image'],
+                                      fit: BoxFit.cover),
                                 )
                               : const Center(
                                   child: Column(
-                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.center,
                                     children: [
-                                      Icon(
-                                        Icons.image,
-                                        color: Colors.white70,
-                                        size: 50,
-                                      ),
+                                      Icon(Icons.image,
+                                          color: Colors.white70, size: 50),
                                       SizedBox(height: 8),
-                                      Text(
-                                        'जाहिरात फोटो',
-                                        style: TextStyle(
-                                          color: Colors.white70,
-                                          fontSize: 12,
-                                        ),
-                                      ),
+                                      Text('जाहिरात फोटो',
+                                          style: TextStyle(
+                                              color: Colors.white70,
+                                              fontSize: 12)),
                                     ],
                                   ),
                                 ),
                         ),
                         const SizedBox(height: 12),
-                        Text(
-                          ad['title'],
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 20,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
+                        Text(ad['title'],
+                            style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 20,
+                                fontWeight: FontWeight.bold)),
                         const SizedBox(height: 8),
-                        Text(
-                          ad['description'],
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 13,
-                          ),
-                        ),
+                        Text(ad['description'],
+                            style: const TextStyle(
+                                color: Colors.white, fontSize: 13)),
                         const SizedBox(height: 10),
-                        Text(
-                          '${ad['owner']} (${ad['role']})',
-                          style: const TextStyle(
-                            color: Colors.white70,
-                            fontSize: 12,
-                          ),
-                        ),
+                        Text('${ad['owner']} (${ad['role']})',
+                            style: const TextStyle(
+                                color: Colors.white70, fontSize: 12)),
                       ],
                     ),
                   ),
@@ -371,34 +384,27 @@ class _CpAdsScreenState extends State<CpAdsScreen> {
                   ]),
                   if (ad['status'] == 'नाकारले')
                     _section('नाकारण्याचे कारण', [
-                      _infoRow(
-                        'कारण',
-                        ad['rejectReason'] ?? 'कारण नमूद केलेले नाही.',
-                      ),
+                      _infoRow('कारण',
+                          ad['rejectReason'] ?? 'कारण नमूद केलेले नाही.'),
                     ]),
                   Container(
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: _statusColor(ad['status']).withOpacity(0.1),
+                      color: _statusColor(ad['status'])
+                          .withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(10),
-                      border: Border.all(
-                        color: _statusColor(ad['status']),
-                      ),
+                      border:
+                          Border.all(color: _statusColor(ad['status'])),
                     ),
                     child: Row(
                       children: [
-                        Icon(
-                          Icons.info_outline,
-                          color: _statusColor(ad['status']),
-                        ),
+                        Icon(Icons.info_outline,
+                            color: _statusColor(ad['status'])),
                         const SizedBox(width: 8),
-                        Text(
-                          'स्थिती: ${ad['status']}',
-                          style: TextStyle(
-                            color: _statusColor(ad['status']),
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
+                        Text('स्थिती: ${ad['status']}',
+                            style: TextStyle(
+                                color: _statusColor(ad['status']),
+                                fontWeight: FontWeight.bold)),
                       ],
                     ),
                   ),
@@ -435,10 +441,8 @@ class _CpAdsScreenState extends State<CpAdsScreen> {
                           backgroundColor: AppColors.successGreen,
                           padding: const EdgeInsets.symmetric(vertical: 14),
                         ),
-                        child: const Text(
-                          '✅ मंजूर करा',
-                          style: TextStyle(color: Colors.white),
-                        ),
+                        child: const Text('✅ मंजूर करा',
+                            style: TextStyle(color: Colors.white)),
                       ),
                     ),
                   ],
@@ -451,107 +455,31 @@ class _CpAdsScreenState extends State<CpAdsScreen> {
   }
 
   Future<void> _editAd(Map<String, dynamic> ad) async {
-    final titleCtrl = TextEditingController(text: ad['title']);
-    final descCtrl = TextEditingController(text: ad['description']);
-    final budgetCtrl = TextEditingController(text: ad['budget']);
-    final daysCtrl = TextEditingController(text: ad['days']);
-    final areaCtrl = TextEditingController(text: ad['targetArea']);
-    final ageCtrl = TextEditingController(text: ad['targetAge']);
-    final genderCtrl = TextEditingController(text: ad['targetGender']);
-
-    await showDialog<void>(
-      context: context,
-      builder: (dialogContext) => Dialog(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(14),
-        ),
-        child: Container(
-          constraints: const BoxConstraints(maxHeight: 600),
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Text(
-                'जाहिरात Edit करा',
-                style: TextStyle(
-                  fontSize: 17,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              const SizedBox(height: 12),
-              Expanded(
-                child: SingleChildScrollView(
-                  child: Column(
-                    children: [
-                      _editField('शीर्षक', titleCtrl),
-                      _editField('वर्णन', descCtrl, maxLines: 3),
-                      _editField('Budget', budgetCtrl),
-                      _editField('कालावधी', daysCtrl),
-                      _editField('क्षेत्र', areaCtrl),
-                      _editField('वयोगट', ageCtrl),
-                      _editField('लिंग', genderCtrl),
-                    ],
-                  ),
-                ),
-              ),
-              const SizedBox(height: 12),
-              Row(
-                children: [
-                  Expanded(
-                    child: TextButton(
-                      onPressed: () => Navigator.pop(dialogContext),
-                      child: const Text('रद्द'),
-                    ),
-                  ),
-                  Expanded(
-                    child: ElevatedButton(
-                      onPressed: () {
-                        setState(() {
-                          ad['title'] = titleCtrl.text.trim();
-                          ad['description'] = descCtrl.text.trim();
-                          ad['budget'] = budgetCtrl.text.trim();
-                          ad['days'] = daysCtrl.text.trim();
-                          ad['targetArea'] = areaCtrl.text.trim();
-                          ad['targetAge'] = ageCtrl.text.trim();
-                          ad['targetGender'] = genderCtrl.text.trim();
-                        });
-
-                        Navigator.pop(dialogContext);
-
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text('✅ जाहिरात अद्ययावत झाली.'),
-                            backgroundColor: AppColors.successGreen,
-                          ),
-                        );
-                      },
-                      child: const Text('जतन करा'),
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
+    final result = await Navigator.push<Map<String, dynamic>>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => CpCreateAdScreen(initialAd: ad),
       ),
     );
 
-    titleCtrl.dispose();
-    descCtrl.dispose();
-    budgetCtrl.dispose();
-    daysCtrl.dispose();
-    areaCtrl.dispose();
-    ageCtrl.dispose();
-    genderCtrl.dispose();
+    if (result != null && mounted) {
+      setState(() {
+        ad.addAll(result);
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('✅ जाहिरात अद्ययावत झाली.'),
+          backgroundColor: AppColors.successGreen,
+        ),
+      );
+    }
   }
 
   void _deleteAd(Map<String, dynamic> ad) {
     showDialog(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: const Text('जाहिरात हटवायची?'),
         content: Text('"${ad['title']}" हटवली जाईल.'),
         actions: [
@@ -563,7 +491,6 @@ class _CpAdsScreenState extends State<CpAdsScreen> {
             onPressed: () {
               setState(() => _ads.remove(ad));
               Navigator.pop(dialogContext);
-
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(
                   content: Text('🗑️ जाहिरात हटवली.'),
@@ -571,13 +498,9 @@ class _CpAdsScreenState extends State<CpAdsScreen> {
                 ),
               );
             },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.red,
-            ),
-            child: const Text(
-              'हटवा',
-              style: TextStyle(color: Colors.white),
-            ),
+            style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
+            child:
+                const Text('हटवा', style: TextStyle(color: Colors.white)),
           ),
         ],
       ),
@@ -595,7 +518,7 @@ class _CpAdsScreenState extends State<CpAdsScreen> {
         borderRadius: BorderRadius.circular(14),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: Colors.black.withValues(alpha: 0.05),
             blurRadius: 6,
             offset: const Offset(0, 2),
           ),
@@ -607,63 +530,43 @@ class _CpAdsScreenState extends State<CpAdsScreen> {
           Row(
             children: [
               Expanded(
-                child: Text(
-                  ad['title'],
-                  style: const TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 15,
-                    color: AppColors.textDark,
-                  ),
-                ),
+                child: Text(ad['title'],
+                    style: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 15,
+                        color: AppColors.textDark)),
               ),
               Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 8,
-                  vertical: 4,
-                ),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
-                  color: statusColor.withOpacity(0.1),
+                  color: statusColor.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(6),
                 ),
-                child: Text(
-                  ad['status'],
-                  style: TextStyle(
-                    color: statusColor,
-                    fontSize: 12,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
+                child: Text(ad['status'],
+                    style: TextStyle(
+                        color: statusColor,
+                        fontSize: 12,
+                        fontWeight: FontWeight.bold)),
               ),
             ],
           ),
           const SizedBox(height: 8),
-          Text(
-            '🏪 ${ad['owner']} (${ad['role']})',
-            style: const TextStyle(
-              fontSize: 13,
-              color: AppColors.textLight,
-            ),
-          ),
+          Text('🏪 ${ad['owner']} (${ad['role']})',
+              style: const TextStyle(
+                  fontSize: 13, color: AppColors.textLight)),
           const SizedBox(height: 4),
-          Text(
-            '🏢 Franchise: ${ad['franchise']}',
-            style: const TextStyle(
-              fontSize: 12,
-              color: AppColors.textLight,
-            ),
-          ),
+          Text('🏢 Franchise: ${ad['franchise']}',
+              style: const TextStyle(
+                  fontSize: 12, color: AppColors.textLight)),
           const SizedBox(height: 8),
           Row(
             children: [
-              Text(
-                '💰 ${ad['budget']}',
-                style: const TextStyle(fontSize: 13),
-              ),
+              Text('💰 ${ad['budget']}',
+                  style: const TextStyle(fontSize: 13)),
               const SizedBox(width: 16),
-              Text(
-                '📅 ${ad['days']}',
-                style: const TextStyle(fontSize: 13),
-              ),
+              Text('📅 ${ad['days']}',
+                  style: const TextStyle(fontSize: 13)),
             ],
           ),
           const SizedBox(height: 12),
@@ -673,27 +576,22 @@ class _CpAdsScreenState extends State<CpAdsScreen> {
                 Expanded(
                   child: ElevatedButton.icon(
                     onPressed: () => _previewAd(ad),
-                    icon: const Icon(
-                      Icons.visibility,
-                      size: 16,
-                      color: Colors.white,
-                    ),
-                    label: const Text(
-                      'Preview',
-                      style: TextStyle(color: Colors.white, fontSize: 12),
-                    ),
+                    icon: const Icon(Icons.visibility,
+                        size: 16, color: Colors.white),
+                    label: const Text('Preview',
+                        style: TextStyle(
+                            color: Colors.white, fontSize: 12)),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.primaryBlue,
+                      minimumSize: const Size(0, 44),
                     ),
                   ),
                 ),
                 const SizedBox(width: 8),
                 IconButton(
                   onPressed: () => _editAd(ad),
-                  icon: const Icon(
-                    Icons.edit_outlined,
-                    color: AppColors.primaryBlue,
-                  ),
+                  icon: const Icon(Icons.edit_outlined,
+                      color: AppColors.primaryBlue),
                   tooltip: 'Edit',
                 ),
               ],
@@ -706,23 +604,22 @@ class _CpAdsScreenState extends State<CpAdsScreen> {
                     onPressed: () => _previewAd(ad),
                     icon: const Icon(Icons.visibility, size: 16),
                     label: const Text('Preview'),
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size(0, 44),
+                    ),
                   ),
                 ),
                 const SizedBox(width: 8),
                 IconButton(
                   onPressed: () => _editAd(ad),
-                  icon: const Icon(
-                    Icons.edit_outlined,
-                    color: AppColors.primaryBlue,
-                  ),
+                  icon: const Icon(Icons.edit_outlined,
+                      color: AppColors.primaryBlue),
                   tooltip: 'Edit',
                 ),
                 IconButton(
                   onPressed: () => _deleteAd(ad),
-                  icon: const Icon(
-                    Icons.delete_outline,
-                    color: Colors.red,
-                  ),
+                  icon:
+                      const Icon(Icons.delete_outline, color: Colors.red),
                   tooltip: 'Delete',
                 ),
               ],
@@ -730,13 +627,9 @@ class _CpAdsScreenState extends State<CpAdsScreen> {
           if (ad['status'] == 'नाकारले')
             Padding(
               padding: const EdgeInsets.only(top: 6),
-              child: Text(
-                'कारण: ${ad['rejectReason']}',
-                style: const TextStyle(
-                  color: Colors.red,
-                  fontSize: 12,
-                ),
-              ),
+              child: Text('कारण: ${ad['rejectReason']}',
+                  style:
+                      const TextStyle(color: Colors.red, fontSize: 12)),
             ),
         ],
       ),
@@ -748,20 +641,17 @@ class _CpAdsScreenState extends State<CpAdsScreen> {
       margin: const EdgeInsets.only(bottom: 14),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: AppColors.lightGrey.withOpacity(0.5),
+        color: AppColors.lightGrey.withValues(alpha: 0.5),
         borderRadius: BorderRadius.circular(10),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            title,
-            style: const TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.bold,
-              color: AppColors.primaryBlue,
-            ),
-          ),
+          Text(title,
+              style: const TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.primaryBlue)),
           const SizedBox(height: 8),
           ...children,
         ],
@@ -775,49 +665,17 @@ class _CpAdsScreenState extends State<CpAdsScreen> {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            '$label: ',
-            style: const TextStyle(
-              fontSize: 12,
-              color: AppColors.textLight,
-            ),
-          ),
-          Expanded(
-            child: Text(
-              value,
+          Text('$label: ',
               style: const TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-                color: AppColors.textDark,
-              ),
-            ),
+                  fontSize: 12, color: AppColors.textLight)),
+          Expanded(
+            child: Text(value,
+                style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.textDark)),
           ),
         ],
-      ),
-    );
-  }
-
-  Widget _editField(
-    String label,
-    TextEditingController ctrl, {
-    int maxLines = 1,
-  }) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
-      child: TextField(
-        controller: ctrl,
-        maxLines: maxLines,
-        decoration: InputDecoration(
-          labelText: label,
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(8),
-          ),
-          contentPadding: const EdgeInsets.symmetric(
-            horizontal: 10,
-            vertical: 10,
-          ),
-          isDense: true,
-        ),
       ),
     );
   }
@@ -831,22 +689,31 @@ class _CpAdsScreenState extends State<CpAdsScreen> {
       appBar: AppBar(
         backgroundColor: AppColors.primaryBlue,
         foregroundColor: Colors.white,
-        title: const Text(
-          'जाहिरात विभाग',
-          style: TextStyle(fontWeight: FontWeight.bold),
-        ),
+        title: const Text('जाहिरात विभाग',
+            style: TextStyle(fontWeight: FontWeight.bold)),
         actions: [
           IconButton(
             tooltip: 'नवीन जाहिरात',
             onPressed: () async {
-              await Navigator.push(
+              final result = await Navigator.push<Map<String, dynamic>>(
                 context,
                 MaterialPageRoute(
-                  builder: (_) => const SellerAdvertisementScreen(isSeller:false),
+                  builder: (_) => const CpCreateAdScreen(),
                 ),
               );
 
-              if (mounted) setState(() {});
+              if (result != null && mounted) {
+                setState(() {
+                  _ads.add(result);
+                  _selectedTab = 0;
+                });
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('✅ नवीन जाहिरात Live झाली.'),
+                    backgroundColor: AppColors.successGreen,
+                  ),
+                );
+              }
             },
             icon: const Icon(Icons.add_circle_outline),
           ),
@@ -870,11 +737,8 @@ class _CpAdsScreenState extends State<CpAdsScreen> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(
-                    Icons.campaign_outlined,
-                    size: 48,
-                    color: Colors.grey,
-                  ),
+                  const Icon(Icons.campaign_outlined,
+                      size: 48, color: Colors.grey),
                   const SizedBox(height: 10),
                   Text(
                     _selectedTab == 0
@@ -882,9 +746,7 @@ class _CpAdsScreenState extends State<CpAdsScreen> {
                         : _selectedTab == 1
                             ? 'कोणतीही Pending जाहिरात नाही'
                             : 'कोणतीही Rejected जाहिरात नाही',
-                    style: const TextStyle(
-                      color: AppColors.textLight,
-                    ),
+                    style: const TextStyle(color: AppColors.textLight),
                   ),
                 ],
               ),
@@ -914,15 +776,14 @@ class _CpAdsScreenState extends State<CpAdsScreen> {
               ),
             ),
           ),
-          child: Text(
-            '$title ($count)',
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              color: isSelected ? Colors.white : Colors.white60,
-              fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-              fontSize: 12,
-            ),
-          ),
+          child: Text('$title ($count)',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: isSelected ? Colors.white : Colors.white60,
+                fontWeight:
+                    isSelected ? FontWeight.bold : FontWeight.normal,
+                fontSize: 12,
+              )),
         ),
       ),
     );
