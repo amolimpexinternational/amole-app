@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 import '../../constants/app_colors.dart';
 
 class CpCreateAdScreen extends StatefulWidget {
-  const CpCreateAdScreen({super.key});
+  final Map<String, dynamic>? initialAd;
+  const CpCreateAdScreen({super.key, this.initialAd});
 
   @override
   State<CpCreateAdScreen> createState() => _CpCreateAdScreenState();
@@ -23,7 +24,8 @@ class _CpCreateAdScreenState extends State<CpCreateAdScreen> {
   String _timeSlot = 'Full Day';
   int _durationDays = 7;
 
-  // === Hierarchical Location Data ===
+  bool get _isEditMode => widget.initialAd != null;
+
   final Map<String, Map<String, Map<String, List<String>>>> _locationData = {
     'महाराष्ट्र': {
       'पुणे': {
@@ -71,6 +73,75 @@ class _CpCreateAdScreenState extends State<CpCreateAdScreen> {
   final Set<String> _selectedPincodes = {};
 
   @override
+  void initState() {
+    super.initState();
+    final ad = widget.initialAd;
+    if (ad != null) {
+      _titleController.text = (ad['title'] ?? '').toString();
+      _textController.text = (ad['description'] ?? '').toString();
+      _pollQuestionController.text = (ad['pollQuestion'] ?? '').toString();
+
+      final budgetStr = (ad['budget'] ?? '')
+          .toString()
+          .replaceAll('₹', '')
+          .replaceAll(',', '')
+          .trim();
+      if (budgetStr.isNotEmpty) _budgetController.text = budgetStr;
+
+      final daysStr = (ad['days'] ?? '').toString();
+      final match = RegExp(r'\d+').firstMatch(daysStr);
+      if (match != null) {
+        _durationDays = (int.tryParse(match.group(0)!) ?? 7).clamp(1, 7);
+      }
+
+      final t = (ad['contentType'] ?? ad['adType'] ?? '').toString();
+      if (t == 'photo' || t == 'Photo') {
+        _adType = 'photo';
+      } else if (t == 'video' || t == 'Video') {
+        _adType = 'video';
+      } else {
+        _adType = 'text';
+      }
+
+      final g = (ad['targetGender'] ?? '').toString();
+      if (g == 'सर्व' || g == 'दोन्ही') {
+        _gender = 'सर्व';
+      } else if (g == 'स्त्री') {
+        _gender = 'स्त्री';
+      } else if (g == 'पुरुष') {
+        _gender = 'पुरुष';
+      }
+
+      final age = (ad['targetAge'] ?? '').toString();
+      const ageOptions = ['सर्व वयोगट', '13-23', '24-40', '40-60', '60+'];
+      if (ageOptions.contains(age)) _ageGroup = age;
+
+      final time = (ad['timeSlot'] ?? '').toString();
+      const timeOptions = [
+        'सकाळी 7-12',
+        'दुपारी 12-5',
+        'संध्याकाळी 5-10',
+        'रात्र 10-7',
+        'Full Day',
+      ];
+      if (timeOptions.contains(time)) _timeSlot = time;
+
+      _pickedFileName = (ad['fileName'] ?? '').toString().isEmpty
+          ? null
+          : ad['fileName'].toString();
+
+      _restoreSet(ad['targetStates'], _selectedStates);
+      _restoreSet(ad['targetDistricts'], _selectedDistricts);
+      _restoreSet(ad['targetTalukas'], _selectedTalukas);
+      _restoreSet(ad['targetPincodes'], _selectedPincodes);
+    }
+  }
+
+  void _restoreSet(dynamic v, Set<String> dest) {
+    if (v is List) dest.addAll(v.map((e) => e.toString()));
+  }
+
+  @override
   void dispose() {
     _titleController.dispose();
     _textController.dispose();
@@ -89,7 +160,7 @@ class _CpCreateAdScreenState extends State<CpCreateAdScreen> {
   List<String> _allDistricts() {
     final list = <String>[];
     for (final d in _locationData.values) list.addAll(d.keys);
-    return list;
+    return list.toSet().toList();
   }
 
   List<String> _allTalukas() {
@@ -97,7 +168,7 @@ class _CpCreateAdScreenState extends State<CpCreateAdScreen> {
     for (final d in _locationData.values) {
       for (final t in d.values) list.addAll(t.keys);
     }
-    return list;
+    return list.toSet().toList();
   }
 
   List<String> _allPincodes() {
@@ -107,7 +178,7 @@ class _CpCreateAdScreenState extends State<CpCreateAdScreen> {
         for (final p in t.values) list.addAll(p);
       }
     }
-    return list;
+    return list.toSet().toList();
   }
 
   void _showLocationPicker(String type) {
@@ -138,7 +209,9 @@ class _CpCreateAdScreenState extends State<CpCreateAdScreen> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setSheetState) => DraggableScrollableSheet(
           initialChildSize: 0.7,
@@ -152,7 +225,9 @@ class _CpCreateAdScreenState extends State<CpCreateAdScreen> {
                 child: Row(
                   children: [
                     Expanded(
-                      child: Text('$type निवडा', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                      child: Text('$type निवडा',
+                          style: const TextStyle(
+                              fontSize: 18, fontWeight: FontWeight.bold)),
                     ),
                     TextButton(
                       onPressed: () {
@@ -167,7 +242,9 @@ class _CpCreateAdScreenState extends State<CpCreateAdScreen> {
                         setState(() {});
                       },
                       child: Text(
-                        selected.length == items.length ? 'सर्व काढा' : 'सर्व निवडा',
+                        selected.length == items.length
+                            ? 'सर्व काढा'
+                            : 'सर्व निवडा',
                         style: const TextStyle(fontWeight: FontWeight.bold),
                       ),
                     ),
@@ -180,7 +257,8 @@ class _CpCreateAdScreenState extends State<CpCreateAdScreen> {
                   alignment: Alignment.centerLeft,
                   child: Text(
                     '${selected.length} / ${items.length} निवडले',
-                    style: const TextStyle(fontSize: 12, color: AppColors.textLight),
+                    style: const TextStyle(
+                        fontSize: 12, color: AppColors.textLight),
                   ),
                 ),
               ),
@@ -216,8 +294,14 @@ class _CpCreateAdScreenState extends State<CpCreateAdScreen> {
                   width: double.infinity,
                   child: ElevatedButton(
                     onPressed: () => Navigator.pop(ctx),
-                    style: ElevatedButton.styleFrom(backgroundColor: AppColors.primaryBlue, padding: const EdgeInsets.symmetric(vertical: 14)),
-                    child: const Text('ठीक आहे', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+                    style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.primaryBlue,
+                        padding: const EdgeInsets.symmetric(vertical: 14)),
+                    child: const Text(
+                      'ठीक आहे',
+                      style: TextStyle(
+                          color: Colors.white, fontWeight: FontWeight.bold),
+                    ),
                   ),
                 ),
               ),
@@ -235,25 +319,37 @@ class _CpCreateAdScreenState extends State<CpCreateAdScreen> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
         decoration: BoxDecoration(
-          color: count > 0 ? AppColors.primaryBlue.withValues(alpha: 0.08) : Colors.white,
+          color: count > 0
+              ? AppColors.primaryBlue.withValues(alpha: 0.08)
+              : Colors.white,
           borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: count > 0 ? AppColors.primaryBlue.withValues(alpha: 0.4) : Colors.grey.shade300),
+          border: Border.all(
+            color: count > 0
+                ? AppColors.primaryBlue.withValues(alpha: 0.4)
+                : Colors.grey.shade300,
+          ),
         ),
         child: Row(
           children: [
-            Icon(Icons.location_on, color: count > 0 ? AppColors.primaryBlue : Colors.grey, size: 20),
+            Icon(Icons.location_on,
+                color: count > 0 ? AppColors.primaryBlue : Colors.grey,
+                size: 20),
             const SizedBox(width: 6),
             Expanded(
               child: Text(
                 count > 0 ? '$type: $count निवडले' : '$type निवडा',
                 style: TextStyle(
                   fontSize: 13,
-                  color: count > 0 ? AppColors.primaryBlue : AppColors.textLight,
-                  fontWeight: count > 0 ? FontWeight.bold : FontWeight.normal,
+                  color: count > 0
+                      ? AppColors.primaryBlue
+                      : AppColors.textLight,
+                  fontWeight:
+                      count > 0 ? FontWeight.bold : FontWeight.normal,
                 ),
               ),
             ),
-            Icon(Icons.arrow_drop_down, color: count > 0 ? AppColors.primaryBlue : Colors.grey),
+            Icon(Icons.arrow_drop_down,
+                color: count > 0 ? AppColors.primaryBlue : Colors.grey),
           ],
         ),
       ),
@@ -263,7 +359,7 @@ class _CpCreateAdScreenState extends State<CpCreateAdScreen> {
   bool _validateBeforePreview() {
     if (!_formKey.currentState!.validate()) return false;
 
-    if (_adType != 'text' && _pickedFileName == null) {
+    if (_adType != 'text' && _pickedFileName == null && !_isEditMode) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('कृपया $_adType फाईल निवडा')),
       );
@@ -278,9 +374,11 @@ class _CpCreateAdScreenState extends State<CpCreateAdScreen> {
       return false;
     }
 
-    final hasTarget = _selectedStates.isNotEmpty || _selectedDistricts.isNotEmpty ||
-        _selectedTalukas.isNotEmpty || _selectedPincodes.isNotEmpty;
-    if (!hasTarget) {
+    final hasTarget = _selectedStates.isNotEmpty ||
+        _selectedDistricts.isNotEmpty ||
+        _selectedTalukas.isNotEmpty ||
+        _selectedPincodes.isNotEmpty;
+    if (!_isEditMode && !hasTarget) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('कृपया किमान एक ठिकाण निवडा!')),
       );
@@ -288,6 +386,51 @@ class _CpCreateAdScreenState extends State<CpCreateAdScreen> {
     }
 
     return true;
+  }
+
+  String _buildTargetArea() {
+    final parts = <String>[];
+    if (_selectedStates.isNotEmpty) parts.add(_selectedStates.join(', '));
+    if (_selectedDistricts.isNotEmpty) parts.add(_selectedDistricts.join(', '));
+    if (_selectedTalukas.isNotEmpty) parts.add(_selectedTalukas.join(', '));
+    if (_selectedPincodes.isNotEmpty) parts.add(_selectedPincodes.join(', '));
+    if (parts.isNotEmpty) return parts.join(' / ');
+    return (widget.initialAd?['targetArea'] ?? '').toString();
+  }
+
+  Map<String, dynamic> _buildAdResult() {
+    final budget = int.tryParse(_budgetController.text.trim()) ?? 0;
+    final pollQuestion = _pollQuestionController.text.trim().isEmpty
+        ? 'तुम्ही या जाहिरातीत इंटरेस्टेड आहात का?'
+        : _pollQuestionController.text.trim();
+
+    final oldAd = widget.initialAd ?? {};
+
+    return {
+      ...oldAd,
+      'owner': oldAd['owner'] ?? 'AMOLE Channel Partner',
+      'role': oldAd['role'] ?? 'CP',
+      'franchise': oldAd['franchise'] ?? 'स्वतःची जाहिरात',
+      'title': _titleController.text.trim(),
+      'description': _textController.text.trim(),
+      'budget': '₹$budget',
+      'days': '$_durationDays दिवस',
+      'status': _isEditMode ? (oldAd['status'] ?? 'मंजूर') : 'मंजूर',
+      'targetArea': _buildTargetArea(),
+      'targetAge': _ageGroup,
+      'targetGender': _gender,
+      'timeSlot': _timeSlot,
+      'contentType': _adType,
+      'adType': _adType,
+      'pollQuestion': pollQuestion,
+      'targetStates': _selectedStates.toList(),
+      'targetDistricts': _selectedDistricts.toList(),
+      'targetTalukas': _selectedTalukas.toList(),
+      'targetPincodes': _selectedPincodes.toList(),
+      'image': oldAd['image'],
+      'rejectReason': oldAd['rejectReason'] ?? '',
+      'fileName': _pickedFileName ?? oldAd['fileName'],
+    };
   }
 
   void _showPreview() {
@@ -301,7 +444,9 @@ class _CpCreateAdScreenState extends State<CpCreateAdScreen> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
       builder: (_) => DraggableScrollableSheet(
         initialChildSize: 0.9,
         minChildSize: 0.5,
@@ -315,10 +460,16 @@ class _CpCreateAdScreenState extends State<CpCreateAdScreen> {
                 children: [
                   const Icon(Icons.visibility, color: AppColors.primaryBlue),
                   const SizedBox(width: 8),
-                  const Expanded(
-                    child: Text('जाहिरात Preview', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                  Expanded(
+                    child: Text(
+                      _isEditMode ? 'Edit केलेली जाहिरात' : 'जाहिरात Preview',
+                      style: const TextStyle(
+                          fontSize: 18, fontWeight: FontWeight.bold),
+                    ),
                   ),
-                  IconButton(icon: const Icon(Icons.close), onPressed: () => Navigator.pop(ctx)),
+                  IconButton(
+                      icon: const Icon(Icons.close),
+                      onPressed: () => Navigator.pop(ctx)),
                 ],
               ),
             ),
@@ -330,7 +481,7 @@ class _CpCreateAdScreenState extends State<CpCreateAdScreen> {
                 children: [
                   Container(
                     decoration: BoxDecoration(
-                      gradient: LinearGradient(
+                      gradient: const LinearGradient(
                         colors: [AppColors.primaryBlue, AppColors.royalBlue],
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
@@ -354,14 +505,17 @@ class _CpCreateAdScreenState extends State<CpCreateAdScreen> {
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
                                   Icon(
-                                    _adType == 'photo' ? Icons.image : Icons.videocam,
+                                    _adType == 'photo'
+                                        ? Icons.image
+                                        : Icons.videocam,
                                     color: Colors.white70,
                                     size: 50,
                                   ),
                                   const SizedBox(height: 8),
                                   Text(
                                     _pickedFileName ?? '$_adType फाईल',
-                                    style: const TextStyle(color: Colors.white70, fontSize: 12),
+                                    style: const TextStyle(
+                                        color: Colors.white70, fontSize: 12),
                                   ),
                                 ],
                               ),
@@ -370,47 +524,73 @@ class _CpCreateAdScreenState extends State<CpCreateAdScreen> {
                         if (_adType != 'text') const SizedBox(height: 12),
                         Text(
                           _titleController.text,
-                          style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold),
+                          style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 20,
+                              fontWeight: FontWeight.bold),
                         ),
                         const SizedBox(height: 8),
                         Text(
-                          _adType == 'text' ? _textController.text : 'AMOLE Sponsored',
-                          style: const TextStyle(color: Colors.white, fontSize: 13),
+                          _adType == 'text'
+                              ? _textController.text
+                              : 'AMOLE Sponsored',
+                          style: const TextStyle(
+                              color: Colors.white, fontSize: 13),
                         ),
                         const SizedBox(height: 10),
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 10, vertical: 6),
                           decoration: BoxDecoration(
                             color: Colors.white.withValues(alpha: 0.2),
                             borderRadius: BorderRadius.circular(8),
                           ),
-                          child: Text('Poll: $pollQuestion', style: const TextStyle(color: Colors.white, fontSize: 11)),
+                          child: Text('Poll: $pollQuestion',
+                              style: const TextStyle(
+                                  color: Colors.white, fontSize: 11)),
                         ),
                       ],
                     ),
                   ),
                   const SizedBox(height: 16),
-
                   _previewSection('📋 जाहिरात तपशील', [
                     _previewRow('शीर्षक', _titleController.text),
-                    if (_adType == 'text') _previewRow('मजकूर', _textController.text),
-                    if (_adType != 'text') _previewRow('प्रकार', _adType.toUpperCase()),
+                    if (_adType == 'text')
+                      _previewRow('मजकूर', _textController.text),
+                    if (_adType != 'text')
+                      _previewRow('प्रकार', _adType.toUpperCase()),
                     _previewRow('पोल प्रश्न', pollQuestion),
                     _previewRow('बजेट', '₹$budget'),
                     _previewRow('कालावधी', '$_durationDays दिवस'),
-                    _previewRow('प्रति पोल रिप्लाय', '₹${_costPerReply.toStringAsFixed(2)}'),
+                    _previewRow('प्रति पोल रिप्लाय',
+                        '₹${_costPerReply.toStringAsFixed(2)}'),
                   ]),
-
                   _previewSection('🎯 कोणाला दिसेल?', [
-                    _previewRow('राज्य', _selectedStates.isEmpty ? '—' : _selectedStates.join(', ')),
-                    _previewRow('जिल्हे', _selectedDistricts.isEmpty ? '—' : _selectedDistricts.join(', ')),
-                    _previewRow('तालुके', _selectedTalukas.isEmpty ? '—' : _selectedTalukas.join(', ')),
-                    _previewRow('पिनकोड', _selectedPincodes.isEmpty ? '—' : _selectedPincodes.join(', ')),
+                    _previewRow(
+                        'राज्य',
+                        _selectedStates.isEmpty
+                            ? (widget.initialAd?['targetArea'] ?? '—')
+                                .toString()
+                            : _selectedStates.join(', ')),
+                    _previewRow(
+                        'जिल्हे',
+                        _selectedDistricts.isEmpty
+                            ? '—'
+                            : _selectedDistricts.join(', ')),
+                    _previewRow(
+                        'तालुके',
+                        _selectedTalukas.isEmpty
+                            ? '—'
+                            : _selectedTalukas.join(', ')),
+                    _previewRow(
+                        'पिनकोड',
+                        _selectedPincodes.isEmpty
+                            ? '—'
+                            : _selectedPincodes.join(', ')),
                     _previewRow('वयोगट', _ageGroup),
                     _previewRow('लिंग', _gender),
                     _previewRow('वेळ', _timeSlot),
                   ]),
-
                   Container(
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
@@ -441,12 +621,16 @@ class _CpCreateAdScreenState extends State<CpCreateAdScreen> {
                   Expanded(
                     child: OutlinedButton.icon(
                       onPressed: () => Navigator.pop(ctx),
-                      icon: const Icon(Icons.edit, color: AppColors.primaryBlue),
-                      label: const Text('Edit करा', style: TextStyle(color: AppColors.primaryBlue)),
+                      icon: const Icon(Icons.edit,
+                          color: AppColors.primaryBlue),
+                      label: const Text('Edit करा',
+                          style: TextStyle(color: AppColors.primaryBlue)),
                       style: OutlinedButton.styleFrom(
                         padding: const EdgeInsets.symmetric(vertical: 14),
-                        side: const BorderSide(color: AppColors.primaryBlue),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                        side:
+                            const BorderSide(color: AppColors.primaryBlue),
+                        shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12)),
                         minimumSize: const Size(0, 44),
                       ),
                     ),
@@ -460,11 +644,19 @@ class _CpCreateAdScreenState extends State<CpCreateAdScreen> {
                         _liveAd();
                       },
                       icon: const Icon(Icons.check_circle, color: Colors.white),
-                      label: const Text('कन्फर्म करा — Live करा', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+                      label: Text(
+                        _isEditMode
+                            ? 'Update करा'
+                            : 'कन्फर्म करा — Live करा',
+                        style: const TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.bold),
+                      ),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.successGreen,
                         padding: const EdgeInsets.symmetric(vertical: 14),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                        shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12)),
                         minimumSize: const Size(0, 44),
                       ),
                     ),
@@ -489,7 +681,11 @@ class _CpCreateAdScreenState extends State<CpCreateAdScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: AppColors.primaryBlue)),
+          Text(title,
+              style: const TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.primaryBlue)),
           const SizedBox(height: 8),
           ...children,
         ],
@@ -503,26 +699,38 @@ class _CpCreateAdScreenState extends State<CpCreateAdScreen> {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('$label: ', style: const TextStyle(fontSize: 12, color: AppColors.textLight)),
-          Expanded(child: Text(value, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600))),
+          Text('$label: ',
+              style: const TextStyle(
+                  fontSize: 12, color: AppColors.textLight)),
+          Expanded(
+            child: Text(value,
+                style: const TextStyle(
+                    fontSize: 13, fontWeight: FontWeight.w600)),
+          ),
         ],
       ),
     );
   }
 
-  void _liveAd() {
+  Future<void> _liveAd() async {
     final budget = int.tryParse(_budgetController.text.trim()) ?? 0;
 
-    showDialog(
+    final confirmed = await showDialog<bool>(
       context: context,
       barrierDismissible: false,
-      builder: (_) => AlertDialog(
+      builder: (dialogContext) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Row(
+        title: Row(
           children: [
-            Icon(Icons.check_circle, color: Colors.green, size: 28),
-            SizedBox(width: 8),
-            Text('✅ जाहिरात Live झाली'),
+            const Icon(Icons.check_circle, color: Colors.green, size: 28),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                _isEditMode
+                    ? '✅ जाहिरात Update झाली'
+                    : '✅ जाहिरात Live झाली',
+              ),
+            ),
           ],
         ),
         content: Column(
@@ -540,7 +748,9 @@ class _CpCreateAdScreenState extends State<CpCreateAdScreen> {
                 children: [
                   Icon(Icons.live_tv, color: Colors.green, size: 20),
                   SizedBox(width: 8),
-                  Text('Status: LIVE', style: TextStyle(fontWeight: FontWeight.bold, color: Colors.green)),
+                  Text('Status: LIVE',
+                      style: TextStyle(
+                          fontWeight: FontWeight.bold, color: Colors.green)),
                 ],
               ),
             ),
@@ -549,42 +759,61 @@ class _CpCreateAdScreenState extends State<CpCreateAdScreen> {
             Text('बजेट: ₹$budget'),
             Text('कालावधी: $_durationDays दिवस'),
             const SizedBox(height: 8),
-            const Text(
-              'तुमची जाहिरात आता "जाहिरात विभाग" मध्ये Live आहे.',
-              style: TextStyle(fontSize: 12, color: AppColors.textLight, fontStyle: FontStyle.italic),
+            Text(
+              _isEditMode
+                  ? 'Edit केलेल्या जाहिरातीची माहिती Update होईल.'
+                  : 'तुमची जाहिरात आता "जाहिरात विभाग" मध्ये Live होईल.',
+              style: const TextStyle(
+                  fontSize: 12,
+                  color: AppColors.textLight,
+                  fontStyle: FontStyle.italic),
             ),
           ],
         ),
         actions: [
           ElevatedButton(
-            onPressed: () {
-              Navigator.pop(context);
-              Navigator.pop(context);
-            },
-            style: ElevatedButton.styleFrom(backgroundColor: AppColors.successGreen),
-            child: const Text('ठीक आहे', style: TextStyle(color: Colors.white)),
+            onPressed: () => Navigator.pop(dialogContext, true),
+            style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.successGreen),
+            child: const Text('ठीक आहे',
+                style: TextStyle(color: Colors.white)),
           ),
         ],
       ),
     );
+
+    if (confirmed == true && mounted) {
+      Navigator.pop(context, _buildAdResult());
+    }
   }
 
   Widget _sectionTitle(String text) => Padding(
         padding: const EdgeInsets.only(top: 10, bottom: 8),
-        child: Text(text, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: AppColors.textDark)),
+        child: Text(text,
+            style: const TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.bold,
+                color: AppColors.textDark)),
       );
 
   Widget _label(String text) => Padding(
         padding: const EdgeInsets.only(bottom: 6),
-        child: Text(text, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textLight)),
+        child: Text(text,
+            style: const TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+                color: AppColors.textLight)),
       );
 
   InputDecoration _inputDecoration(String hint) => InputDecoration(
         hintText: hint,
         filled: true,
         fillColor: Colors.white,
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: Colors.grey.shade300)),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(10),
+            borderSide: BorderSide(color: Colors.grey.shade300)),
+        contentPadding:
+            const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       );
 
   @override
@@ -593,7 +822,11 @@ class _CpCreateAdScreenState extends State<CpCreateAdScreen> {
       backgroundColor: AppColors.lightGrey,
       appBar: AppBar(
         backgroundColor: AppColors.primaryBlue,
-        title: const Text('नवीन जाहिरात तयार करा', style: TextStyle(color: AppColors.white, fontWeight: FontWeight.bold)),
+        title: Text(
+          _isEditMode ? 'जाहिरात Edit करा' : 'नवीन जाहिरात तयार करा',
+          style: const TextStyle(
+              color: AppColors.white, fontWeight: FontWeight.bold),
+        ),
         iconTheme: const IconThemeData(color: AppColors.white),
       ),
       body: Form(
@@ -603,11 +836,18 @@ class _CpCreateAdScreenState extends State<CpCreateAdScreen> {
           children: [
             Container(
               padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(color: Colors.green.shade50, borderRadius: BorderRadius.circular(10)),
+              decoration: BoxDecoration(
+                  color: Colors.green.shade50,
+                  borderRadius: BorderRadius.circular(10)),
               child: Row(children: [
-                Icon(Icons.verified_outlined, color: Colors.green.shade700, size: 18),
+                Icon(Icons.verified_outlined,
+                    color: Colors.green.shade700, size: 18),
                 const SizedBox(width: 8),
-                const Expanded(child: Text('Channel Partner ने तयार केलेली जाहिरात थेट Live होते — Approval ची गरज नाही.', style: TextStyle(fontSize: 12, color: AppColors.textDark))),
+                const Expanded(
+                    child: Text(
+                        'Channel Partner ने तयार केलेली जाहिरात थेट Live होते — Approval ची गरज नाही.',
+                        style: TextStyle(
+                            fontSize: 12, color: AppColors.textDark))),
               ]),
             ),
             const SizedBox(height: 18),
@@ -615,9 +855,18 @@ class _CpCreateAdScreenState extends State<CpCreateAdScreen> {
             _sectionTitle('१. कन्टेंट प्रकार'),
             SegmentedButton<String>(
               segments: const [
-                ButtonSegment(value: 'text', label: Text('Text'), icon: Icon(Icons.text_fields)),
-                ButtonSegment(value: 'photo', label: Text('Photo'), icon: Icon(Icons.image_outlined)),
-                ButtonSegment(value: 'video', label: Text('Video'), icon: Icon(Icons.videocam_outlined)),
+                ButtonSegment(
+                    value: 'text',
+                    label: Text('Text'),
+                    icon: Icon(Icons.text_fields)),
+                ButtonSegment(
+                    value: 'photo',
+                    label: Text('Photo'),
+                    icon: Icon(Icons.image_outlined)),
+                ButtonSegment(
+                    value: 'video',
+                    label: Text('Video'),
+                    icon: Icon(Icons.videocam_outlined)),
               ],
               selected: {_adType},
               onSelectionChanged: (v) => setState(() {
@@ -631,7 +880,8 @@ class _CpCreateAdScreenState extends State<CpCreateAdScreen> {
             TextFormField(
               controller: _titleController,
               decoration: _inputDecoration('उदा. दिवाळी धमाका 20% सूट'),
-              validator: (v) => (v == null || v.trim().isEmpty) ? 'शीर्षक आवश्यक' : null,
+              validator: (v) =>
+                  (v == null || v.trim().isEmpty) ? 'शीर्षक आवश्यक' : null,
             ),
             const SizedBox(height: 14),
 
@@ -641,21 +891,29 @@ class _CpCreateAdScreenState extends State<CpCreateAdScreen> {
                 controller: _textController,
                 maxLength: 300,
                 maxLines: 4,
-                decoration: _inputDecoration('जाहिरातीचा मजकूर टाका (कमाल 300 अक्षरे)'),
-                validator: (v) => (v == null || v.isEmpty) ? 'मजकूर टाका' : null,
+                decoration: _inputDecoration(
+                    'जाहिरातीचा मजकूर टाका (कमाल 300 अक्षरे)'),
+                validator: (v) =>
+                    (v == null || v.isEmpty) ? 'मजकूर टाका' : null,
               )
             else ...[
               Text(
-                _adType == 'photo' ? 'कमाल आकार: ५ MB' : 'कमाल कालावधी: ३ मिनिटे (१८० सेकंद)',
-                style: const TextStyle(fontSize: 12, color: AppColors.textLight),
+                _adType == 'photo'
+                    ? 'कमाल आकार: ५ MB'
+                    : 'कमाल कालावधी: ३ मिनिटे (१८० सेकंद)',
+                style: const TextStyle(
+                    fontSize: 12, color: AppColors.textLight),
               ),
               const SizedBox(height: 8),
               InkWell(
                 onTap: () {
                   setState(() {
-                    _pickedFileName = _adType == 'photo' ? 'banner_image.jpg' : 'promo_video.mp4';
+                    _pickedFileName = _adType == 'photo'
+                        ? 'banner_image.jpg'
+                        : 'promo_video.mp4';
                   });
-                  ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('फाईल अपलोडचे तंत्रज्ञान पुढे जोडले जाईल')));
+                  ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                      content: Text('फाईल अपलोडचे तंत्रज्ञान पुढे जोडले जाईल')));
                 },
                 borderRadius: BorderRadius.circular(10),
                 child: Container(
@@ -663,21 +921,28 @@ class _CpCreateAdScreenState extends State<CpCreateAdScreen> {
                   padding: const EdgeInsets.all(20),
                   decoration: BoxDecoration(
                     color: Colors.white,
-                    border: Border.all(color: AppColors.primaryBlue.withValues(alpha: 0.4)),
+                    border: Border.all(
+                        color:
+                            AppColors.primaryBlue.withValues(alpha: 0.4)),
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: Column(
                     children: [
                       Icon(
-                        _adType == 'photo' ? Icons.add_photo_alternate_outlined : Icons.video_call_outlined,
+                        _adType == 'photo'
+                            ? Icons.add_photo_alternate_outlined
+                            : Icons.video_call_outlined,
                         color: AppColors.primaryBlue,
                         size: 32,
                       ),
                       const SizedBox(height: 8),
                       Text(
-                        _pickedFileName == null ? '${_adType == 'photo' ? 'फोटो' : 'व्हिडिओ'} निवडण्यासाठी टॅप करा' : _pickedFileName!,
+                        _pickedFileName == null
+                            ? '${_adType == 'photo' ? 'फोटो' : 'व्हिडिओ'} निवडण्यासाठी टॅप करा'
+                            : _pickedFileName!,
                         textAlign: TextAlign.center,
-                        style: const TextStyle(fontSize: 13, color: AppColors.textDark),
+                        style: const TextStyle(
+                            fontSize: 13, color: AppColors.textDark),
                       ),
                     ],
                   ),
@@ -689,7 +954,8 @@ class _CpCreateAdScreenState extends State<CpCreateAdScreen> {
             _sectionTitle('४. पोल प्रश्न (Poll Question)'),
             TextFormField(
               controller: _pollQuestionController,
-              decoration: _inputDecoration('डिफॉल्ट: "तुम्ही या जाहिरातीत इंटरेस्टेड आहात का?"'),
+              decoration: _inputDecoration(
+                  'डिफॉल्ट: "तुम्ही या जाहिरातीत इंटरेस्टेड आहात का?"'),
             ),
             const SizedBox(height: 18),
 
@@ -699,14 +965,19 @@ class _CpCreateAdScreenState extends State<CpCreateAdScreen> {
               decoration: BoxDecoration(
                 color: AppColors.primaryBlue.withValues(alpha: 0.05),
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: AppColors.primaryBlue.withValues(alpha: 0.2)),
+                border: Border.all(
+                    color: AppColors.primaryBlue.withValues(alpha: 0.2)),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text('🎯 जाहिरात कुठे दाखवायची?', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+                  const Text('🎯 जाहिरात कुठे दाखवायची?',
+                      style: TextStyle(
+                          fontWeight: FontWeight.bold, fontSize: 13)),
                   const SizedBox(height: 4),
-                  const Text('राज्य → जिल्हा → तालुका → पिनकोड', style: TextStyle(fontSize: 11, color: AppColors.textLight)),
+                  const Text('राज्य → जिल्हा → तालुका → पिनकोड',
+                      style: TextStyle(
+                          fontSize: 11, color: AppColors.textLight)),
                   const SizedBox(height: 10),
                   _locationChip('राज्य', _selectedStates),
                   const SizedBox(height: 8),
@@ -724,7 +995,9 @@ class _CpCreateAdScreenState extends State<CpCreateAdScreen> {
             DropdownButtonFormField<String>(
               initialValue: _ageGroup,
               decoration: _inputDecoration(''),
-              items: ['सर्व वयोगट', '13-23', '24-40', '40-60', '60+'].map((e) => DropdownMenuItem(value: e, child: Text(e))).toList(),
+              items: ['सर्व वयोगट', '13-23', '24-40', '40-60', '60+']
+                  .map((e) => DropdownMenuItem(value: e, child: Text(e)))
+                  .toList(),
               onChanged: (v) => setState(() => _ageGroup = v!),
             ),
             const SizedBox(height: 14),
@@ -732,7 +1005,9 @@ class _CpCreateAdScreenState extends State<CpCreateAdScreen> {
             DropdownButtonFormField<String>(
               initialValue: _gender,
               decoration: _inputDecoration(''),
-              items: ['सर्व', 'स्त्री', 'पुरुष'].map((e) => DropdownMenuItem(value: e, child: Text(e))).toList(),
+              items: ['सर्व', 'स्त्री', 'पुरुष']
+                  .map((e) => DropdownMenuItem(value: e, child: Text(e)))
+                  .toList(),
               onChanged: (v) => setState(() => _gender = v!),
             ),
             const SizedBox(height: 14),
@@ -740,9 +1015,13 @@ class _CpCreateAdScreenState extends State<CpCreateAdScreen> {
             DropdownButtonFormField<String>(
               initialValue: _timeSlot,
               decoration: _inputDecoration(''),
-              items: ['सकाळी 7-12', 'दुपारी 12-5', 'संध्याकाळी 5-10', 'रात्र 10-7', 'Full Day']
-                  .map((e) => DropdownMenuItem(value: e, child: Text(e)))
-                  .toList(),
+              items: [
+                'सकाळी 7-12',
+                'दुपारी 12-5',
+                'संध्याकाळी 5-10',
+                'रात्र 10-7',
+                'Full Day'
+              ].map((e) => DropdownMenuItem(value: e, child: Text(e))).toList(),
               onChanged: (v) => setState(() => _timeSlot = v!),
             ),
             const SizedBox(height: 18),
@@ -774,16 +1053,26 @@ class _CpCreateAdScreenState extends State<CpCreateAdScreen> {
             const SizedBox(height: 10),
             Container(
               padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(color: Colors.blue.shade50, borderRadius: BorderRadius.circular(12), border: Border.all(color: Colors.blue.shade200)),
+              decoration: BoxDecoration(
+                  color: Colors.blue.shade50,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: Colors.blue.shade200)),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text('अंदाजित खर्च (Cost Estimate)', style: TextStyle(fontWeight: FontWeight.bold, color: Colors.blue)),
+                  const Text('अंदाजित खर्च (Cost Estimate)',
+                      style: TextStyle(
+                          fontWeight: FontWeight.bold, color: Colors.blue)),
                   const SizedBox(height: 8),
-                  Text('प्रति पोल रिप्लाय: ₹${_costPerReply.toStringAsFixed(2)}', style: const TextStyle(fontSize: 13)),
-                  Text('कमाल कालावधी: $_durationDays दिवस', style: const TextStyle(fontSize: 13)),
+                  Text(
+                      'प्रति पोल रिप्लाय: ₹${_costPerReply.toStringAsFixed(2)}',
+                      style: const TextStyle(fontSize: 13)),
+                  Text('कमाल कालावधी: $_durationDays दिवस',
+                      style: const TextStyle(fontSize: 13)),
                   const SizedBox(height: 4),
-                  const Text('टीप: बजेट संपल्यास जाहिरात आपोआप बंद होईल.', style: TextStyle(fontSize: 11, color: AppColors.textLight)),
+                  const Text('टीप: बजेट संपल्यास जाहिरात आपोआप बंद होईल.',
+                      style: TextStyle(
+                          fontSize: 11, color: AppColors.textLight)),
                 ],
               ),
             ),
@@ -794,18 +1083,30 @@ class _CpCreateAdScreenState extends State<CpCreateAdScreen> {
               child: ElevatedButton.icon(
                 onPressed: _showPreview,
                 icon: const Icon(Icons.visibility, color: Colors.white),
-                label: const Text('Preview बघा', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15)),
+                label: Text(
+                  _isEditMode ? 'Preview बघा — Update करा' : 'Preview बघा',
+                  style: const TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 15),
+                ),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.primaryBlue,
                   padding: const EdgeInsets.symmetric(vertical: 14),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10)),
                 ),
               ),
             ),
             const SizedBox(height: 8),
-            const Text(
-              '※ Preview बघितल्यावर Edit करता येईल किंवा थेट Live करता येईल.',
-              style: TextStyle(fontSize: 11, color: AppColors.textLight, fontStyle: FontStyle.italic),
+            Text(
+              _isEditMode
+                  ? '※ Preview बघितल्यावर बदल Update होतील.'
+                  : '※ Preview बघितल्यावर Edit करता येईल किंवा थेट Live करता येईल.',
+              style: const TextStyle(
+                  fontSize: 11,
+                  color: AppColors.textLight,
+                  fontStyle: FontStyle.italic),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 20),
