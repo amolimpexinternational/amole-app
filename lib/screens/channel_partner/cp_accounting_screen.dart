@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import '../../constants/app_colors.dart';
 
@@ -12,6 +11,7 @@ class CpAccountingScreen extends StatefulWidget {
 class _CpAccountingScreenState extends State<CpAccountingScreen> {
   String _selectedPeriod = 'महिना';
   DateTime _selectedDate = DateTime.now();
+  DateTimeRange? _selectedRange;
 
   late final List<Map<String, dynamic>> _transactions;
 
@@ -120,6 +120,21 @@ class _CpAccountingScreenState extends State<CpAccountingScreen> {
         return date.year == now.year && date.month == now.month;
       }
 
+      if (_selectedPeriod == 'Calendar' && _selectedRange != null) {
+        final start = DateTime(
+          _selectedRange!.start.year,
+          _selectedRange!.start.month,
+          _selectedRange!.start.day,
+        );
+        final end = DateTime(
+          _selectedRange!.end.year,
+          _selectedRange!.end.month,
+          _selectedRange!.end.day,
+          23, 59, 59,
+        );
+        return !date.isBefore(start) && !date.isAfter(end);
+      }
+
       return date.year == _selectedDate.year &&
           date.month == _selectedDate.month &&
           date.day == _selectedDate.day;
@@ -144,9 +159,7 @@ class _CpAccountingScreenState extends State<CpAccountingScreen> {
 
   double get _netIncome => _totalIncome - _totalExpense;
 
-  String _formatAmount(double amount) {
-    return '₹${amount.toStringAsFixed(0)}';
-  }
+  String _formatAmount(double amount) => '₹${amount.toStringAsFixed(0)}';
 
   String _formatDate(DateTime date) {
     return '${date.day.toString().padLeft(2, '0')}/'
@@ -154,17 +167,19 @@ class _CpAccountingScreenState extends State<CpAccountingScreen> {
   }
 
   Future<void> _selectDate() async {
-    final picked = await showDatePicker(
+    final picked = await showDateRangePicker(
       context: context,
-      initialDate: _selectedDate,
       firstDate: DateTime(2020),
       lastDate: DateTime.now(),
-      helpText: 'हिशोबासाठी तारीख निवडा',
+      initialDateRange: _selectedRange,
+      helpText: 'हिशोबासाठी कालावधी निवडा',
+      saveText: 'लागू करा',
     );
 
     if (picked != null) {
       setState(() {
-        _selectedDate = picked;
+        _selectedRange = picked;
+        _selectedDate = picked.start;
         _selectedPeriod = 'Calendar';
       });
     }
@@ -296,11 +311,7 @@ class _CpAccountingScreenState extends State<CpAccountingScreen> {
 
     return Expanded(
       child: GestureDetector(
-        onTap: () {
-          setState(() {
-            _selectedPeriod = title;
-          });
-        },
+        onTap: () => setState(() => _selectedPeriod = title),
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 10),
           decoration: BoxDecoration(
@@ -356,7 +367,7 @@ class _CpAccountingScreenState extends State<CpAccountingScreen> {
         children: [
           CircleAvatar(
             radius: 20,
-            backgroundColor: AppColors.primaryBlue.withOpacity(0.1),
+            backgroundColor: AppColors.primaryBlue.withValues(alpha: 0.1),
             child: const Icon(
               Icons.store_outlined,
               color: AppColors.primaryBlue,
@@ -477,8 +488,8 @@ class _CpAccountingScreenState extends State<CpAccountingScreen> {
             CircleAvatar(
               radius: 20,
               backgroundColor: isIncome
-                  ? Colors.green.withOpacity(0.1)
-                  : Colors.red.withOpacity(0.1),
+                  ? Colors.green.withValues(alpha: 0.1)
+                  : Colors.red.withValues(alpha: 0.1),
               child: Icon(
                 isIncome ? Icons.arrow_downward : Icons.arrow_upward,
                 color: isIncome ? Colors.green : Colors.red,
@@ -524,6 +535,13 @@ class _CpAccountingScreenState extends State<CpAccountingScreen> {
     );
   }
 
+  String get _rangeLabel {
+    if (_selectedRange == null) return 'Calendar';
+    final s = _selectedRange!.start;
+    final e = _selectedRange!.end;
+    return '${s.day}/${s.month} ते ${e.day}/${e.month}';
+  }
+
   @override
   Widget build(BuildContext context) {
     final transactions = _filteredTransactions;
@@ -561,9 +579,11 @@ class _CpAccountingScreenState extends State<CpAccountingScreen> {
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: Colors.orange.withOpacity(0.1),
+                color: Colors.orange.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: Colors.orange.withOpacity(0.4)),
+                border: Border.all(
+                  color: Colors.orange.withValues(alpha: 0.4),
+                ),
               ),
               child: const Row(
                 children: [
@@ -593,22 +613,33 @@ class _CpAccountingScreenState extends State<CpAccountingScreen> {
                   child: OutlinedButton.icon(
                     onPressed: _selectDate,
                     icon: const Icon(Icons.calendar_month, size: 16),
-                    label: const Text(
-                      'Calendar',
-                      style: TextStyle(fontSize: 11),
+                    label: Text(
+                      _rangeLabel,
+                      style: const TextStyle(fontSize: 11),
                     ),
                     style: OutlinedButton.styleFrom(
                       padding: const EdgeInsets.symmetric(vertical: 10),
+                      side: BorderSide(
+                        color: _selectedPeriod == 'Calendar'
+                            ? AppColors.primaryBlue
+                            : AppColors.lightGrey,
+                      ),
+                      backgroundColor: _selectedPeriod == 'Calendar'
+                          ? AppColors.primaryBlue.withValues(alpha: 0.1)
+                          : Colors.white,
+                      foregroundColor: _selectedPeriod == 'Calendar'
+                          ? AppColors.primaryBlue
+                          : AppColors.textDark,
                     ),
                   ),
                 ),
               ],
             ),
-            if (_selectedPeriod == 'Calendar')
+            if (_selectedPeriod == 'Calendar' && _selectedRange != null)
               Padding(
                 padding: const EdgeInsets.only(top: 8),
                 child: Text(
-                  'निवडलेली तारीख: ${_formatDate(_selectedDate)}',
+                  'निवडलेला कालावधी: ${_formatDate(_selectedRange!.start)} ते ${_formatDate(_selectedRange!.end)}',
                   style: const TextStyle(
                     color: AppColors.primaryBlue,
                     fontWeight: FontWeight.bold,
