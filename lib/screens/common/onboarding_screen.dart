@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../constants/app_colors.dart';
-import 'language_screen.dart'; // तुझ्या प्रोजेक्टनुसार पुढची स्क्रीन (उदा. WelcomeScreen किंवा LanguageScreen)
+import 'language_screen.dart';
 
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key});
@@ -18,6 +18,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       'title': 'Welcome to the Ecosystem',
       'description': 'Join a financially empowering platform. Access multiple services & opportunities in one single app.',
       'icon': Icons.all_inclusive,
+      'isLogo': true, // ✅ पहिल्या स्क्रीनसाठी लोगो
       'color': AppColors.primaryBlue,
     },
     {
@@ -48,10 +49,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   void _nextPage() {
     if (_currentPage == _pages.length - 1) {
-      // शेवटच्या स्क्रीनवर गेल्यावर पुढच्या स्क्रीनवर (उदा. Role Selection किंवा Language) जाण्यासाठी
       Navigator.pushReplacement(
         context,
-        MaterialPageRoute(builder: (_) => const LanguageScreen()), // तुझी पुढची स्क्रीन इथे टाक
+        MaterialPageRoute(builder: (_) => const LanguageScreen()),
       );
     } else {
       _pageController.nextPage(
@@ -97,18 +97,27 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        // Attractive Icon with soft background
+                        // ✅ पहिल्या स्क्रीनवर लोगो, बाकीवर आयकॉन
                         Container(
-                          padding: const EdgeInsets.all(40),
+                          width: 200,
+                          height: 200,
+                          padding: const EdgeInsets.all(30),
                           decoration: BoxDecoration(
                             color: (page['color'] as Color).withValues(alpha: 0.1),
                             shape: BoxShape.circle,
                           ),
-                          child: Icon(
-                            page['icon'] as IconData,
-                            size: 120,
-                            color: page['color'] as Color,
-                          ),
+                          child: page['isLogo'] == true
+                              ? ClipOval(
+                                  child: Image.asset(
+                                    'assets/images/logo.png',
+                                    fit: BoxFit.contain,
+                                  ),
+                                )
+                              : Icon(
+                                  page['icon'] as IconData,
+                                  size: 120,
+                                  color: page['color'] as Color,
+                                ),
                         ),
                         const SizedBox(height: 50),
                         
@@ -155,7 +164,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     ),
                   ),
                   
-                  // Next / Get Started Button
+                  // ✅ Next / Continue / Get Started Button
                   ElevatedButton(
                     onPressed: _nextPage,
                     style: ElevatedButton.styleFrom(
@@ -164,7 +173,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
                     ),
                     child: Text(
-                      _currentPage == _pages.length - 1 ? 'Get Started' : 'Next',
+                      _currentPage == _pages.length - 1 ? 'Get Started' : 'Continue', // ✅ 'Next' चं 'Continue' केलं
                       style: const TextStyle(fontSize: 16, color: Colors.white, fontWeight: FontWeight.bold),
                     ),
                   ),
