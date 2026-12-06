@@ -396,25 +396,62 @@ final int qty = (item['qty'] as num).toInt();
             width: double.infinity,
             child: ElevatedButton(
               onPressed: BuyerShoppingData.cartItems.isEmpty
-                  ? null
-                  : () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => widget.deliveryCharge > 0
-                              ? ZatPatOrderStatusScreen(
-                                  title: widget.orderTitle,
-                                  orderId:
-                                      'ZP${DateTime.now().millisecondsSinceEpoch % 100000}',
-                                  sellerName: BuyerShoppingData
-                                      .cartItems.first['seller'] as String,
-                                  subtotal: _total - widget.deliveryCharge,
-                                  deliveryCharge: widget.deliveryCharge,
-                                )
-                              : const OrderTrackingScreen(),
-                        ),
-                      );
-                    },
+    ? null
+    : () {
+        // ✅ सेलर-निहाय ऑर्डर्स तयार कर (split)
+        final Map<String, List<Map<String, dynamic>>> bySeller = {};
+        for (final item in BuyerShoppingData.cartItems) {
+          final seller = item['seller'] as String? ?? 'Seller';
+          bySeller.putIfAbsent(seller, () => []).add(item);
+        }
+
+        final now = DateTime.now();
+        int seq = 0;
+        for (final entry in bySeller.entries) {
+          seq++;
+          final sellerItems = entry.value;
+          final itemsStr = sellerItems.map((e) => '${e['name']} × ${e['qty']}').join(', ');
+          final double itemsTotal = sellerItems.fold(0.0, (s, e) => s + (e['price'] as num).toDouble() * (e['qty'] as num).toInt());
+
+          if (widget.deliveryCharge == 0) {
+            // Global Shopping → OrderTrackingScreen मध्ये जोड
+            OrderTrackingScreen.placedOrders.insert(0, {
+              'id': 'ORD-${now.millisecondsSinceEpoch % 100000}-$seq',
+              'date': '${now.day}/${now.month}/${now.year}',
+              'seller': entry.key,
+              'items': itemsStr,
+              'total': itemsTotal.toStringAsFixed(0),
+              'payment': 'Cashfree (Demo)',
+              'delivery': 'प्रक्रियेत',
+              'status': 'प्रतीक्षेत',
+            });
+          }
+        }
+
+        // Cart रिकामी कर
+        final idsToRemove = BuyerShoppingData.cartItems.map((e) => e['id'] as String).toList();
+        for (final id in idsToRemove) {
+          BuyerShoppingData.removeFromCart(id);
+        }
+
+        // Navigate
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => widget.deliveryCharge > 0
+                ? ZatPatOrderStatusScreen(
+                    title: widget.orderTitle,
+                    orderId: 'ZP${DateTime.now().millisecondsSinceEpoch % 100000}',
+                    sellerName: BuyerShoppingData.cartItems.isNotEmpty
+                        ? BuyerShoppingData.cartItems.first['seller'] as String
+                        : 'Seller',
+                    subtotal: _total - widget.deliveryCharge,
+                    deliveryCharge: widget.deliveryCharge,
+                  )
+                : const OrderTrackingScreen(),
+          ),
+        );
+      },
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.primaryBlue,
                 padding: const EdgeInsets.symmetric(vertical: 14),
