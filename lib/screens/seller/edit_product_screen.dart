@@ -12,14 +12,17 @@ class EditProductScreen extends StatefulWidget {
 
 class _EditProductScreenState extends State<EditProductScreen> {
   late final TextEditingController _nameCtrl;
-  late final TextEditingController _mrpCtrl; // ग्राहकाची किंमत
+  late final TextEditingController _customerPriceCtrl;
+  late final TextEditingController _sellerPriceCtrl;
   late final TextEditingController _stockCtrl;
   late final TextEditingController _descCtrl;
   late final TextEditingController _keywordsCtrl;
   late String _category;
 
-  // ✅ नवीन: Promoter Commission (5%) — फिक्स, फक्त Admin बदलू शकतो
-  static const double _promoterCommissionPercent = 5.0;
+  bool _promoterOn = true; // ✅ Promoter commission ON/OFF
+
+  static const double _companyPercent = 10.0;
+  static const double _promoterPercent = 5.0;
 
   final List<String> _categories = [
     'GR','FV','DA','BK','RS','MD','EL','CF','JW','BP','ED','AU','CH','AG','FS','HS','OT','KD'
@@ -31,19 +34,43 @@ class _EditProductScreenState extends State<EditProductScreen> {
     'AG':'शेती','FS':'आर्थिक','HS':'गृहसेवा','KD':'लहान मुले','OT':'इतर'
   };
 
-  // ✅ ग्राहकाची किंमत (हे सेलर बदलू शकतो)
-  double get customerPrice => double.tryParse(_mrpCtrl.text) ?? 0;
+  double get customerPrice => double.tryParse(_customerPriceCtrl.text) ?? 0;
+  double get sellerPrice => double.tryParse(_sellerPriceCtrl.text) ?? 0;
 
-  // ✅ तुम्हाला मिळणारे (Seller Price) — ग्राहक किंमतीतून 5% वजा करून
-  double get sellerPrice {
-    final commission = customerPrice * _promoterCommissionPercent / 100;
-    return customerPrice - commission;
+  // Company 10% + Promoter 5% (if ON)
+  double get totalCommissionPercent =>
+      _companyPercent + (_promoterOn ? _promoterPercent : 0);
+
+  double get totalCommissionAmount =>
+      customerPrice * totalCommissionPercent / 100;
+
+  // ग्राहक किंमत बदलली → तुम्हाला मिळणारे आपोआप
+  void _onCustomerPriceChanged(String _) {
+    if (customerPrice > 0) {
+      final newSellerPrice = customerPrice - totalCommissionAmount;
+      _sellerPriceCtrl.text = newSellerPrice.clamp(0, double.infinity).toStringAsFixed(0);
+    }
+    setState(() {});
   }
 
-  // ✅ Discount (%) — जुना discount आणि नवीन किंमत यातील फरक
-  double get discountPercent {
-    if (widget.product.mrp <= 0) return 0;
-    return ((widget.product.mrp - customerPrice) / widget.product.mrp * 100).clamp(0, 100);
+  // तुम्हाला मिळणारे बदललं → ग्राहक किंमत आपोआप
+  void _onSellerPriceChanged(String _) {
+    if (sellerPrice > 0 && totalCommissionPercent < 100) {
+      final newCustomerPrice = sellerPrice / (1 - totalCommissionPercent / 100);
+      _customerPriceCtrl.text = newCustomerPrice.toStringAsFixed(0);
+    }
+    setState(() {});
+  }
+
+  // Promoter ON/OFF बदलला → पुन्हा हिशोब
+  void _onPromoterToggle(bool v) {
+    setState(() {
+      _promoterOn = v;
+      if (customerPrice > 0) {
+        final newSellerPrice = customerPrice - totalCommissionAmount;
+        _sellerPriceCtrl.text = newSellerPrice.clamp(0, double.infinity).toStringAsFixed(0);
+      }
+    });
   }
 
   @override
@@ -51,18 +78,25 @@ class _EditProductScreenState extends State<EditProductScreen> {
     super.initState();
     final p = widget.product;
     _nameCtrl = TextEditingController(text: p.name);
-    // ✅ MRP च्या जागी sellingPrice वापर (जे ग्राहकाला दिसते)
-    _mrpCtrl = TextEditingController(text: p.sellingPrice.toStringAsFixed(0));
+    // जुना sellingPrice = ग्राहक किंमत
+    _customerPriceCtrl = TextEditingController(text: p.sellingPrice.toStringAsFixed(0));
     _stockCtrl = TextEditingController(text: p.stock.toString());
     _descCtrl = TextEditingController(text: p.description);
     _keywordsCtrl = TextEditingController(text: p.keywords);
     _category = _categories.contains(p.category) ? p.category : 'OT';
+    // तुम्हाला मिळणारे initial
+    final initial = p.sellingPrice - (p.sellingPrice * totalCommissionPercent / 100);
+    _sellerPriceCtrl = TextEditingController(text: initial.toStringAsFixed(0));
   }
 
   @override
   void dispose() {
-    _nameCtrl.dispose(); _mrpCtrl.dispose();
-    _stockCtrl.dispose(); _descCtrl.dispose(); _keywordsCtrl.dispose();
+    _nameCtrl.dispose();
+    _customerPriceCtrl.dispose();
+    _sellerPriceCtrl.dispose();
+    _stockCtrl.dispose();
+    _descCtrl.dispose();
+    _keywordsCtrl.dispose();
     super.dispose();
   }
 
@@ -81,8 +115,8 @@ class _EditProductScreenState extends State<EditProductScreen> {
     final updated = ProductModel(
       id: widget.product.id,
       name: _nameCtrl.text.trim(),
-      mrp: widget.product.mrp, // जुना MRP तसाच ठेव (फक्त प्रदर्शनासाठी)
-      discount: discountPercent, // ✅ आपोआप मोजलेला discount
+      mrp: widget.product.mrp,
+      discount: widget.product.discount,
       stock: int.tryParse(_stockCtrl.text) ?? 0,
       category: _category,
       description: _descCtrl.text.trim(),
@@ -99,7 +133,7 @@ class _EditProductScreenState extends State<EditProductScreen> {
   }
 
   Widget _field(String label, TextEditingController ctrl,
-      {TextInputType kb = TextInputType.text, int maxLines = 1, String? hint, bool readOnly = false}) =>
+      {TextInputType kb = TextInputType.text, int maxLines = 1, String? hint, ValueChanged<String>? onChanged, bool readOnly = false}) =>
     Padding(
       padding: const EdgeInsets.only(bottom: 14),
       child: TextField(
@@ -107,7 +141,7 @@ class _EditProductScreenState extends State<EditProductScreen> {
         keyboardType: kb,
         maxLines: maxLines,
         readOnly: readOnly,
-        onChanged: (_) => setState(() {}),
+        onChanged: onChanged ?? (_) => setState(() {}),
         decoration: InputDecoration(
           labelText: label, hintText: hint,
           border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
@@ -169,65 +203,71 @@ class _EditProductScreenState extends State<EditProductScreen> {
             ),
           ),
 
-          // ✅ किंमत आणि Stock (नवीन नियम)
           _sectionTitle('किंमत आणि Stock'),
-          _field('ग्राहकाची किंमत (₹)', _mrpCtrl, kb: TextInputType.number, hint: 'ग्राहकाला हे दिसेल'),
-          
-          // ✅ तुम्हाला मिळणारे (आपोआप मोजले जाते)
+
+          // ✅ Promoter Commission ON/OFF
+          Container(
+            margin: const EdgeInsets.only(bottom: 14),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(color: Colors.grey.shade300),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                const Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('Promoter Commission (5%)', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
+                      Text('ON केल्यास ग्राहक किंमतीतून 5% वजा होईल', style: TextStyle(fontSize: 10, color: AppColors.textLight)),
+                    ],
+                  ),
+                ),
+                Switch(
+                  value: _promoterOn,
+                  onChanged: _onPromoterToggle,
+                  activeThumbColor: AppColors.successGreen,
+                ),
+              ],
+            ),
+          ),
+
+          _field('ग्राहकाची किंमत (₹)', _customerPriceCtrl,
+              kb: TextInputType.number,
+              hint: 'ग्राहकाला हे दिसेल',
+              onChanged: _onCustomerPriceChanged),
+
+          _field('तुम्हाला मिळणारे (₹)', _sellerPriceCtrl,
+              kb: TextInputType.number,
+              hint: 'Company 10% + Promoter 5% वजा करून',
+              onChanged: _onSellerPriceChanged),
+
+          // ✅ हिशोब summary
           Container(
             margin: const EdgeInsets.only(bottom: 14),
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: AppColors.successGreen.withValues(alpha: 0.08),
+              color: AppColors.primaryBlue.withValues(alpha: 0.06),
               borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: AppColors.successGreen.withValues(alpha: 0.3))),
-            child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-              const Row(children: [
-                Icon(Icons.account_balance_wallet, size: 18, color: AppColors.successGreen),
-                SizedBox(width: 6),
-                Text('तुम्हाला मिळणारे:', style: TextStyle(fontSize: 13, color: AppColors.textDark, fontWeight: FontWeight.w600)),
-              ]),
-              Text('₹${sellerPrice.toStringAsFixed(0)}',
-                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppColors.successGreen)),
-            ]),
-          ),
-
-          // ✅ Promoter Commission (फक्त माहिती)
-          Container(
-            margin: const EdgeInsets.only(bottom: 14),
-            padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(
-              color: Colors.orange.shade50,
-              borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: Colors.orange.shade200)),
-            child: Row(children: [
-              Icon(Icons.info_outline, size: 16, color: Colors.orange.shade800),
-              const SizedBox(width: 6),
-              Expanded(child: Text(
-                'Promoter Commission: $_promoterCommissionPercent% (Admin द्वारे निर्धारित)',
-                style: TextStyle(fontSize: 11, color: Colors.orange.shade900))),
-            ]),
-          ),
-
-          // ✅ Discount (आपोआप मोजले जाते)
-          if (widget.product.mrp > 0 && customerPrice > 0 && customerPrice < widget.product.mrp)
-            Container(
-              margin: const EdgeInsets.only(bottom: 14),
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: Colors.red.shade50,
-                borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: Colors.red.shade200)),
-              child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                const Row(children: [
-                  Icon(Icons.local_offer, size: 18, color: Colors.red),
-                  SizedBox(width: 6),
-                  Text('Discount:', style: TextStyle(fontSize: 13, color: AppColors.textDark, fontWeight: FontWeight.w600)),
-                ]),
-                Text('${discountPercent.toStringAsFixed(0)}% OFF',
-                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.red)),
-              ]),
+              border: Border.all(color: AppColors.primaryBlue.withValues(alpha: 0.2)),
             ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text('हिशोब', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: AppColors.primaryBlue)),
+                const SizedBox(height: 8),
+                _calcRow('ग्राहक किंमत', '₹${customerPrice.toStringAsFixed(0)}', AppColors.textDark),
+                _calcRow('Company Commission (10%)', '− ₹${(customerPrice * _companyPercent / 100).toStringAsFixed(0)}', Colors.red),
+                if (_promoterOn)
+                  _calcRow('Promoter (5%)', '− ₹${(customerPrice * _promoterPercent / 100).toStringAsFixed(0)}', Colors.orange),
+                const Divider(),
+                _calcRow('तुम्हाला मिळणारे', '₹${sellerPrice.toStringAsFixed(0)}', AppColors.successGreen, bold: true),
+              ],
+            ),
+          ),
 
           _field('Stock (किती शिल्लक)', _stockCtrl, kb: TextInputType.number),
 
@@ -244,6 +284,19 @@ class _EditProductScreenState extends State<EditProductScreen> {
             ),
           ),
           const SizedBox(height: 24),
+        ],
+      ),
+    );
+  }
+
+  Widget _calcRow(String label, String value, Color color, {bool bold = false}) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 3),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(label, style: TextStyle(fontSize: 12, color: AppColors.textLight, fontWeight: bold ? FontWeight.bold : FontWeight.normal)),
+          Text(value, style: TextStyle(fontSize: bold ? 15 : 13, fontWeight: FontWeight.bold, color: color)),
         ],
       ),
     );
