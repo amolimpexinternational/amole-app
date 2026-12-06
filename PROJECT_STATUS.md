@@ -1033,3 +1033,10 @@ Global Shopping Home demo implementation is complete and has been tested by the 
 4. **Hierarchical Location pattern** — `admin_create_ad_screen.dart` मध्ये पूर्ण example
 5. **ON/OFF toggle pattern** — `active` field + status auto-adjust
 6. **Tabs pattern** — `_selectedTab` + `_filtered` getter + `_buildTab` helper
+## 26. UPDATE — DECEMBER 2026 (CP Accounting + small fixes)
+
+- CP Accounting — Date Range Picker (start ते end). Commit: eed02b5
+- Franchise Buyer List — view-only (प्रोफाइल उघडत नाही).
+- Admin Ecosystem — 'Ecosystem Overview' शीर्षक काढलं.
+- CP Create Ad + CP Ads — edit बटन → Create screen edit mode मध्ये.
+- flutter analyze — 0 errors.
