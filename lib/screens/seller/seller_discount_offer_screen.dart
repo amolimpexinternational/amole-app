@@ -1,4 +1,6 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 import '../../constants/app_colors.dart';
 
 enum OfferKind { percentDiscount, buyXGetY, minPurchaseFlatOff, firstPurchaseGift, custom }
@@ -9,7 +11,8 @@ class SpecialOffer {
   final String title;
   final String description;
   final int validityDays;
-  final String? productLink; // ✅ नवीन फील्ड जोडले
+  final String? productLink;
+  final File? image;
   bool active;
   SpecialOffer({
     required this.id,
@@ -18,6 +21,7 @@ class SpecialOffer {
     required this.description,
     required this.validityDays,
     this.productLink,
+    this.image,
     this.active = true,
   });
 }
@@ -143,11 +147,17 @@ class _SellerDiscountOfferScreenState extends State<SellerDiscountOfferScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Row(children: [
-                        Container(
-                          width: 42, height: 42,
-                          decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(12)),
-                          child: Icon(offerIcon(o.kind), color: color, size: 22),
-                        ),
+                        // ✅ Image or Icon
+                        o.image != null
+                          ? ClipRRect(
+                              borderRadius: BorderRadius.circular(12),
+                              child: Image.file(o.image!, width: 42, height: 42, fit: BoxFit.cover),
+                            )
+                          : Container(
+                              width: 42, height: 42,
+                              decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(12)),
+                              child: Icon(offerIcon(o.kind), color: color, size: 22),
+                            ),
                         const SizedBox(width: 12),
                         Expanded(
                           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -157,7 +167,7 @@ class _SellerDiscountOfferScreenState extends State<SellerDiscountOfferScreen> {
                         ),
                         Switch(
                           value: o.active,
-                          activeColor: AppColors.successGreen,
+                          activeThumbColor: AppColors.successGreen,
                           onChanged: (_) => _toggleActive(o),
                         ),
                       ]),
@@ -165,25 +175,14 @@ class _SellerDiscountOfferScreenState extends State<SellerDiscountOfferScreen> {
                         const SizedBox(height: 8),
                         Text(o.description, style: const TextStyle(fontSize: 13, color: AppColors.textDark)),
                       ],
-                      
-                      // ✅ प्रॉडक्ट लिंक दाखवणे
                       if (o.productLink != null && o.productLink!.isNotEmpty) ...[
                         const SizedBox(height: 6),
-                        Row(
-                          children: [
-                            const Icon(Icons.link, size: 14, color: Colors.blue),
-                            const SizedBox(width: 4),
-                            Expanded(
-                              child: Text(
-                                o.productLink!,
-                                style: const TextStyle(fontSize: 11, color: Colors.blue, decoration: TextDecoration.underline),
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                          ],
-                        ),
+                        Row(children: [
+                          const Icon(Icons.link, size: 14, color: Colors.blue),
+                          const SizedBox(width: 4),
+                          Expanded(child: Text(o.productLink!, style: const TextStyle(fontSize: 11, color: Colors.blue, decoration: TextDecoration.underline), overflow: TextOverflow.ellipsis)),
+                        ]),
                       ],
-
                       const SizedBox(height: 8),
                       Row(children: [
                         Icon(Icons.access_time, size: 13, color: Colors.grey.shade500),
@@ -223,27 +222,18 @@ class _AddOfferSheetState extends State<_AddOfferSheet> {
   OfferKind _kind = OfferKind.percentDiscount;
   int _validityDays = 7;
 
-  // ✅ नवीन: प्रॉडक्ट लिंक साठी कंट्रोलर
   final _productLinkCtrl = TextEditingController();
-
-  // % सूट
   final _mrpCtrl = TextEditingController(text: '100');
   final _priceCtrl = TextEditingController(text: '90');
-
-  // Buy X Get Y
   final _buyQtyCtrl = TextEditingController(text: '1');
   final _getQtyCtrl = TextEditingController(text: '1');
-
-  // ठराविक खरेदीवर सूट
   final _minPurchaseCtrl = TextEditingController(text: '1000');
   final _flatOffCtrl = TextEditingController(text: '50');
-
-  // पहिल्या खरेदीवर बक्षीस
   final _giftCtrl = TextEditingController(text: 'मोफत भेटवस्तू');
-
-  // Custom
   final _customTitleCtrl = TextEditingController();
   final _customDescCtrl = TextEditingController();
+
+  File? _offerImage; // ✅ नवीन
 
   double get _mrp => double.tryParse(_mrpCtrl.text) ?? 0;
   double get _price => double.tryParse(_priceCtrl.text) ?? 0;
@@ -251,49 +241,159 @@ class _AddOfferSheetState extends State<_AddOfferSheet> {
 
   String get _previewTitle {
     switch (_kind) {
-      case OfferKind.percentDiscount:
-        return '${_discountPct.toStringAsFixed(0)}% सूट';
-      case OfferKind.buyXGetY:
-        return 'Buy ${_buyQtyCtrl.text} Get ${_getQtyCtrl.text} Free';
-      case OfferKind.minPurchaseFlatOff:
-        return '₹${_minPurchaseCtrl.text} च्या खरेदीवर ₹${_flatOffCtrl.text} सूट';
-      case OfferKind.firstPurchaseGift:
-        return 'पहिल्या खरेदीवर हमखास बक्षीस';
-      case OfferKind.custom:
-        return _customTitleCtrl.text.isEmpty ? 'तुमची Custom ऑफर' : _customTitleCtrl.text;
+      case OfferKind.percentDiscount: return '${_discountPct.toStringAsFixed(0)}% सूट';
+      case OfferKind.buyXGetY: return 'Buy ${_buyQtyCtrl.text} Get ${_getQtyCtrl.text} Free';
+      case OfferKind.minPurchaseFlatOff: return '₹${_minPurchaseCtrl.text} च्या खरेदीवर ₹${_flatOffCtrl.text} सूट';
+      case OfferKind.firstPurchaseGift: return 'पहिल्या खरेदीवर हमखास बक्षीस';
+      case OfferKind.custom: return _customTitleCtrl.text.isEmpty ? 'तुमची Custom ऑफर' : _customTitleCtrl.text;
     }
   }
 
   String get _previewDesc {
     switch (_kind) {
-      case OfferKind.percentDiscount:
-        return 'MRP ₹${_mrpCtrl.text} → आता ₹${_priceCtrl.text} मध्ये';
-      case OfferKind.buyXGetY:
-        return '${_buyQtyCtrl.text} वस्तू खरेदी करा, ${_getQtyCtrl.text} मोफत मिळवा';
-      case OfferKind.minPurchaseFlatOff:
-        return 'किमान ₹${_minPurchaseCtrl.text} ची खरेदी केल्यास ₹${_flatOffCtrl.text} सूट मिळेल';
-      case OfferKind.firstPurchaseGift:
-        return _giftCtrl.text;
-      case OfferKind.custom:
-        return _customDescCtrl.text;
+      case OfferKind.percentDiscount: return 'MRP ₹${_mrpCtrl.text} → आता ₹${_priceCtrl.text} मध्ये';
+      case OfferKind.buyXGetY: return '${_buyQtyCtrl.text} वस्तू खरेदी करा, ${_getQtyCtrl.text} मोफत मिळवा';
+      case OfferKind.minPurchaseFlatOff: return 'किमान ₹${_minPurchaseCtrl.text} ची खरेदी केल्यास ₹${_flatOffCtrl.text} सूट मिळेल';
+      case OfferKind.firstPurchaseGift: return _giftCtrl.text;
+      case OfferKind.custom: return _customDescCtrl.text;
     }
   }
 
   bool get _isValid {
-    // लिंक ऐच्छिक आहे, पण इतर फील्ड्स भरलेली असावीत.
     switch (_kind) {
-      case OfferKind.percentDiscount:
-        return _mrp > 0 && _price >= 0 && _price <= _mrp;
-      case OfferKind.buyXGetY:
-        return (int.tryParse(_buyQtyCtrl.text) ?? 0) > 0 && (int.tryParse(_getQtyCtrl.text) ?? 0) > 0;
-      case OfferKind.minPurchaseFlatOff:
-        return (double.tryParse(_minPurchaseCtrl.text) ?? 0) > 0 && (double.tryParse(_flatOffCtrl.text) ?? 0) > 0;
-      case OfferKind.firstPurchaseGift:
-        return _giftCtrl.text.trim().isNotEmpty;
-      case OfferKind.custom:
-        return _customTitleCtrl.text.trim().isNotEmpty;
+      case OfferKind.percentDiscount: return _mrp > 0 && _price >= 0 && _price <= _mrp;
+      case OfferKind.buyXGetY: return (int.tryParse(_buyQtyCtrl.text) ?? 0) > 0 && (int.tryParse(_getQtyCtrl.text) ?? 0) > 0;
+      case OfferKind.minPurchaseFlatOff: return (double.tryParse(_minPurchaseCtrl.text) ?? 0) > 0 && (double.tryParse(_flatOffCtrl.text) ?? 0) > 0;
+      case OfferKind.firstPurchaseGift: return _giftCtrl.text.trim().isNotEmpty;
+      case OfferKind.custom: return _customTitleCtrl.text.trim().isNotEmpty;
     }
   }
+
+  // ✅ फोटो picker
+  Future<void> _pickImage() async {
+    final img = await ImagePicker().pickImage(source: ImageSource.gallery, imageQuality: 80, maxWidth: 1200);
+    if (img != null) setState(() => _offerImage = File(img.path));
+  }
+
+  // ✅ Preview dialog
+  void _showPreview() {
+    if (!_isValid) return;
+    final color = offerColor(_kind);
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+      builder: (ctx) => DraggableScrollableSheet(
+        initialChildSize: 0.85,
+        minChildSize: 0.5,
+        maxChildSize: 0.95,
+        expand: false,
+        builder: (ctx, scroll) => Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: Row(children: [
+                const Icon(Icons.visibility, color: AppColors.primaryBlue),
+                const SizedBox(width: 8),
+                const Expanded(child: Text('ऑफर Preview', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold))),
+                IconButton(icon: const Icon(Icons.close), onPressed: () => Navigator.pop(ctx)),
+              ]),
+            ),
+            const Divider(height: 1),
+            Expanded(
+              child: ListView(controller: scroll, padding: const EdgeInsets.all(16), children: [
+                // Ad card
+                Container(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(colors: [color, color.withValues(alpha: 0.7)], begin: Alignment.topLeft, end: Alignment.bottomRight),
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  padding: const EdgeInsets.all(16),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    if (_offerImage != null)
+                      AspectRatio(
+                        aspectRatio: 16 / 9,
+                        child: ClipRRect(borderRadius: BorderRadius.circular(10), child: Image.file(_offerImage!, fit: BoxFit.cover)),
+                      )
+                    else
+                      Container(
+                        height: 120,
+                        decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.2), borderRadius: BorderRadius.circular(10)),
+                        child: const Center(child: Icon(Icons.local_offer, color: Colors.white70, size: 60)),
+                      ),
+                    const SizedBox(height: 12),
+                    Text(_previewTitle, style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold)),
+                    const SizedBox(height: 6),
+                    Text(_previewDesc, style: const TextStyle(color: Colors.white70, fontSize: 13)),
+                  ]),
+                ),
+                const SizedBox(height: 16),
+                _previewSection('📋 ऑफर तपशील', [
+                  _previewRow('प्रकार', offerKindLabel(_kind)),
+                  _previewRow('वैधता', '$_validityDays दिवस'),
+                  if (_productLinkCtrl.text.isNotEmpty) _previewRow('प्रॉडक्ट लिंक', _productLinkCtrl.text),
+                ]),
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(color: Colors.orange.shade50, borderRadius: BorderRadius.circular(10), border: Border.all(color: Colors.orange.shade200)),
+                  child: const Row(children: [
+                    Icon(Icons.info_outline, color: Colors.orange, size: 20),
+                    SizedBox(width: 8),
+                    Expanded(child: Text('ऑफर Approval साठी पाठवली जाईल. मंजूर झाल्यावरच Live होईल.', style: TextStyle(fontSize: 12))),
+                  ]),
+                ),
+              ]),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: Row(children: [
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: () => Navigator.pop(ctx),
+                    icon: const Icon(Icons.edit, color: AppColors.primaryBlue),
+                    label: const Text('Edit', style: TextStyle(color: AppColors.primaryBlue)),
+                    style: OutlinedButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 14), side: const BorderSide(color: AppColors.primaryBlue), minimumSize: const Size(0, 44)),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  flex: 2,
+                  child: ElevatedButton.icon(
+                    onPressed: () {
+                      Navigator.pop(ctx);
+                      _save();
+                    },
+                    icon: const Icon(Icons.check_circle, color: Colors.white),
+                    label: const Text('अप्रूव्हलसाठी पाठवा', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+                    style: ElevatedButton.styleFrom(backgroundColor: AppColors.primaryBlue, padding: const EdgeInsets.symmetric(vertical: 14), minimumSize: const Size(0, 44)),
+                  ),
+                ),
+              ]),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _previewSection(String title, List<Widget> children) => Container(
+    margin: const EdgeInsets.only(bottom: 14),
+    padding: const EdgeInsets.all(14),
+    decoration: BoxDecoration(color: AppColors.lightGrey.withValues(alpha: 0.5), borderRadius: BorderRadius.circular(10)),
+    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Text(title, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: AppColors.primaryBlue)),
+      const SizedBox(height: 8),
+      ...children,
+    ]),
+  );
+
+  Widget _previewRow(String label, String value) => Padding(
+    padding: const EdgeInsets.only(bottom: 6),
+    child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Text('$label: ', style: const TextStyle(fontSize: 12, color: AppColors.textLight)),
+      Expanded(child: Text(value, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600))),
+    ]),
+  );
 
   void _save() {
     if (!_isValid) return;
@@ -303,7 +403,8 @@ class _AddOfferSheetState extends State<_AddOfferSheet> {
       title: _previewTitle,
       description: _previewDesc,
       validityDays: _validityDays,
-      productLink: _productLinkCtrl.text.trim().isEmpty ? null : _productLinkCtrl.text.trim(), // ✅ लिंक सेव्ह केली
+      productLink: _productLinkCtrl.text.trim().isEmpty ? null : _productLinkCtrl.text.trim(),
+      image: _offerImage,
     ));
     Navigator.pop(context);
   }
@@ -380,9 +481,33 @@ class _AddOfferSheetState extends State<_AddOfferSheet> {
             const SizedBox(height: 12),
             Wrap(spacing: 8, runSpacing: 8, children: OfferKind.values.map(_chip).toList()),
             const SizedBox(height: 16),
+
+            // ✅ फोटो अपलोड
+            const Text('ऑफरचा फोटो (ऐच्छिक)', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textDark)),
+            const SizedBox(height: 6),
+            GestureDetector(
+              onTap: _pickImage,
+              child: Container(
+                width: double.infinity,
+                height: 100,
+                decoration: BoxDecoration(
+                  color: AppColors.lightGrey,
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: _offerImage != null ? AppColors.successGreen : Colors.grey.shade300, width: 2),
+                ),
+                child: _offerImage != null
+                  ? ClipRRect(borderRadius: BorderRadius.circular(8), child: Image.file(_offerImage!, fit: BoxFit.cover, width: double.infinity))
+                  : const Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                      Icon(Icons.add_photo_alternate_outlined, color: AppColors.primaryBlue, size: 30),
+                      SizedBox(height: 4),
+                      Text('फोटो निवडा', style: TextStyle(fontSize: 11, color: AppColors.textLight)),
+                    ]),
+              ),
+            ),
+            const SizedBox(height: 12),
+
             _kindFields(),
-            
-            // ✅ प्रॉडक्ट लिंक टाकण्याची जागा
+
             const Text('प्रॉडक्ट लिंक (ऐच्छिक)', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textDark)),
             const SizedBox(height: 4),
             _field(_productLinkCtrl, 'उदा. www.amole.in/product/123', isNumber: false),
@@ -390,12 +515,8 @@ class _AddOfferSheetState extends State<_AddOfferSheet> {
             const SizedBox(height: 4),
             Text('वैधता: $_validityDays दिवस', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textDark)),
             Slider(
-              value: _validityDays.toDouble(),
-              min: 1,
-              max: 30,
-              divisions: 29,
-              activeColor: AppColors.primaryBlue,
-              label: '$_validityDays',
+              value: _validityDays.toDouble(), min: 1, max: 30, divisions: 29,
+              activeColor: AppColors.primaryBlue, label: '$_validityDays',
               onChanged: (v) => setState(() => _validityDays = v.round()),
             ),
             const SizedBox(height: 10),
@@ -417,10 +538,11 @@ class _AddOfferSheetState extends State<_AddOfferSheet> {
             const SizedBox(height: 20),
             SizedBox(
               width: double.infinity,
-              child: ElevatedButton(
-                onPressed: _isValid ? _save : null,
+              child: ElevatedButton.icon(
+                onPressed: _isValid ? _showPreview : null,
+                icon: const Icon(Icons.visibility, color: Colors.white),
+                label: const Text('Preview बघा', style: TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.bold)),
                 style: ElevatedButton.styleFrom(backgroundColor: AppColors.primaryBlue, padding: const EdgeInsets.symmetric(vertical: 14), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
-                child: const Text('ऑफर Save करा', style: TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.bold)),
               ),
             ),
           ],
