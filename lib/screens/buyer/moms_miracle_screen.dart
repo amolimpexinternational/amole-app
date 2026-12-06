@@ -327,86 +327,75 @@ class _MomsMiracleScreenState extends State<MomsMiracleScreen> {
     return Scaffold(
       backgroundColor: const Color(0xFFF5F7FA),
       appBar: AppBar(
-        backgroundColor: AppColors.primaryBlue,
-        iconTheme: const IconThemeData(color: Colors.white),
-        toolbarHeight: 75, // ✅ हेडरची उंची वाढवली
-        title: const Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text("🧸 Mom's Miracle",
-                style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold)),
-            Text('लहान मुलांसाठी सर्व काही',
-                style: TextStyle(color: Colors.white70, fontSize: 11)),
-          ],
+  backgroundColor: AppColors.primaryBlue,
+  iconTheme: const IconThemeData(color: Colors.white),
+  toolbarHeight: 75,
+  titleSpacing: 12,
+  title: const Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    mainAxisAlignment: MainAxisAlignment.center,
+    children: [
+      Text("🧸 Mom's Miracle",
+          style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold)),
+      SizedBox(height: 2),
+      Text('लहान मुलांसाठी सर्व काही',
+          style: TextStyle(color: Colors.white70, fontSize: 11), maxLines: 1, overflow: TextOverflow.ellipsis),
+    ],
+  ),
+  actionsPadding: const EdgeInsets.only(right: 6),
+  actions: [
+    // ✅ शोध बार लहान केला (120→80, 34→28, icon 16→13)
+    Container(
+      width: 80,
+      height: 28,
+      margin: const EdgeInsets.only(right: 4),
+      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(6)),
+      child: TextField(
+        onChanged: (v) => setState(() => _query = v),
+        style: const TextStyle(fontSize: 10, color: Colors.black),
+        decoration: const InputDecoration(
+          hintText: 'शोधा',
+          hintStyle: TextStyle(fontSize: 9, color: Colors.grey),
+          prefixIcon: Icon(Icons.search, size: 13, color: AppColors.primaryBlue),
+          prefixIconConstraints: BoxConstraints(minWidth: 26, minHeight: 26),
+          contentPadding: EdgeInsets.symmetric(vertical: 6),
+          border: InputBorder.none,
+          isDense: true,
         ),
-        actionsPadding: const EdgeInsets.only(right: 8),
-        actions: [
-          // ✅ शोध बार (Search Bar) हेडर मध्ये आणला
-          Container(
-            width: 120,
-            height: 34,
-            margin: const EdgeInsets.only(right: 6),
-            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(8)),
-            child: TextField(
-              onChanged: (v) => setState(() => _query = v),
-              style: const TextStyle(fontSize: 12, color: Colors.black),
-              decoration: const InputDecoration(
-                hintText: 'शोधा...',
-                hintStyle: TextStyle(fontSize: 10, color: Colors.grey),
-                prefixIcon: Icon(Icons.search, size: 16, color: AppColors.primaryBlue),
-                contentPadding: EdgeInsets.symmetric(vertical: 10),
-                border: InputBorder.none,
-                isDense: true,
-              ),
-            ),
-          ),
-          // Favourite icon
-          IconButton(
-            tooltip: 'आवडते',
-            padding: EdgeInsets.zero,
-            constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
-            iconSize: 20,
-            icon: const Icon(Icons.favorite_border, color: Colors.white),
-            onPressed: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const BuyerFavouriteScreen()),
-              ).then((_) {
-                if (mounted) setState(() {});
-              });
-            },
-          ),
-          const SizedBox(width: 2),
-          // Cart (डावीकडे सरकवला)
-          Padding(
-            padding: const EdgeInsets.only(right: 8), // ✅ २ मिमी डावीकडे (आत)
-            child: Badge(
-              isLabelVisible: cartCount > 0,
-              label: Text(
-                cartCount > 99 ? '99+' : '$cartCount',
-                style: const TextStyle(color: Colors.white, fontSize: 9, fontWeight: FontWeight.bold),
-              ),
-              backgroundColor: AppColors.successGreen,
-              child: IconButton(
-                padding: EdgeInsets.zero,
-                constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
-                iconSize: 22,
-                icon: const Icon(Icons.shopping_cart_outlined, color: Colors.white),
-                onPressed: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (_) => const CartScreen()),
-                  ).then((_) => setState(() {}));
-                },
-              ),
-            ),
-          ),
-        ],
       ),
+    ),
+    IconButton(
+      tooltip: 'आवडते',
+      padding: EdgeInsets.zero,
+      constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+      iconSize: 18,
+      icon: const Icon(Icons.favorite_border, color: Colors.white),
+      onPressed: () {
+        Navigator.push(context, MaterialPageRoute(builder: (_) => const BuyerFavouriteScreen())).then((_) {
+          if (mounted) setState(() {});
+        });
+      },
+    ),
+    Padding(
+      padding: const EdgeInsets.only(right: 4),
+      child: Badge(
+        isLabelVisible: cartCount > 0,
+        label: Text(cartCount > 99 ? '99+' : '$cartCount',
+            style: const TextStyle(color: Colors.white, fontSize: 8, fontWeight: FontWeight.bold)),
+        backgroundColor: AppColors.successGreen,
+        child: IconButton(
+          padding: EdgeInsets.zero,
+          constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+          iconSize: 20,
+          icon: const Icon(Icons.shopping_cart_outlined, color: Colors.white),
+          onPressed: () {
+            Navigator.push(context, MaterialPageRoute(builder: (_) => const CartScreen())).then((_) => setState(() {}));
+          },
+        ),
+      ),
+    ),
+  ],
+),
       // ✅ खालचा सर्च बार काढून टाकला, थेट लिस्ट दाखवली
       body: Column(
         children: [
