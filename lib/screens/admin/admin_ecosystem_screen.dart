@@ -12,7 +12,6 @@ class _AdminEcosystemScreenState extends State<AdminEcosystemScreen> {
   String _selectedPeriod = 'आज';
   DateTime? _selectedDate;
 
-  // ✅ नवीन: Top Products साठी Date Range
   DateTimeRange? _reportDateRange;
 
   final List<Map<String, dynamic>> _kpis = [
@@ -82,7 +81,6 @@ class _AdminEcosystemScreenState extends State<AdminEcosystemScreen> {
     },
   ];
 
-  // ✅ नवीन: Top Products साठी डेमो डेटा
   final List<Map<String, dynamic>> _topSellingProducts = [
     {'name': 'तांदूळ 5kg', 'seller': 'श्री गणेश किराणा', 'category': 'किराणा', 'soldQty': 450, 'revenue': '₹1,12,500'},
     {'name': 'साखर 1kg', 'seller': 'श्री गणेश किराणा', 'category': 'किराणा', 'soldQty': 380, 'revenue': '₹17,100'},
@@ -136,7 +134,6 @@ class _AdminEcosystemScreenState extends State<AdminEcosystemScreen> {
     }
   }
 
-  // ✅ नवीन: Top Products साठी Date Range Picker
   Future<void> _selectReportRange() async {
     final picked = await showDateRangePicker(
       context: context,
@@ -249,8 +246,6 @@ class _AdminEcosystemScreenState extends State<AdminEcosystemScreen> {
           children: [
             _buildPeriodFilter(),
             const SizedBox(height: 18),
-            _buildSectionTitle('Ecosystem Overview'),
-            const SizedBox(height: 12),
             GridView.builder(
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
@@ -280,7 +275,6 @@ class _AdminEcosystemScreenState extends State<AdminEcosystemScreen> {
             const SizedBox(height: 12),
             _buildHierarchy(),
 
-            // ✅ नवीन: Top Products विभाग
             const SizedBox(height: 22),
             _buildSectionTitle('🏆 Top Products Report'),
             const SizedBox(height: 8),
@@ -363,7 +357,6 @@ class _AdminEcosystemScreenState extends State<AdminEcosystemScreen> {
     );
   }
 
-  // ✅ नवीन: Top Products साठी Date Range Filter
   Widget _buildReportDateFilter() {
     return OutlinedButton.icon(
       onPressed: _selectReportRange,
@@ -382,7 +375,6 @@ class _AdminEcosystemScreenState extends State<AdminEcosystemScreen> {
     );
   }
 
-  // ✅ नवीन: Top Selling आणि Top Revenue चे Tabs
   Widget _buildTopProductsTabs() {
     return DefaultTabController(
       length: 2,
@@ -435,7 +427,6 @@ class _AdminEcosystemScreenState extends State<AdminEcosystemScreen> {
           ),
           child: Row(
             children: [
-              // रँक बॅज (१, २, ३...)
               Container(
                 width: 32,
                 height: 32,
