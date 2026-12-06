@@ -18,33 +18,54 @@ class _AddProductScreenState extends State<AddProductScreen> {
   final _stockCtrl = TextEditingController();
   final _descCtrl = TextEditingController();
   final _keywordsCtrl = TextEditingController();
-  
-  String _category = 'GR';
-  bool _isActive = true;
-  bool _isReturnable = true;
-  bool _promoterAdd = false; // प्रमोटर जोड (Home Delivery च्या जागी)
-  
-  File? _mainImage;
-  List<File> _extraImages = []; // ४ एक्स्ट्रा फोटोसाठी
 
-  // ज्या कॅटेगरीजना एक्स्ट्रा फोटो लागतात
-  final List<String> _multiPhotoCategories = ['CF', 'JW']; // Clothes, Jewellery
+  String _category = 'GR';
+  bool _promoterAdd = false;
+
+  File? _mainImage;
+  List<File> _extraImages = [];
+
+  // ✅ Category नुसार dynamic fields
+  final Map<String, Map<String, String>> _specValues = {};
+
+  // Category नुसार कोणती fields दाखवायची
+  final Map<String, List<String>> _categoryFields = {
+    'GR': ['वजन', 'एक्सपायरी', 'ब्रँड'],
+    'FV': ['वजन', 'ताजेपणा', 'उत्पत्ती'],
+    'DA': ['वजन', 'एक्सपायरी', 'ब्रँड'],
+    'BK': ['वजन', 'एक्सपायरी', 'प्रकार'],
+    'RS': ['प्रकार', 'व्हेज/नॉनव्हेज', 'प्रमाण'],
+    'MD': ['ब्रँड', 'एक्सपायरी', 'प्रकार'],
+    'EL': ['ब्रँड', 'वॉरंटी', 'मॉडेल', 'रंग'],
+    'CF': ['साईज', 'रंग', 'मटेरियल', 'ब्रँड'],
+    'JW': ['मटेरियल', 'वजन', 'डिझाईन'],
+    'BP': ['ब्रँड', 'प्रकार', 'एक्सपायरी'],
+    'ED': ['प्रकार', 'स्तर'],
+    'AU': ['ब्रँड', 'मॉडेल', 'वर्ष'],
+    'CH': ['प्रकार', 'गुणवत्ता', 'प्रमाण'],
+    'AG': ['प्रकार', 'प्रमाण', 'हंगाम'],
+    'FS': ['प्रकार', 'कालावधी'],
+    'HS': ['प्रकार', 'कालावधी'],
+    'KD': ['वयोगट', 'ब्रँड', 'साईज'],
+    'OT': ['प्रकार', 'तपशील'],
+  };
 
   final Map<String, String> _catNames = {
     'GR':'किराणा','FV':'फळे व भाजीपाला','DA':'दुग्धजन्य','BK':'बेकरी',
-    'RS':'हॉटेल/रेस्तराँ','MD':'मेडिकल','EL':'इलेक्ट्रॉनिक्स','CF':'कपडे',
+    'RS':'हॉटेल/रेस्टराँ','MD':'मेडिकल','EL':'इलेक्ट्रॉनिक्स','CF':'कपडे',
     'JW':'दागिने','BP':'ब्युटी','ED':'शिक्षण','AU':'वाहन','CH':'बांधकाम',
     'AG':'शेती','FS':'आर्थिक','HS':'गृहसेवा','KD':'लहान मुले','OT':'इतर'
   };
 
-  // किंमत गणित
+  // ✅ Photo categories
+  final List<String> _multiPhotoCategories = ['CF', 'JW', 'EL'];
+
   double get mrp => double.tryParse(_mrpCtrl.text) ?? 0;
   double get discount => double.tryParse(_discountCtrl.text) ?? 0;
   double get sellingPrice => mrp - (mrp * discount / 100);
-  
-  double get companyComm => sellingPrice * 0.10; // १०% कंपनी
-  double get promoterComm => _promoterAdd ? (sellingPrice * 0.05) : 0; // ५% प्रमोटर
-  double get netIncome => sellingPrice - companyComm - promoterComm; // सेलरला मिळणारी रक्कम
+  double get companyComm => sellingPrice * 0.10;
+  double get promoterComm => _promoterAdd ? (sellingPrice * 0.05) : 0;
+  double get netIncome => sellingPrice - companyComm - promoterComm;
 
   @override
   void dispose() {
@@ -57,13 +78,8 @@ class _AddProductScreenState extends State<AddProductScreen> {
     final img = await ImagePicker().pickImage(source: source, imageQuality: 80, maxWidth: 1200);
     if (img == null) return;
     setState(() {
-      if (isMain) {
-        _mainImage = File(img.path);
-      } else {
-        if (_extraImages.length < 4) {
-          _extraImages.add(File(img.path));
-        }
-      }
+      if (isMain) { _mainImage = File(img.path); }
+      else { if (_extraImages.length < 4) _extraImages.add(File(img.path)); }
     });
   }
 
@@ -89,7 +105,17 @@ class _AddProductScreenState extends State<AddProductScreen> {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('MRP टाका'), backgroundColor: Colors.red));
       return;
     }
-    
+
+    // ✅ Specs description मध्ये जोड
+    String finalDesc = _descCtrl.text.trim();
+    final specs = _specValues[_category] ?? {};
+    if (specs.isNotEmpty) {
+      final specLines = specs.entries.where((e) => e.value.trim().isNotEmpty).map((e) => '${e.key}: ${e.value}').join('\n');
+      if (specLines.isNotEmpty) {
+        finalDesc = finalDesc.isEmpty ? specLines : '$finalDesc\n\n$specLines';
+      }
+    }
+
     final p = ProductModel(
       id: DateTime.now().millisecondsSinceEpoch.toString(),
       name: _nameCtrl.text.trim(),
@@ -97,30 +123,29 @@ class _AddProductScreenState extends State<AddProductScreen> {
       discount: discount,
       stock: int.tryParse(_stockCtrl.text) ?? 0,
       category: _category,
-      description: _descCtrl.text.trim(),
+      description: finalDesc,
       keywords: _keywordsCtrl.text.trim(),
-      isActive: _isActive,
-      isReturnable: _isReturnable,
-      deliveryAvailable: false, 
-      isPromoterAdd: _promoterAdd, // हे नवीन ॲड केले आहे
+      isActive: true,
+      isReturnable: true,
+      deliveryAvailable: false,
+      isPromoterAdd: _promoterAdd,
     );
     ProductDatabase.addProduct(p);
     ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Product जोडला! ✅'), backgroundColor: Colors.green));
     Navigator.pop(context);
   }
 
-  Widget _field(String label, TextEditingController ctrl, {TextInputType kb = TextInputType.text, int maxLines = 1, String? hint, bool readOnly = false}) =>
+  Widget _field(String label, TextEditingController ctrl, {TextInputType kb = TextInputType.text, int maxLines = 1, String? hint, ValueChanged<String>? onChanged}) =>
     Padding(
       padding: const EdgeInsets.only(bottom: 14),
       child: TextField(
         controller: ctrl,
         keyboardType: kb,
         maxLines: maxLines,
-        readOnly: readOnly,
-        onChanged: (_) => setState(() {}),
+        onChanged: onChanged ?? (_) => setState(() {}),
         decoration: InputDecoration(
           labelText: label, hintText: hint,
-          filled: true, fillColor: readOnly ? Colors.grey.shade100 : Colors.white,
+          filled: true, fillColor: Colors.white,
           border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
           focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: AppColors.primaryBlue, width: 2)),
         ),
@@ -136,19 +161,53 @@ class _AddProductScreenState extends State<AddProductScreen> {
     ]),
   );
 
-  Widget _toggle(String label, String subtitle, bool value, Function(bool) onChanged) =>
-    Container(
-      margin: const EdgeInsets.only(bottom: 10),
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(10), border: Border.all(color: Colors.grey.shade200)),
-      child: Row(children: [
-        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(label, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.textDark)),
-          Text(subtitle, style: const TextStyle(fontSize: 11, color: AppColors.textLight)),
-        ])),
-        Switch(value: value, onChanged: onChanged, activeThumbColor: AppColors.primaryBlue),
-      ]),
+  // ✅ Category नुसार dynamic fields
+  Widget _buildCategorySpecs() {
+    final fields = _categoryFields[_category] ?? [];
+    if (fields.isEmpty) return const SizedBox.shrink();
+
+    final categorySpecs = _specValues.putIfAbsent(_category, () => {});
+    for (final f in fields) {
+      categorySpecs.putIfAbsent(f, () => '');
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _sectionTitle('${_catNames[_category]} तपशील'),
+        Container(
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: AppColors.primaryBlue.withValues(alpha: 0.04),
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(color: AppColors.primaryBlue.withValues(alpha: 0.15)),
+          ),
+          child: Column(
+            children: fields.map((f) {
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: TextField(
+                  controller: TextEditingController(text: categorySpecs[f])
+                    ..selection = TextSelection.collapsed(offset: categorySpecs[f]!.length),
+                  onChanged: (v) {
+                    setState(() => categorySpecs[f] = v);
+                  },
+                  decoration: InputDecoration(
+                    labelText: f,
+                    filled: true,
+                    fillColor: Colors.white,
+                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                    isDense: true,
+                  ),
+                ),
+              );
+            }).toList(),
+          ),
+        ),
+      ],
     );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -167,7 +226,6 @@ class _AddProductScreenState extends State<AddProductScreen> {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          // === Category ===
           _sectionTitle('Category निवडा'),
           Container(
             margin: const EdgeInsets.only(bottom: 14),
@@ -176,11 +234,13 @@ class _AddProductScreenState extends State<AddProductScreen> {
               initialValue: _category,
               decoration: const InputDecoration(border: InputBorder.none, contentPadding: EdgeInsets.symmetric(horizontal: 14, vertical: 12)),
               items: _catNames.entries.map((e) => DropdownMenuItem(value: e.key, child: Text(e.value))).toList(),
-              onChanged: (v) => setState(() => _category = v!),
+              onChanged: (v) => setState(() { _category = v!; _specValues[_category] ??= {}; }),
             ),
           ),
 
-          // === Photos ===
+          // ✅ Category नुसार Dynamic Fields
+          _buildCategorySpecs(),
+
           _sectionTitle('फोटो'),
           Center(
             child: GestureDetector(
@@ -214,18 +274,15 @@ class _AddProductScreenState extends State<AddProductScreen> {
                     width: 65, height: 65,
                     decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(10), border: Border.all(color: Colors.grey.shade300)),
                     child: index < _extraImages.length
-                      ? Stack(
-                          children: [
-                            ClipRRect(borderRadius: BorderRadius.circular(9), child: Image.file(_extraImages[index], fit: BoxFit.cover, width: 65, height: 65)),
-                            Positioned(
-                              top: 0, right: 0,
-                              child: GestureDetector(
-                                onTap: () => setState(() => _extraImages.removeAt(index)),
-                                child: const CircleAvatar(radius: 8, backgroundColor: Colors.red, child: Icon(Icons.close, size: 10, color: Colors.white)),
-                              ),
-                            )
-                          ],
-                        )
+                      ? Stack(children: [
+                          ClipRRect(borderRadius: BorderRadius.circular(9), child: Image.file(_extraImages[index], fit: BoxFit.cover, width: 65, height: 65)),
+                          Positioned(top: 0, right: 0,
+                            child: GestureDetector(
+                              onTap: () => setState(() => _extraImages.removeAt(index)),
+                              child: const CircleAvatar(radius: 8, backgroundColor: Colors.red, child: Icon(Icons.close, size: 10, color: Colors.white)),
+                            ),
+                          ),
+                        ])
                       : const Icon(Icons.add, color: AppColors.textLight),
                   ),
                 );
@@ -233,61 +290,64 @@ class _AddProductScreenState extends State<AddProductScreen> {
             ),
           ],
 
-          // === Product Details ===
           _sectionTitle('Product माहिती'),
           _field('Product नाव *', _nameCtrl, hint: 'उदा: Organic Mango'),
           _field('Description', _descCtrl, maxLines: 3, hint: 'Product बद्दल सांगा...'),
           _field('Search Keywords', _keywordsCtrl, hint: 'उदा: mango, आंबा, फळे'),
 
-          // === Price & Stock ===
           _sectionTitle('किंमत आणि Stock'),
           Row(children: [
             Expanded(child: _field('MRP (₹) *', _mrpCtrl, kb: TextInputType.number)),
             const SizedBox(width: 12),
             Expanded(child: _field('Discount (%)', _discountCtrl, kb: TextInputType.number)),
           ]),
-          
+
           if (mrp > 0) ...[
-            // गणिताचा भाग
             Container(
               margin: const EdgeInsets.only(bottom: 14),
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(color: AppColors.primaryBlue.withValues(alpha: 0.05), borderRadius: BorderRadius.circular(10), border: Border.all(color: AppColors.primaryBlue.withValues(alpha: 0.2))),
-              child: Column(
-                children: [
+              child: Column(children: [
+                Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+                  const Text('ग्राहकाला दिसणारी किंमत:', style: TextStyle(fontSize: 13, color: AppColors.textDark)),
+                  Text('₹${sellingPrice.toStringAsFixed(0)}', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AppColors.primaryBlue)),
+                ]),
+                const Divider(),
+                Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+                  const Text('कंपनी कमिशन (१०%):', style: TextStyle(fontSize: 12, color: AppColors.textLight)),
+                  Text('- ₹${companyComm.toStringAsFixed(0)}', style: const TextStyle(fontSize: 13, color: Colors.red)),
+                ]),
+                if (_promoterAdd) ...[
+                  const SizedBox(height: 4),
                   Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                    const Text('ग्राहकाला दिसणारी किंमत:', style: TextStyle(fontSize: 13, color: AppColors.textDark)),
-                    Text('₹${sellingPrice.toStringAsFixed(0)}', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AppColors.primaryBlue)),
-                  ]),
-                  const Divider(),
-                  Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                    const Text('कंपनी कमिशन (१०%):', style: TextStyle(fontSize: 12, color: AppColors.textLight)),
-                    Text('- ₹${companyComm.toStringAsFixed(0)}', style: const TextStyle(fontSize: 13, color: Colors.red)),
-                  ]),
-                  if (_promoterAdd) ...[
-                    const SizedBox(height: 4),
-                    Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                      const Text('प्रमोटर कमिशन (५%):', style: TextStyle(fontSize: 12, color: AppColors.textLight)),
-                      Text('- ₹${promoterComm.toStringAsFixed(0)}', style: const TextStyle(fontSize: 13, color: Colors.red)),
-                    ]),
-                  ],
-                  const Divider(),
-                  Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                    const Text('तुम्हाला मिळणारी रक्कम:', style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: AppColors.textDark)),
-                    Text('₹${netIncome.toStringAsFixed(0)}', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppColors.successGreen)),
+                    const Text('प्रमोटर कमिशन (५%):', style: TextStyle(fontSize: 12, color: AppColors.textLight)),
+                    Text('- ₹${promoterComm.toStringAsFixed(0)}', style: const TextStyle(fontSize: 13, color: Colors.red)),
                   ]),
                 ],
-              ),
+                const Divider(),
+                Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+                  const Text('तुम्हाला मिळणारी रक्कम:', style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: AppColors.textDark)),
+                  Text('₹${netIncome.toStringAsFixed(0)}', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppColors.successGreen)),
+                ]),
+              ]),
             ),
           ],
-          
+
           _field('Stock (किती शिल्लक) *', _stockCtrl, kb: TextInputType.number),
 
-          // === Settings ===
-          _sectionTitle('Settings'),
-          _toggle('Active', 'Product Customer ला लगेच दिसेल', _isActive, (v) => setState(() => _isActive = v)),
-          _toggle('प्रमोटर जोड (Promoter Add)', 'प्रमोटरला ५% कमिशन मिळेल', _promoterAdd, (v) => setState(() => _promoterAdd = v)),
-          _toggle('Returnable', 'Customer परत करू शकतो', _isReturnable, (v) => setState(() => _isReturnable = v)),
+          // ✅ फक्त Promoter toggle (Settings काढलं)
+          Container(
+            margin: const EdgeInsets.only(bottom: 10),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(10), border: Border.all(color: Colors.grey.shade200)),
+            child: Row(children: [
+              const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text('प्रमोटर जोड (Promoter Add)', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.textDark)),
+                Text('प्रमोटरला ५% कमिशन मिळेल', style: TextStyle(fontSize: 11, color: AppColors.textLight)),
+              ])),
+              Switch(value: _promoterAdd, onChanged: (v) => setState(() => _promoterAdd = v), activeThumbColor: AppColors.primaryBlue),
+            ]),
+          ),
 
           const SizedBox(height: 8),
           SizedBox(
