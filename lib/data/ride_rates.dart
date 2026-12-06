@@ -1,5 +1,4 @@
 class RideRates {
-  // शहर. खरी निवड Stage 3 मध्ये येईल.
   static const String defaultCity = 'पुणे';
 
   static const List<Map<String, String>> vehicles = [
@@ -9,6 +8,9 @@ class RideRates {
     {'key': 'car7', 'label': 'कार 7 seater'},
     {'key': 'suv', 'label': 'SUV'},
     {'key': 'sedan', 'label': 'Special Sedan'},
+    // ✅ नवीन: १२ सीटर + १८ सीटर बस
+    {'key': 'mini_bus_12', 'label': '12 सीटर बस'},
+    {'key': 'mini_bus_18', 'label': '18 सीटर बस'},
   ];
 
   // [0 ते 2 km फिक्स, 2 ते 5 km प्रति km, 5 ते 10 km प्रति km, 10 km नंतर प्रति km]
@@ -18,10 +20,12 @@ class RideRates {
     'car5': [50.0, 25.0, 22.0, 20.0],
     'car7': [90.0, 35.0, 30.0, 27.0],
     'sedan': [70.0, 30.0, 28.0, 25.0],
+    // ✅ नवीन बसचे दर (SUV पेक्षा जास्त)
+    'mini_bus_12': [120.0, 40.0, 35.0, 30.0],
+    'mini_bus_18': [150.0, 50.0, 45.0, 40.0],
     // 'suv': दर अजून मिळालेले नाहीत
   };
 
-  // फ्रँचाईजी / चॅनल पार्टनर / Admin शहरासाठी दर बदलू शकतील (पुढे screen जोडू)
   static final Map<String, Map<String, List<double>>> _cityOverrides = {};
 
   static List<double>? ratesFor(String vehicle, {String? city}) {
@@ -42,7 +46,6 @@ class RideRates {
     return key;
   }
 
-  // भाडे slab नुसार. दर न मिळाल्यास -1
   static int fare(String vehicle, double km, {String? city}) {
     final r = ratesFor(vehicle, city: city);
     if (r == null) return -1;
@@ -64,7 +67,6 @@ class RideRates {
     ];
   }
 
-  // रायडरच्या रिचार्जमधून प्रत्येक confirm केलेल्या राईडला कपात
   static const int rideFee = 5;
   static const int lowBalance = 20;
   static const double riderRadiusKm = 3;
