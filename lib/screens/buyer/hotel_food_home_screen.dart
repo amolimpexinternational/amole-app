@@ -355,7 +355,7 @@ class _HotelFoodHomeScreenState extends State<HotelFoodHomeScreen> {
           onPressed: () {
             Navigator.push(context, MaterialPageRoute(
               builder: (_) => CartScreen(deliveryCharge: _hotelDeliveryCharge(), orderTitle: 'Hotel Food'),
-            )).then((_) => setState(() {});
+            )).then((_) => setState(() {}));
           },
         ),
       ),
