@@ -10,7 +10,7 @@ class OrderTrackingScreen extends StatefulWidget {
 }
 
 class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
-  // ✅ नवीन: runtime placed orders
+  // ✅ नवीन: runtime placed orders (static, so cart can add)
   static final List<Map<String, dynamic>> placedOrders = [];
 
   void _cancelOrder(Map<String, dynamic> order) {
@@ -24,9 +24,7 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
           ElevatedButton(
             style: ElevatedButton.styleFrom(backgroundColor: AppColors.errorRed),
             onPressed: () {
-              setState(() {
-                order['status'] = 'रद्द (Cancelled)';
-              });
+              setState(() => order['status'] = 'रद्द (Cancelled)');
               Navigator.pop(context);
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(content: Text('ऑर्डर रद्द केली'), backgroundColor: Colors.red),
@@ -57,10 +55,8 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
                 const Icon(Icons.receipt_long, color: AppColors.primaryBlue, size: 22),
                 const SizedBox(width: 8),
                 Expanded(
-                  child: Text(
-                    'ऑर्डर ${order['id']}',
-                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: AppColors.textDark),
-                  ),
+                  child: Text('ऑर्डर ${order['id']}',
+                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: AppColors.textDark)),
                 ),
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
@@ -70,11 +66,8 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
                   ),
                   child: Text(
                     isCancelled ? 'रद्द' : '${order['status']}',
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.bold,
-                      color: isCancelled ? Colors.red : Colors.green.shade700,
-                    ),
+                    style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold,
+                        color: isCancelled ? Colors.red : Colors.green.shade700),
                   ),
                 ),
               ],
@@ -88,8 +81,10 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text('एकूण: ₹${order['total']}', style: const TextStyle(fontWeight: FontWeight.bold, color: AppColors.primaryBlue)),
-                Text('Payment: ${order['payment']}', style: const TextStyle(fontSize: 11, color: AppColors.textLight)),
+                Text('एकूण: ₹${order['total']}',
+                    style: const TextStyle(fontWeight: FontWeight.bold, color: AppColors.primaryBlue)),
+                Text('Payment: ${order['payment']}',
+                    style: const TextStyle(fontSize: 11, color: AppColors.textLight)),
               ],
             ),
             if (!isCancelled) ...[
@@ -124,18 +119,16 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          // ✅ नवीन: placed orders (वर)
           if (placedOrders.isNotEmpty) ...[
-            const Text('तुमच्या ऑर्डर्स', style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: AppColors.textDark)),
+            const Text('तुमच्या ऑर्डर्स',
+                style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: AppColors.textDark)),
             const SizedBox(height: 10),
             ...placedOrders.map(_buildPlacedOrderCard),
             const SizedBox(height: 20),
           ],
-
-          // Demo ऑर्डर्स
-          const Text('Demo ऑर्डर्स', style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: AppColors.textLight)),
+          const Text('Demo ऑर्डर्स',
+              style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: AppColors.textLight)),
           const SizedBox(height: 8),
-
           ...BuyerOrderHistoryData.orders.map(
             (order) => Card(
               margin: const EdgeInsets.only(bottom: 12),
@@ -148,13 +141,9 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text('#${order['id']}', style: const TextStyle(fontWeight: FontWeight.bold)),
-                        Text(
-                          order['status'] as String,
-                          style: TextStyle(
-                            fontWeight: FontWeight.bold,
-                            color: order['status'] == 'पूर्ण' ? AppColors.successGreen : AppColors.errorRed,
-                          ),
-                        ),
+                        Text(order['status'] as String,
+                            style: TextStyle(fontWeight: FontWeight.bold,
+                                color: order['status'] == 'पूर्ण' ? AppColors.successGreen : AppColors.errorRed)),
                       ],
                     ),
                     const SizedBox(height: 8),
