@@ -37,7 +37,42 @@ class _SellerRegistrationScreenState extends State<SellerRegistrationScreen> {
   String _gpsStatus = 'GPS Location नाही';
   bool _gpsEnabled = false;
 
-  // Categories - मुख्य १२ मॉड्यूल + इतर
+  // ✅ Hierarchy + Plan
+  String _selectedState = 'महाराष्ट्र';
+  String _selectedDistrict = 'पुणे';
+  String _selectedTaluka = 'हवेली';
+  String _selectedPincode = '411028';
+  String _selectedPlan = 'Free Plan';
+
+  final Map<String, Map<String, Map<String, List<String>>>> _locationData = {
+    'महाराष्ट्र': {
+      'पुणे': {
+        'हवेली': ['411028', '411014', '412308'],
+        'मुळशी': ['412115', '412108'],
+        'जुन्नर': ['410502', '410503'],
+      },
+      'मुंबई': {
+        'अंधेरी': ['400053', '400058'],
+        'दादर': ['400014', '400028'],
+      },
+      'नाशिक': {
+        'नाशिक': ['422001', '422002'],
+      },
+    },
+    'कर्नाटक': {
+      'बेंगळुरू': {
+        'बेंगळुरू उत्तर': ['560001', '560002'],
+      },
+    },
+  };
+
+  final List<String> _plans = [
+    'Free Plan',
+    'Plan 2 (₹499 / 5 months)',
+    'Plan 3 (₹999 / 1 year)',
+    'Plan 4 (₹1500 / 1 year)',
+  ];
+
   final List<Map<String, String>> _allCategories = [
     {'name': 'Global Shopping', 'code': 'GS'},
     {'name': 'ZatPat (स्थानिक किराणा)', 'code': 'ZP'},
@@ -51,7 +86,6 @@ class _SellerRegistrationScreenState extends State<SellerRegistrationScreen> {
     {'name': 'Mom\'s Miracle (Baby)', 'code': 'MM'},
     {'name': 'मॅन्युफॅक्चरर', 'code': 'MF'},
     {'name': 'शेतकरी व भाजीपाला', 'code': 'FV'},
-    // इतर पर्याय
     {'name': 'इलेक्ट्रॉनिक्स', 'code': 'EL'},
     {'name': 'कपडे व फॅशन', 'code': 'CF'},
     {'name': 'दागिने', 'code': 'JW'},
@@ -83,7 +117,6 @@ class _SellerRegistrationScreenState extends State<SellerRegistrationScreen> {
     super.dispose();
   }
 
-  // ── Image Picker ──────────────────────────────────────────
   Future<void> _pickImage(ImageSource source) async {
     final picker = ImagePicker();
     final image = await picker.pickImage(source: source, imageQuality: 80, maxWidth: 1200);
@@ -118,7 +151,6 @@ class _SellerRegistrationScreenState extends State<SellerRegistrationScreen> {
     );
   }
 
-  // ── GPS ───────────────────────────────────────────────────
   Future<void> _getGPS() async {
     setState(() => _gpsLoading = true);
     try {
@@ -153,7 +185,6 @@ class _SellerRegistrationScreenState extends State<SellerRegistrationScreen> {
     }
   }
 
-  // ── Continue ──────────────────────────────────────────────
   void _continue() {
     FocusScope.of(context).unfocus();
     if (!_formKey.currentState!.validate()) return;
@@ -163,12 +194,16 @@ class _SellerRegistrationScreenState extends State<SellerRegistrationScreen> {
       );
       return;
     }
+    _stateController.text = _selectedState;
+    _districtController.text = _selectedDistrict;
+    _talukaController.text = _selectedTaluka;
+    _pinCodeController.text = _selectedPincode;
+
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(content: Text('Registration Step 1 पूर्ण! ✅'), backgroundColor: Colors.green),
     );
   }
 
-  // ── Helpers ───────────────────────────────────────────────
   InputDecoration _inputDeco({required String label, required IconData icon, String? hint}) {
     return InputDecoration(
       labelText: label,
@@ -209,7 +244,6 @@ class _SellerRegistrationScreenState extends State<SellerRegistrationScreen> {
     child: child,
   );
 
-  // ── Category Section ──────────────────────────────────────
   Widget _buildCategories() => _card(Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
@@ -231,11 +265,8 @@ class _SellerRegistrationScreenState extends State<SellerRegistrationScreen> {
           final sel = _selectedCategories.contains(cat['code']);
           return GestureDetector(
             onTap: () => setState(() {
-              if (sel) {
-                _selectedCategories.remove(cat['code']);
-              } else {
-                _selectedCategories.add(cat['code']!);
-              }
+              if (sel) { _selectedCategories.remove(cat['code']); }
+              else { _selectedCategories.add(cat['code']!); }
             }),
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
@@ -255,7 +286,6 @@ class _SellerRegistrationScreenState extends State<SellerRegistrationScreen> {
     ],
   ));
 
-  // ── GPS Section ───────────────────────────────────────────
   Widget _buildGPS() => _card(Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
@@ -297,6 +327,10 @@ class _SellerRegistrationScreenState extends State<SellerRegistrationScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final districts = _locationData[_selectedState]!.keys.toList();
+    final talukas = _locationData[_selectedState]![_selectedDistrict]!.keys.toList();
+    final pincodes = _locationData[_selectedState]![_selectedDistrict]![_selectedTaluka]!;
+
     return Scaffold(
       backgroundColor: AppColors.lightGrey,
       appBar: AppBar(
@@ -320,7 +354,6 @@ class _SellerRegistrationScreenState extends State<SellerRegistrationScreen> {
                 style: TextStyle(fontSize: 14, color: Colors.grey.shade700)),
               const SizedBox(height: 20),
 
-              // Photo
               Center(
                 child: GestureDetector(
                   onTap: _showImageOptions,
@@ -347,7 +380,6 @@ class _SellerRegistrationScreenState extends State<SellerRegistrationScreen> {
               const Center(child: Text('दुकानाचा फोटो / Logo', style: TextStyle(fontWeight: FontWeight.w600))),
               const SizedBox(height: 20),
 
-              // Business Info
               _sectionTitle('व्यवसाय माहिती'),
               TextFormField(
                 controller: _businessNameController,
@@ -372,11 +404,9 @@ class _SellerRegistrationScreenState extends State<SellerRegistrationScreen> {
               Text('Customer हे keywords टाकून तुम्हाला शोधतील',
                 style: TextStyle(fontSize: 12, color: Colors.grey.shade600)),
 
-              // Categories
               _sectionTitle('व्यवसाय Category'),
               _buildCategories(),
 
-              // Contact
               _sectionTitle('संपर्क माहिती'),
               TextFormField(
                 controller: _mobileController,
@@ -410,7 +440,6 @@ class _SellerRegistrationScreenState extends State<SellerRegistrationScreen> {
                 decoration: _inputDeco(label: 'Email (Optional)', icon: Icons.email_outlined, hint: 'example@email.com'),
               ),
 
-              // Address
               _sectionTitle('पत्ता'),
               TextFormField(
                 controller: _addressController,
@@ -427,44 +456,72 @@ class _SellerRegistrationScreenState extends State<SellerRegistrationScreen> {
                 validator: (v) => (v == null || v.trim().isEmpty) ? 'गाव/शहर आवश्यक आहे' : null,
               ),
               const SizedBox(height: 14),
-              TextFormField(
-                controller: _talukaController,
-                textCapitalization: TextCapitalization.words,
-                decoration: _inputDeco(label: 'तालुका', icon: Icons.map_outlined),
-                validator: (v) => (v == null || v.trim().isEmpty) ? 'तालुका आवश्यक आहे' : null,
-              ),
-              const SizedBox(height: 14),
-              TextFormField(
-                controller: _districtController,
-                textCapitalization: TextCapitalization.words,
-                decoration: _inputDeco(label: 'जिल्हा', icon: Icons.account_balance_outlined),
-                validator: (v) => (v == null || v.trim().isEmpty) ? 'जिल्हा आवश्यक आहे' : null,
-              ),
-              const SizedBox(height: 14),
-              TextFormField(
-                controller: _stateController,
-                textCapitalization: TextCapitalization.words,
+
+              // ✅ Hierarchy — राज्य
+              DropdownButtonFormField<String>(
+                initialValue: _selectedState,
                 decoration: _inputDeco(label: 'राज्य', icon: Icons.flag_outlined),
-                validator: (v) => (v == null || v.trim().isEmpty) ? 'राज्य आवश्यक आहे' : null,
-              ),
-              const SizedBox(height: 14),
-              TextFormField(
-                controller: _pinCodeController,
-                keyboardType: TextInputType.number,
-                maxLength: 6,
-                decoration: _inputDeco(label: 'PIN Code', icon: Icons.pin_drop_outlined, hint: '6 अंकी PIN Code').copyWith(counterText: ''),
-                validator: (v) {
-                  if (v == null || v.trim().isEmpty) return 'PIN Code आवश्यक आहे';
-                  if (!RegExp(r'^\d{6}$').hasMatch(v.trim())) return 'Valid 6 अंकी PIN Code टाका';
-                  return null;
+                items: _locationData.keys.map((s) => DropdownMenuItem(value: s, child: Text(s))).toList(),
+                onChanged: (v) {
+                  setState(() {
+                    _selectedState = v!;
+                    _selectedDistrict = _locationData[_selectedState]!.keys.first;
+                    _selectedTaluka = _locationData[_selectedState]![_selectedDistrict]!.keys.first;
+                    _selectedPincode = _locationData[_selectedState]![_selectedDistrict]![_selectedTaluka]!.first;
+                  });
                 },
               ),
+              const SizedBox(height: 14),
 
-              // GPS
+              // ✅ जिल्हा
+              DropdownButtonFormField<String>(
+                initialValue: _selectedDistrict,
+                decoration: _inputDeco(label: 'जिल्हा', icon: Icons.account_balance_outlined),
+                items: districts.map((d) => DropdownMenuItem(value: d, child: Text(d))).toList(),
+                onChanged: (v) {
+                  setState(() {
+                    _selectedDistrict = v!;
+                    _selectedTaluka = _locationData[_selectedState]![_selectedDistrict]!.keys.first;
+                    _selectedPincode = _locationData[_selectedState]![_selectedDistrict]![_selectedTaluka]!.first;
+                  });
+                },
+              ),
+              const SizedBox(height: 14),
+
+              // ✅ तालुका
+              DropdownButtonFormField<String>(
+                initialValue: _selectedTaluka,
+                decoration: _inputDeco(label: 'तालुका', icon: Icons.map_outlined),
+                items: talukas.map((t) => DropdownMenuItem(value: t, child: Text(t))).toList(),
+                onChanged: (v) {
+                  setState(() {
+                    _selectedTaluka = v!;
+                    _selectedPincode = _locationData[_selectedState]![_selectedDistrict]![_selectedTaluka]!.first;
+                  });
+                },
+              ),
+              const SizedBox(height: 14),
+
+              // ✅ पिनकोड
+              DropdownButtonFormField<String>(
+                initialValue: _selectedPincode,
+                decoration: _inputDeco(label: 'PIN Code', icon: Icons.pin_drop_outlined),
+                items: pincodes.map((p) => DropdownMenuItem(value: p, child: Text(p))).toList(),
+                onChanged: (v) => setState(() => _selectedPincode = v!),
+              ),
+
               _sectionTitle('GPS Location'),
               _buildGPS(),
 
-              // KYC Details (Optional)
+              // ✅ Subscription Plan
+              _sectionTitle('Subscription Plan'),
+              DropdownButtonFormField<String>(
+                initialValue: _selectedPlan,
+                decoration: _inputDeco(label: 'प्लॅन निवडा', icon: Icons.card_membership),
+                items: _plans.map((p) => DropdownMenuItem(value: p, child: Text(p))).toList(),
+                onChanged: (v) => setState(() => _selectedPlan = v!),
+              ),
+
               _sectionTitle('Optional KYC Details'),
               Container(
                 padding: const EdgeInsets.all(12),
