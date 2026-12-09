@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../constants/app_colors.dart';
 import 'admin_edit_profile_screen.dart';
+import 'admin_add_seller_screen.dart';
 import '../seller/seller_home_screen.dart';
 
 class AdminSellerListScreen extends StatefulWidget {
@@ -83,6 +84,14 @@ class _AdminSellerListScreenState extends State<AdminSellerListScreen> {
     );
   }
 
+  Future<void> _openAddSeller() async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const AdminAddSellerScreen()),
+    );
+    if (mounted) setState(() {});
+  }
+
   @override
   Widget build(BuildContext context) {
     final items = _filtered;
@@ -96,6 +105,13 @@ class _AdminSellerListScreenState extends State<AdminSellerListScreen> {
           'सर्व Sellers (${_sellers.length})',
           style: const TextStyle(fontWeight: FontWeight.bold),
         ),
+        actions: [
+          IconButton(
+            tooltip: 'नवीन Seller जोडा',
+            icon: const Icon(Icons.add_circle_outline),
+            onPressed: _openAddSeller,
+          ),
+        ],
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(46),
           child: Container(
@@ -116,6 +132,15 @@ class _AdminSellerListScreenState extends State<AdminSellerListScreen> {
               ],
             ),
           ),
+        ),
+      ),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: _openAddSeller,
+        backgroundColor: AppColors.successGreen,
+        icon: const Icon(Icons.person_add_alt_1, color: Colors.white),
+        label: const Text(
+          'नवीन Seller',
+          style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
         ),
       ),
       body: Column(
