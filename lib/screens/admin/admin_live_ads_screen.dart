@@ -37,6 +37,12 @@ class _AdminLiveAdsScreenState extends State<AdminLiveAdsScreen> {
       'income': 450,
       'avatar': 'ग',
       'avatarColor': Colors.teal,
+      'description': 'दिवाळीनिमित्त संपूर्ण किराणा वस्तूंवर 20% सूट.',
+      'contentType': 'photo',
+      'targetAge': '18-45',
+      'targetGender': 'सर्व',
+      'targetArea': 'पुणे',
+      'timeSlot': 'Full Day',
     },
     {
       'title': 'हडपसर स्पेशल ऑफर',
@@ -50,6 +56,12 @@ class _AdminLiveAdsScreenState extends State<AdminLiveAdsScreen> {
       'income': 1200,
       'avatar': 'ह',
       'avatarColor': Colors.blue,
+      'description': 'हडपसर परिसरातील सर्व स्टोअर्सवर खास ऑफर.',
+      'contentType': 'text',
+      'targetAge': '18-45',
+      'targetGender': 'सर्व',
+      'targetArea': 'हडपसर',
+      'timeSlot': 'Full Day',
     },
     {
       'title': 'AMOLE Premium Launch',
@@ -63,6 +75,12 @@ class _AdminLiveAdsScreenState extends State<AdminLiveAdsScreen> {
       'income': 2800,
       'avatar': 'रा',
       'avatarColor': Colors.indigo,
+      'description': 'AMOLE Premium सदस्यत्वाची ऑफर — संपूर्ण जिल्ह्यासाठी.',
+      'contentType': 'text',
+      'targetAge': '18-45',
+      'targetGender': 'सर्व',
+      'targetArea': 'पुणे जिल्हा',
+      'timeSlot': 'Full Day',
     },
   ];
 
@@ -79,6 +97,12 @@ class _AdminLiveAdsScreenState extends State<AdminLiveAdsScreen> {
       'expiry': '—',
       'avatar': 'रा',
       'avatarColor': Colors.orange,
+      'description': 'नवीन मोबाईल ऍक्सेसरीज उपलब्ध. 10% सूट.',
+      'contentType': 'text',
+      'targetAge': '18-35',
+      'targetGender': 'सर्व',
+      'targetArea': 'कोथरूड',
+      'timeSlot': 'Full Day',
     },
     {
       'title': 'प्रमोटर खास ऑफर',
@@ -91,6 +115,12 @@ class _AdminLiveAdsScreenState extends State<AdminLiveAdsScreen> {
       'expiry': '—',
       'avatar': 'प्र',
       'avatarColor': Colors.pink,
+      'description': 'प्रमोटर मार्फत खास ऑफर — 15% सूट.',
+      'contentType': 'text',
+      'targetAge': '18-45',
+      'targetGender': 'सर्व',
+      'targetArea': 'वडगाव',
+      'timeSlot': 'Full Day',
     },
   ];
 
@@ -107,6 +137,12 @@ class _AdminLiveAdsScreenState extends State<AdminLiveAdsScreen> {
       'expiry': '—',
       'avatar': 'ग',
       'avatarColor': Colors.teal,
+      'description': 'दिवाळी धमाका — 30% सूट.',
+      'contentType': 'text',
+      'targetAge': '18-45',
+      'targetGender': 'सर्व',
+      'targetArea': 'हडपसर',
+      'timeSlot': 'Full Day',
     },
   ];
 
@@ -124,6 +160,12 @@ class _AdminLiveAdsScreenState extends State<AdminLiveAdsScreen> {
       'reason': 'फोटो अस्पष्ट / जाहिरात नियम उल्लंघन',
       'avatar': 'श्',
       'avatarColor': Colors.grey,
+      'description': 'Weekend खास ऑफर.',
+      'contentType': 'text',
+      'targetAge': 'सर्व',
+      'targetGender': 'सर्व',
+      'targetArea': 'वडगाव',
+      'timeSlot': 'Full Day',
     },
   ];
 
@@ -142,7 +184,6 @@ class _AdminLiveAdsScreenState extends State<AdminLiveAdsScreen> {
     }
   }
 
-  // === Person → Dashboard navigate ===
   void _openPersonDashboard(String role, String name) {
     Widget? dashboardScreen;
     if (role == 'Seller') {
@@ -152,7 +193,6 @@ class _AdminLiveAdsScreenState extends State<AdminLiveAdsScreen> {
     } else if (role == 'Channel Partner') {
       dashboardScreen = const ChannelPartnerHomeScreen();
     } else {
-      // Promoter — फक्त माहिती
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('$name ($role) — प्रमोटर डॅशबोर्ड Stage 3 मध्ये'),
@@ -178,7 +218,6 @@ class _AdminLiveAdsScreenState extends State<AdminLiveAdsScreen> {
     );
   }
 
-  // === Approve / Reject ===
   void _approveItem(Map<String, dynamic> ad, bool isOffer) {
     setState(() {
       if (isOffer) {
@@ -216,7 +255,28 @@ class _AdminLiveAdsScreenState extends State<AdminLiveAdsScreen> {
     );
   }
 
-  // === Preview Dialog ===
+  // ============ EDIT AD — AdminCreateAdScreen ============
+  Future<void> _editAd(Map<String, dynamic> ad, {bool isOffer = false}) async {
+    final result = await Navigator.push<Map<String, dynamic>>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => AdminCreateAdScreen(initialAd: ad),
+      ),
+    );
+
+    if (result != null && mounted) {
+      setState(() {
+        ad.addAll(result);
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('✅ जाहिरात अद्ययावत झाली'),
+          backgroundColor: AppColors.successGreen,
+        ),
+      );
+    }
+  }
+
   void _previewAd(Map<String, dynamic> ad, {String status = 'Live'}) {
     showModalBottomSheet(
       context: context,
@@ -253,7 +313,6 @@ class _AdminLiveAdsScreenState extends State<AdminLiveAdsScreen> {
                 controller: ctrl,
                 padding: const EdgeInsets.all(16),
                 children: [
-                  // Ad card
                   Container(
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
@@ -273,7 +332,7 @@ class _AdminLiveAdsScreenState extends State<AdminLiveAdsScreen> {
                               radius: 22,
                               backgroundColor:
                                   Colors.white.withValues(alpha: 0.25),
-                              child: Text(ad['avatar'],
+                              child: Text(ad['avatar'] ?? '?',
                                   style: const TextStyle(
                                       color: Colors.white,
                                       fontWeight: FontWeight.bold)),
@@ -283,7 +342,7 @@ class _AdminLiveAdsScreenState extends State<AdminLiveAdsScreen> {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Text(ad['seller'],
+                                  Text(ad['seller'] ?? '—',
                                       style: const TextStyle(
                                           color: Colors.white,
                                           fontSize: 14,
@@ -298,39 +357,31 @@ class _AdminLiveAdsScreenState extends State<AdminLiveAdsScreen> {
                           ],
                         ),
                         const SizedBox(height: 14),
-                        Text(ad['title'],
+                        Text(ad['title'] ?? '—',
                             style: const TextStyle(
                                 color: Colors.white,
                                 fontSize: 20,
                                 fontWeight: FontWeight.bold)),
+                        if (ad['description'] != null) ...[
+                          const SizedBox(height: 8),
+                          Text(ad['description'],
+                              style: const TextStyle(
+                                  color: Colors.white, fontSize: 13)),
+                        ],
                       ],
                     ),
                   ),
                   const SizedBox(height: 16),
 
-                  // Hierarchy
                   _section('🏢 कोणाच्या अंडर?', [
-                    _hierarchyRow(
-                      'Channel Partner',
-                      ad['underCP'] ?? '—',
-                      'Channel Partner',
-                      Icons.hub_outlined,
-                      Colors.indigo,
-                    ),
-                    _hierarchyRow(
-                      'Franchise',
-                      ad['underFranchise'] ?? '—',
-                      'Franchise',
-                      Icons.storefront_outlined,
-                      AppColors.primaryBlue,
-                    ),
-                    _hierarchyRow(
-                      ad['role'] ?? 'Seller',
-                      ad['seller'] ?? '—',
-                      ad['role'] ?? 'Seller',
-                      Icons.store_outlined,
-                      Colors.teal,
-                    ),
+                    _hierarchyRow('Channel Partner', ad['underCP'] ?? '—',
+                        'Channel Partner', Icons.hub_outlined, Colors.indigo),
+                    _hierarchyRow('Franchise', ad['underFranchise'] ?? '—',
+                        'Franchise', Icons.storefront_outlined,
+                        AppColors.primaryBlue),
+                    _hierarchyRow(ad['role'] ?? 'Seller', ad['seller'] ?? '—',
+                        ad['role'] ?? 'Seller', Icons.store_outlined,
+                        Colors.teal),
                   ]),
 
                   _section('📋 जाहिरात तपशील', [
@@ -367,7 +418,6 @@ class _AdminLiveAdsScreenState extends State<AdminLiveAdsScreen> {
                 ],
               ),
             ),
-            // Buttons
             Padding(
               padding: const EdgeInsets.all(16),
               child: status == 'Pending'
@@ -377,14 +427,16 @@ class _AdminLiveAdsScreenState extends State<AdminLiveAdsScreen> {
                           child: OutlinedButton.icon(
                             onPressed: () {
                               Navigator.pop(ctx);
-                              _rejectItem(ad, false);
+                              _rejectItem(ad, _selectedTab == 2);
                             },
-                            icon: const Icon(Icons.close, color: Colors.red),
+                            icon:
+                                const Icon(Icons.close, color: Colors.red),
                             label: const Text('नाकारा',
                                 style: TextStyle(color: Colors.red)),
                             style: OutlinedButton.styleFrom(
                               side: const BorderSide(color: Colors.red),
-                              padding: const EdgeInsets.symmetric(vertical: 14),
+                              padding:
+                                  const EdgeInsets.symmetric(vertical: 14),
                               minimumSize: const Size(0, 44),
                             ),
                           ),
@@ -395,46 +447,81 @@ class _AdminLiveAdsScreenState extends State<AdminLiveAdsScreen> {
                           child: ElevatedButton.icon(
                             onPressed: () {
                               Navigator.pop(ctx);
-                              _approveItem(ad, false);
+                              _approveItem(ad, _selectedTab == 2);
                             },
-                            icon: const Icon(Icons.check, color: Colors.white),
+                            icon: const Icon(Icons.check,
+                                color: Colors.white),
                             label: const Text('मंजूर करा — Live',
                                 style: TextStyle(
                                     color: Colors.white,
                                     fontWeight: FontWeight.bold)),
                             style: ElevatedButton.styleFrom(
                               backgroundColor: AppColors.successGreen,
-                              padding: const EdgeInsets.symmetric(vertical: 14),
+                              padding:
+                                  const EdgeInsets.symmetric(vertical: 14),
                               minimumSize: const Size(0, 44),
                             ),
                           ),
                         ),
                       ],
                     )
-                  : SizedBox(
-                      width: double.infinity,
-                      child: ElevatedButton.icon(
-                        onPressed: () {
-                          Navigator.pop(ctx);
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: Text(
-                                  'Edit — Stage 3 मध्ये Firestore जोडल्यावर पूर्ण होईल'),
-                              backgroundColor: AppColors.primaryBlue,
+                  : Row(
+                      children: [
+                        Expanded(
+                          child: OutlinedButton.icon(
+                            onPressed: () {
+                              Navigator.pop(ctx);
+                              _editAd(ad, isOffer: _selectedTab == 2);
+                            },
+                            icon: const Icon(Icons.edit,
+                                color: AppColors.primaryBlue),
+                            label: const Text('Edit करा',
+                                style: TextStyle(
+                                    color: AppColors.primaryBlue,
+                                    fontWeight: FontWeight.bold)),
+                            style: OutlinedButton.styleFrom(
+                              side: const BorderSide(
+                                  color: AppColors.primaryBlue),
+                              padding:
+                                  const EdgeInsets.symmetric(vertical: 14),
+                              minimumSize: const Size(0, 44),
                             ),
-                          );
-                        },
-                        icon: const Icon(Icons.edit, color: Colors.white),
-                        label: const Text('संपूर्ण Edit करा',
-                            style: TextStyle(
-                                color: Colors.white,
-                                fontWeight: FontWeight.bold)),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.primaryBlue,
-                          padding: const EdgeInsets.symmetric(vertical: 14),
-                          minimumSize: const Size(0, 44),
+                          ),
                         ),
-                      ),
+                        if (status != 'Rejected') ...[
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: ElevatedButton.icon(
+                              onPressed: () {
+                                Navigator.pop(ctx);
+                                setState(() {
+                                  if (_selectedTab == 0) {
+                                    _liveAds.remove(ad);
+                                  }
+                                });
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(
+                                    content: Text('🗑️ जाहिरात हटवली'),
+                                    backgroundColor: Colors.red,
+                                  ),
+                                );
+                              },
+                              icon: const Icon(Icons.delete,
+                                  color: Colors.white),
+                              label: const Text('Delete',
+                                  style: TextStyle(
+                                      color: Colors.white,
+                                      fontWeight: FontWeight.bold)),
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: Colors.red,
+                                padding: const EdgeInsets.symmetric(
+                                    vertical: 14),
+                                minimumSize: const Size(0, 44),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ],
                     ),
             ),
           ],
@@ -530,7 +617,6 @@ class _AdminLiveAdsScreenState extends State<AdminLiveAdsScreen> {
     );
   }
 
-  // === Card ===
   Widget _buildCard(Map<String, dynamic> ad, String status) {
     return Container(
       padding: const EdgeInsets.all(14),
@@ -548,7 +634,7 @@ class _AdminLiveAdsScreenState extends State<AdminLiveAdsScreen> {
                 radius: 22,
                 backgroundColor:
                     (ad['avatarColor'] as Color).withValues(alpha: 0.15),
-                child: Text(ad['avatar'],
+                child: Text(ad['avatar'] ?? '?',
                     style: TextStyle(
                         color: ad['avatarColor'],
                         fontWeight: FontWeight.bold)),
@@ -558,7 +644,7 @@ class _AdminLiveAdsScreenState extends State<AdminLiveAdsScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(ad['title'],
+                    Text(ad['title'] ?? '—',
                         style: const TextStyle(
                             fontWeight: FontWeight.bold,
                             fontSize: 14,
@@ -590,7 +676,6 @@ class _AdminLiveAdsScreenState extends State<AdminLiveAdsScreen> {
             ],
           ),
           const SizedBox(height: 10),
-          // Budget + expiry row
           Row(
             children: [
               const Icon(Icons.currency_rupee,
@@ -613,7 +698,6 @@ class _AdminLiveAdsScreenState extends State<AdminLiveAdsScreen> {
             ],
           ),
           const SizedBox(height: 12),
-          // Actions
           Row(
             children: [
               Expanded(
@@ -648,14 +732,7 @@ class _AdminLiveAdsScreenState extends State<AdminLiveAdsScreen> {
                 IconButton(
                   icon: const Icon(Icons.edit_outlined,
                       size: 20, color: AppColors.primaryBlue),
-                  onPressed: () {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('Edit — Stage 3'),
-                        backgroundColor: AppColors.primaryBlue,
-                      ),
-                    );
-                  },
+                  onPressed: () => _editAd(ad, isOffer: _selectedTab == 2),
                   tooltip: 'Edit',
                 ),
                 IconButton(
@@ -747,12 +824,24 @@ class _AdminLiveAdsScreenState extends State<AdminLiveAdsScreen> {
         actions: [
           TextButton(
             onPressed: () async {
-              await Navigator.push(
+              final result = await Navigator.push<Map<String, dynamic>>(
                 context,
                 MaterialPageRoute(
-                    builder: (_) => const SellerAdvertisementScreen(isSeller:false)),
+                  builder: (_) => const AdminCreateAdScreen(),
+                ),
               );
-              if (mounted) setState(() {});
+              if (result != null && mounted) {
+                setState(() {
+                  _liveAds.insert(0, result);
+                  _selectedTab = 0;
+                });
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('✅ नवीन जाहिरात Live झाली'),
+                    backgroundColor: AppColors.successGreen,
+                  ),
+                );
+              }
             },
             child: const Text(
               'Create New Ad',
@@ -781,7 +870,6 @@ class _AdminLiveAdsScreenState extends State<AdminLiveAdsScreen> {
       ),
       body: Column(
         children: [
-          // Summary
           if (_selectedTab == 0)
             Container(
               width: double.infinity,
