@@ -34,14 +34,86 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
   final _zatpat7kmCtrl = TextEditingController(text: '60');
   final _zatpat10kmCtrl = TextEditingController(text: '100');
 
-  // 6. Ride Base Rates (Per km)
-  final _bikeRateCtrl = TextEditingController(text: '7');
-  final _rickshawRateCtrl = TextEditingController(text: '12');
-  final _car5RateCtrl = TextEditingController(text: '15');
+  // 6. Ride दर — सर्व ८ वाहने, प्रत्येकी ४ slab
+  final Map<String, List<TextEditingController>> _rideControllers = {};
 
-  // 7. Parcel Base Rates
-  final _parcel3WheelerCtrl = TextEditingController(text: '15');
-  final _parcel1TonCtrl = TextEditingController(text: '25');
+  // 7. Parcel दर — सर्व ८ वाहने, प्रत्येकी ४ slab
+  final Map<String, List<TextEditingController>> _parcelControllers = {};
+
+  final List<Map<String, dynamic>> _rideVehicles = [
+    {'key': 'bike', 'label': 'बाईक (Bike)', 'hasData': true},
+    {'key': 'rickshaw', 'label': 'रिक्षा (Rickshaw)', 'hasData': true},
+    {'key': 'car5', 'label': 'कार 5 सीटर', 'hasData': true},
+    {'key': 'car7', 'label': 'कार 7 सीटर', 'hasData': true},
+    {'key': 'suv', 'label': 'SUV', 'hasData': false},
+    {'key': 'sedan', 'label': 'Special Sedan', 'hasData': true},
+    {'key': 'mini_bus_12', 'label': '12 सीटर मिनी बस', 'hasData': true},
+    {'key': 'mini_bus_18', 'label': '18 सीटर मिनी बस', 'hasData': true},
+  ];
+
+  final List<Map<String, dynamic>> _parcelVehicles = [
+    {'key': 'bike', 'label': 'Two Wheeler'},
+    {'key': 'three', 'label': 'Three Wheeler (3 चाकी)'},
+    {'key': 'ton1', 'label': '1 टन छोटी गाडी'},
+    {'key': 'ton2', 'label': '2 टन पिकअप'},
+    {'key': 'tempo', 'label': '2 टन+ टेम्पो'},
+    {'key': 'truck5', 'label': '5 टन+ ट्रक'},
+    {'key': 'truck9', 'label': '9 टन+ ट्रक'},
+    {'key': 'container', 'label': 'कंटेनर'},
+  ];
+
+  final List<String> _rideSlabLabels = [
+    '0 ते 2 km (फिक्स)',
+    '2 ते 5 km (प्रति km)',
+    '5 ते 10 km (प्रति km)',
+    '10 km नंतर (प्रति km)',
+  ];
+
+  final List<String> _parcelSlabLabels = [
+    'पहिले 5 km (फिक्स)',
+    '5 ते 25 km (प्रति km)',
+    '25 ते 100 km (प्रति km)',
+    '100 km नंतर (प्रति km)',
+  ];
+
+  @override
+  void initState() {
+    super.initState();
+
+    // Ride defaults
+    final rideDefaults = {
+      'bike': ['25', '15', '12', '10'],
+      'rickshaw': ['35', '20', '17', '15'],
+      'car5': ['50', '25', '22', '20'],
+      'car7': ['90', '35', '30', '27'],
+      'suv': ['', '', '', ''],
+      'sedan': ['70', '30', '28', '25'],
+      'mini_bus_12': ['120', '40', '35', '30'],
+      'mini_bus_18': ['150', '50', '45', '40'],
+    };
+    for (final v in _rideVehicles) {
+      final key = v['key'] as String;
+      final vals = rideDefaults[key] ?? ['', '', '', ''];
+      _rideControllers[key] = vals.map((e) => TextEditingController(text: e)).toList();
+    }
+
+    // Parcel defaults
+    final parcelDefaults = {
+      'bike': ['45', '10', '8', '7'],
+      'three': ['100', '15', '13', '10'],
+      'ton1': ['150', '20', '17', '15'],
+      'ton2': ['220', '26', '22', '19'],
+      'tempo': ['300', '32', '27', '23'],
+      'truck5': ['500', '45', '38', '32'],
+      'truck9': ['800', '65', '55', '46'],
+      'container': ['1500', '100', '85', '70'],
+    };
+    for (final v in _parcelVehicles) {
+      final key = v['key'] as String;
+      final vals = parcelDefaults[key] ?? ['', '', '', ''];
+      _parcelControllers[key] = vals.map((e) => TextEditingController(text: e)).toList();
+    }
+  }
 
   void _saveSettings() {
     // TODO: Stage 3 - Save to Supabase
@@ -70,11 +142,16 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
     _zatpat5kmCtrl.dispose();
     _zatpat7kmCtrl.dispose();
     _zatpat10kmCtrl.dispose();
-    _bikeRateCtrl.dispose();
-    _rickshawRateCtrl.dispose();
-    _car5RateCtrl.dispose();
-    _parcel3WheelerCtrl.dispose();
-    _parcel1TonCtrl.dispose();
+    for (final list in _rideControllers.values) {
+      for (final c in list) {
+        c.dispose();
+      }
+    }
+    for (final list in _parcelControllers.values) {
+      for (final c in list) {
+        c.dispose();
+      }
+    }
     super.dispose();
   }
 
@@ -115,14 +192,41 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
           _buildRateRow('7 km पर्यंत', _zatpat7kmCtrl),
           _buildRateRow('10 km पर्यंत', _zatpat10kmCtrl),
 
-          _buildSectionTitle('६. राईड दर (₹ प्रति km)'),
-          _buildRateRow('बाईक (Bike)', _bikeRateCtrl),
-          _buildRateRow('रिक्षा (Rickshaw)', _rickshawRateCtrl),
-          _buildRateRow('कार ५ सीटर', _car5RateCtrl),
+          _buildSectionTitle('६. राईड दर — सर्व वाहने (₹)'),
+          const Padding(
+            padding: EdgeInsets.only(bottom: 10),
+            child: Text(
+              'प्रत्येक वाहनावर क्लिक करून ४ slab दर बदला',
+              style: TextStyle(fontSize: 11, color: AppColors.textLight),
+            ),
+          ),
+          ..._rideVehicles.map((v) {
+            final key = v['key'] as String;
+            return _buildVehicleExpansionTile(
+              label: v['label'] as String,
+              controllers: _rideControllers[key]!,
+              slabLabels: _rideSlabLabels,
+              hasData: v['hasData'] as bool? ?? true,
+            );
+          }),
 
-          _buildSectionTitle('७. पार्सल दर (₹ प्रति km)'),
-          _buildRateRow('३ चाकी (3 Wheeler)', _parcel3WheelerCtrl),
-          _buildRateRow('१ टन (1 Ton)', _parcel1TonCtrl),
+          _buildSectionTitle('७. पार्सल दर — सर्व वाहने (₹)'),
+          const Padding(
+            padding: EdgeInsets.only(bottom: 10),
+            child: Text(
+              'प्रत्येक वाहनावर क्लिक करून ४ slab दर बदला',
+              style: TextStyle(fontSize: 11, color: AppColors.textLight),
+            ),
+          ),
+          ..._parcelVehicles.map((v) {
+            final key = v['key'] as String;
+            return _buildVehicleExpansionTile(
+              label: v['label'] as String,
+              controllers: _parcelControllers[key]!,
+              slabLabels: _parcelSlabLabels,
+              hasData: true,
+            );
+          }),
 
           const SizedBox(height: 30),
           SizedBox(
@@ -178,6 +282,70 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildVehicleExpansionTile({
+    required String label,
+    required List<TextEditingController> controllers,
+    required List<String> slabLabels,
+    required bool hasData,
+  }) {
+    return Card(
+      margin: const EdgeInsets.only(bottom: 8),
+      elevation: 0,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(10),
+        side: BorderSide(color: Colors.grey.shade300),
+      ),
+      child: ExpansionTile(
+        tilePadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 0),
+        childrenPadding: const EdgeInsets.fromLTRB(14, 0, 14, 12),
+        title: Text(
+          label,
+          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+        ),
+        subtitle: hasData
+            ? null
+            : const Text(
+                'दर लवकरच येत आहेत',
+                style: TextStyle(fontSize: 11, color: Colors.orange),
+              ),
+        children: List.generate(4, (i) {
+          return Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    slabLabels[i],
+                    style: const TextStyle(fontSize: 12.5, color: AppColors.textDark),
+                  ),
+                ),
+                SizedBox(
+                  width: 90,
+                  height: 38,
+                  child: TextField(
+                    controller: controllers[i],
+                    enabled: hasData,
+                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(fontSize: 13),
+                    decoration: InputDecoration(
+                      prefixText: '₹',
+                      isDense: true,
+                      contentPadding: const EdgeInsets.symmetric(vertical: 8, horizontal: 6),
+                      filled: true,
+                      fillColor: hasData ? Colors.white : Colors.grey.shade100,
+                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          );
+        }),
       ),
     );
   }
