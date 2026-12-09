@@ -10,8 +10,7 @@ class AdminEcosystemScreen extends StatefulWidget {
 
 class _AdminEcosystemScreenState extends State<AdminEcosystemScreen> {
   String _selectedPeriod = 'आज';
-  DateTime? _selectedDate;
-
+  DateTimeRange? _selectedDateRange;
   DateTimeRange? _reportDateRange;
 
   final List<Map<String, dynamic>> _kpis = [
@@ -97,6 +96,28 @@ class _AdminEcosystemScreenState extends State<AdminEcosystemScreen> {
     {'name': 'मातीची भांडी', 'seller': 'रमेश कुंभार', 'category': 'घर', 'soldQty': 100, 'revenue': '₹35,000'},
   ];
 
+  final List<Map<String, dynamic>> _topSellers = [
+    {'name': 'श्री गणेश किराणा', 'category': 'किराणा', 'franchise': 'हडपसर', 'orders': 890, 'revenue': '₹1,45,000'},
+    {'name': 'राज मेडिकल', 'category': 'मेडिकल', 'franchise': 'हडपसर', 'orders': 620, 'revenue': '₹98,000'},
+    {'name': 'स्वाद हॉटेल', 'category': 'खाद्यपदार्थ', 'franchise': 'कोथरूड', 'orders': 540, 'revenue': '₹72,000'},
+    {'name': 'न्यू फॅशन पॉइंट', 'category': 'कपडे', 'franchise': 'वडगाव', 'orders': 320, 'revenue': '₹65,000'},
+    {'name': 'माती क्राफ्ट', 'category': 'हस्तकला', 'franchise': 'भोसरी', 'orders': 180, 'revenue': '₹42,000'},
+  ];
+
+  final List<Map<String, dynamic>> _topFranchises = [
+    {'name': 'हडपसर फ्रँचाइजी', 'district': 'पुणे', 'sellers': 45, 'orders': 2100, 'revenue': '₹2,80,000'},
+    {'name': 'कोथरूड फ्रँचाइजी', 'district': 'पुणे', 'sellers': 38, 'orders': 1750, 'revenue': '₹2,35,000'},
+    {'name': 'वडगाव फ्रँचाइजी', 'district': 'पुणे', 'sellers': 28, 'orders': 1280, 'revenue': '₹1,80,000'},
+    {'name': 'भोसरी फ्रँचाइजी', 'district': 'पुणे', 'sellers': 22, 'orders': 950, 'revenue': '₹1,20,000'},
+    {'name': 'कल्याण फ्रँचाइजी', 'district': 'ठाणे', 'sellers': 18, 'orders': 780, 'revenue': '₹95,000'},
+  ];
+
+  final List<Map<String, dynamic>> _topCPs = [
+    {'name': 'राजेश कुलकर्णी', 'district': 'पुणे', 'franchises': 4, 'orders': 5930, 'revenue': '₹8,15,000'},
+    {'name': 'संजय पाटील', 'district': 'मुंबई', 'franchises': 6, 'orders': 4850, 'revenue': '₹6,80,000'},
+    {'name': 'प्रकाश जाधव', 'district': 'नाशिक', 'franchises': 3, 'orders': 2200, 'revenue': '₹3,20,000'},
+  ];
+
   final List<Map<String, dynamic>> _incomeSources = [
     {'name': 'Product Sales Income', 'amount': '₹2,45,000', 'icon': Icons.shopping_bag},
     {'name': 'Subscription Income', 'amount': '₹75,000', 'icon': Icons.card_membership},
@@ -105,30 +126,33 @@ class _AdminEcosystemScreenState extends State<AdminEcosystemScreen> {
   ];
 
   String get _periodLabel {
-    if (_selectedPeriod == 'Calendar' && _selectedDate != null) {
-      return '${_selectedDate!.day}/${_selectedDate!.month}/${_selectedDate!.year}';
+    if (_selectedPeriod == 'Calendar' && _selectedDateRange != null) {
+      final s = _selectedDateRange!.start;
+      final e = _selectedDateRange!.end;
+      return '${s.day}/${s.month}/${s.year} ते ${e.day}/${e.month}/${e.year}';
     }
     return _selectedPeriod;
   }
 
   String get _reportRangeLabel {
-    if (_reportDateRange == null) return 'Select Date Range';
+    if (_reportDateRange == null) return 'कालावधी निवडा (Date Range)';
     final start = _reportDateRange!.start;
     final end = _reportDateRange!.end;
     return '${start.day}/${start.month}/${start.year} ते ${end.day}/${end.month}/${end.year}';
   }
 
-  Future<void> _selectDate() async {
-    final picked = await showDatePicker(
+  Future<void> _selectPeriodRange() async {
+    final picked = await showDateRangePicker(
       context: context,
-      initialDate: _selectedDate ?? DateTime.now(),
       firstDate: DateTime(2020),
       lastDate: DateTime.now(),
+      initialDateRange: _selectedDateRange,
+      helpText: 'कालावधी निवडा',
+      saveText: 'लागू करा',
     );
-
     if (picked != null) {
       setState(() {
-        _selectedDate = picked;
+        _selectedDateRange = picked;
         _selectedPeriod = 'Calendar';
       });
     }
@@ -276,11 +300,33 @@ class _AdminEcosystemScreenState extends State<AdminEcosystemScreen> {
             _buildHierarchy(),
 
             const SizedBox(height: 22),
-            _buildSectionTitle('🏆 Top Products Report'),
+            _buildSectionTitle('📊 Performance Reports'),
             const SizedBox(height: 8),
             _buildReportDateFilter(),
-            const SizedBox(height: 16),
+
+            // Top Products
+            const SizedBox(height: 20),
+            _buildSectionTitle('🏆 Top Products'),
+            const SizedBox(height: 10),
             _buildTopProductsTabs(),
+
+            // Top Sellers
+            const SizedBox(height: 22),
+            _buildSectionTitle('🥇 Top Sellers'),
+            const SizedBox(height: 10),
+            _buildTopSellersList(),
+
+            // Top Franchise
+            const SizedBox(height: 22),
+            _buildSectionTitle('🏢 Top Franchise'),
+            const SizedBox(height: 10),
+            _buildTopFranchiseList(),
+
+            // Top CP
+            const SizedBox(height: 22),
+            _buildSectionTitle('🤝 Top Channel Partners'),
+            const SizedBox(height: 10),
+            _buildTopCPList(),
 
             const SizedBox(height: 22),
             _buildExcelButton(),
@@ -313,11 +359,11 @@ class _AdminEcosystemScreenState extends State<AdminEcosystemScreen> {
                       borderRadius: BorderRadius.circular(9),
                       onTap: () {
                         if (period == 'Calendar') {
-                          _selectDate();
+                          _selectPeriodRange();
                         } else {
                           setState(() {
                             _selectedPeriod = period;
-                            _selectedDate = null;
+                            _selectedDateRange = null;
                           });
                         }
                       },
@@ -346,10 +392,17 @@ class _AdminEcosystemScreenState extends State<AdminEcosystemScreen> {
                 );
               }).toList(),
             ),
-            if (_selectedPeriod == 'Calendar' && _selectedDate != null)
+            if (_selectedPeriod == 'Calendar' && _selectedDateRange != null)
               Padding(
                 padding: const EdgeInsets.only(top: 8),
-                child: Text('Selected Date: $_periodLabel'),
+                child: Text(
+                  'निवडलेला कालावधी: $_periodLabel',
+                  style: const TextStyle(
+                    color: AppColors.primaryBlue,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 12,
+                  ),
+                ),
               ),
           ],
         ),
@@ -392,14 +445,14 @@ class _AdminEcosystemScreenState extends State<AdminEcosystemScreen> {
               indicatorColor: AppColors.primaryBlue,
               indicatorSize: TabBarIndicatorSize.tab,
               tabs: [
-                Tab(text: '🏆 Top Selling (Qty)'),
-                Tab(text: '💰 Top Revenue'),
+                Tab(text: 'Top Selling (Qty)'),
+                Tab(text: 'Top Revenue'),
               ],
             ),
           ),
           const SizedBox(height: 12),
           SizedBox(
-            height: 350,
+            height: 320,
             child: TabBarView(
               children: [
                 _buildProductList(_topSellingProducts, showQtyFirst: true),
@@ -418,81 +471,148 @@ class _AdminEcosystemScreenState extends State<AdminEcosystemScreen> {
       separatorBuilder: (_, __) => const SizedBox(height: 8),
       itemBuilder: (context, index) {
         final p = products[index];
-        return Container(
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(10),
-            border: Border.all(color: Colors.grey.shade200),
+        return _rankCard(
+          index: index,
+          title: p['name'],
+          subtitle: '${p['seller']} • ${p['category']}',
+          primaryText: showQtyFirst ? '${p['soldQty']} विकले' : p['revenue'],
+          primaryColor: showQtyFirst ? AppColors.primaryBlue : Colors.green.shade700,
+          secondaryText: showQtyFirst ? p['revenue'] : '${p['soldQty']} विकले',
+        );
+      },
+    );
+  }
+
+  Widget _buildTopSellersList() {
+    return Column(
+      children: List.generate(_topSellers.length, (index) {
+        final s = _topSellers[index];
+        return _rankCard(
+          index: index,
+          title: s['name'],
+          subtitle: '${s['category']} • ${s['franchise']}',
+          primaryText: s['revenue'],
+          primaryColor: Colors.green.shade700,
+          secondaryText: '${s['orders']} ऑर्डर्स',
+        );
+      }),
+    );
+  }
+
+  Widget _buildTopFranchiseList() {
+    return Column(
+      children: List.generate(_topFranchises.length, (index) {
+        final f = _topFranchises[index];
+        return _rankCard(
+          index: index,
+          title: f['name'],
+          subtitle: '${f['district']} • ${f['sellers']} Sellers',
+          primaryText: f['revenue'],
+          primaryColor: Colors.green.shade700,
+          secondaryText: '${f['orders']} ऑर्डर्स',
+        );
+      }),
+    );
+  }
+
+  Widget _buildTopCPList() {
+    return Column(
+      children: List.generate(_topCPs.length, (index) {
+        final c = _topCPs[index];
+        return _rankCard(
+          index: index,
+          title: c['name'],
+          subtitle: '${c['district']} • ${c['franchises']} Franchise',
+          primaryText: c['revenue'],
+          primaryColor: Colors.green.shade700,
+          secondaryText: '${c['orders']} ऑर्डर्स',
+        );
+      }),
+    );
+  }
+
+  Widget _rankCard({
+    required int index,
+    required String title,
+    required String subtitle,
+    required String primaryText,
+    required Color primaryColor,
+    required String secondaryText,
+  }) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: Colors.grey.shade200),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 32,
+            height: 32,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: index == 0
+                  ? Colors.amber.shade100
+                  : index == 1
+                      ? Colors.grey.shade200
+                      : index == 2
+                          ? Colors.brown.shade100
+                          : AppColors.lightGrey,
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Text(
+              '${index + 1}',
+              style: TextStyle(
+                fontWeight: FontWeight.bold,
+                color: index < 3 ? Colors.black87 : Colors.grey,
+              ),
+            ),
           ),
-          child: Row(
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  subtitle,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontSize: 11, color: AppColors.textLight),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              Container(
-                width: 32,
-                height: 32,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: index == 0
-                      ? Colors.amber.shade100
-                      : index == 1
-                          ? Colors.grey.shade200
-                          : index == 2
-                              ? Colors.brown.shade100
-                              : AppColors.lightGrey,
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Text(
-                  '${index + 1}',
-                  style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                    color: index < 3 ? Colors.black87 : Colors.grey,
-                  ),
+              Text(
+                primaryText,
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 14,
+                  color: primaryColor,
                 ),
               ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      p['name'],
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      '${p['seller']} • ${p['category']}',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontSize: 11, color: AppColors.textLight),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 8),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Text(
-                    showQtyFirst ? '${p['soldQty']} विकले' : p['revenue'],
-                    style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 14,
-                      color: showQtyFirst ? AppColors.primaryBlue : Colors.green.shade700,
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    showQtyFirst ? p['revenue'] : '${p['soldQty']} विकले',
-                    style: const TextStyle(fontSize: 11, color: AppColors.textLight),
-                  ),
-                ],
+              const SizedBox(height: 2),
+              Text(
+                secondaryText,
+                style: const TextStyle(fontSize: 11, color: AppColors.textLight),
               ),
             ],
           ),
-        );
-      },
+        ],
+      ),
     );
   }
 
