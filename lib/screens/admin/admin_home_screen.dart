@@ -6,7 +6,6 @@ import '../../widgets/offers_slider_widget.dart';
 import 'admin_channel_partners_screen.dart';
 import 'admin_subadmin_screen.dart';
 import 'admin_ecosystem_screen.dart';
-import 'admin_wallet_screen.dart';
 import 'admin_franchise_list_screen.dart';
 import 'admin_seller_list_screen.dart';
 import 'admin_buyer_list_screen.dart';
@@ -18,10 +17,11 @@ import 'admin_add_seller_screen.dart';
 import 'admin_send_notification_screen.dart';
 import 'admin_settlement_screen.dart';
 import 'admin_live_ads_screen.dart';
-import 'admin_settings_screen.dart'; // ✅ नवीन इम्पोर्ट
-import 'admin_kyc_lookup_screen.dart'; // ✅ नवीन इम्पोर्ट
+import 'admin_settings_screen.dart';
+import 'admin_kyc_lookup_screen.dart';
 import 'admin_top_products_screen.dart';
 import '../buyer/promoter_catalog_screen.dart';
+import '../channel_partner/promoter_list_screen.dart';
 import 'admin_accounting_screen.dart';
 
 class AdminHomeScreen extends StatefulWidget {
@@ -98,22 +98,6 @@ class _AdminDashboard extends StatelessWidget {
                     ),
                     Row(
                       children: [
-                        GestureDetector(
-                          onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AdminWalletScreen())),
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                            decoration: BoxDecoration(color: Colors.green.shade600, borderRadius: BorderRadius.circular(20)),
-                            child: const Row(
-                              children: [
-                                Icon(Icons.currency_rupee, color: Colors.white, size: 16),
-                                SizedBox(width: 4),
-                                Text('₹0', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13)),
-                              ],
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 6),
-                        // ✅ Settings Icon
                         IconButton(
                           icon: const Icon(Icons.settings_outlined, color: Colors.white),
                           onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AdminSettingsScreen())),
@@ -193,18 +177,32 @@ class _AdminDashboard extends StatelessWidget {
             crossAxisSpacing: 12,
             mainAxisSpacing: 12,
             children: [
-              _kpi(context, 'Channel Partners', '0', 'एकूण जिल्हे', Icons.hub_outlined, Colors.indigo, onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AdminChannelPartnersScreen()))),
-              _kpi(context, 'Franchise', '0', 'एकूण पिनकोड', Icons.storefront_outlined, AppColors.primaryBlue, onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AdminFranchiseListScreen())), onAdd: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AdminAddFranchiseScreen()))),
-              _kpi(context, 'एकूण Sellers', '0', 'नोंदणीकृत', Icons.store_outlined, Colors.teal, onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AdminSellerListScreen())), onAdd: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AdminAddSellerScreen()))),
-              _kpi(context, 'एकूण Buyers', '0', 'नोंदणीकृत', Icons.people_outlined, Colors.purple, onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AdminBuyerListScreen()))),
-              _kpi(context, 'Income', '₹0', 'आज / आठवडा / महिना', Icons.currency_rupee_outlined, Colors.green, onTap: () => _showIncomeDetail(context)),
-              _kpi(context, 'Top Products', 'बघा', 'Top Selling / Top Revenue', Icons.trending_up, Colors.deepOrange, onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AdminTopProductsScreen()))),
-              _kpi(context, 'एकूण प्रमोटर', '0', 'प्रमोटर यादी', Icons.workspace_premium_outlined, Colors.amber.shade700, onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const PromoterCatalogScreen()))),
-              _kpi(context, 'जाहिरात विभाग', '५', 'Live / Pending / Rejected', Icons.campaign_outlined, Colors.orange, onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AdminLiveAdsScreen()))),
-              _kpi(context, 'क्रिएट टॉप ऑफर', 'नवीन', 'ऑफर तयार करा', Icons.local_offer_outlined, Colors.pink, onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const TopOfferCreateScreen(isSeller: false)))),
-              _kpi(context, 'आठवडी बाजार', '६', 'एकूण वस्तू बघा', Icons.storefront, Colors.teal, onTap: () => _showWeeklyMarketDetails(context), onAdd: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const WeeklyMarketCatalogScreen()))),
+              _kpi(context, 'Channel Partners', '0', 'एकूण जिल्हे', Icons.hub_outlined, Colors.indigo,
+                onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AdminChannelPartnersScreen())),
+                onAdd: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AdminChannelPartnersScreen()))),
+              _kpi(context, 'Franchise', '0', 'एकूण पिनकोड', Icons.storefront_outlined, AppColors.primaryBlue,
+                onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AdminFranchiseListScreen())),
+                onAdd: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AdminAddFranchiseScreen()))),
+              _kpi(context, 'एकूण Sellers', '0', 'नोंदणीकृत', Icons.store_outlined, Colors.teal,
+                onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AdminSellerListScreen())),
+                onAdd: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AdminAddSellerScreen()))),
+              _kpi(context, 'एकूण Buyers', '0', 'नोंदणीकृत', Icons.people_outlined, Colors.purple,
+                onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AdminBuyerListScreen()))),
+              _kpi(context, 'Income', '₹0', 'आज / आठवडा / महिना', Icons.currency_rupee_outlined, Colors.green,
+                onTap: () => _showIncomeDetail(context)),
+              _kpi(context, 'Top Products', 'बघा', 'Top Selling / Top Revenue', Icons.trending_up, Colors.deepOrange,
+                onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AdminTopProductsScreen()))),
+              _kpi(context, 'एकूण प्रमोटर', '0', 'प्रमोटर यादी', Icons.workspace_premium_outlined, Colors.amber.shade700,
+                onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const PromoterListScreen()))),
+              _kpi(context, 'जाहिरात विभाग', '५', 'Live / Pending / Rejected', Icons.campaign_outlined, Colors.orange,
+                onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AdminLiveAdsScreen()))),
+              _kpi(context, 'क्रिएट टॉप ऑफर', 'नवीन', 'ऑफर तयार करा', Icons.local_offer_outlined, Colors.pink,
+                onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const TopOfferCreateScreen(isSeller: false)))),
+              _kpi(context, 'आठवडी बाजार', '६', 'एकूण वस्तू बघा', Icons.storefront, Colors.teal,
+                onTap: () => _showWeeklyMarketDetails(context),
+                onAdd: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const WeeklyMarketCatalogScreen()))),
               _kpi(context, 'Accounting', '', 'पेमेंट / rewards / budget', Icons.account_balance_outlined, Colors.brown,
-  onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AdminAccountingScreen()))),
+                onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AdminAccountingScreen()))),
             ],
           ),
 
@@ -271,9 +269,9 @@ class _AdminDashboard extends StatelessWidget {
     );
   }
 
-  // === Income Detail Dialog ===
+  // === Income Detail Dialog (Date Range) ===
   void _showIncomeDetail(BuildContext context) {
-    DateTime? selectedDate;
+    DateTimeRange? selectedRange;
 
     showModalBottomSheet(
       context: context,
@@ -334,19 +332,19 @@ class _AdminDashboard extends StatelessWidget {
                     const SizedBox(height: 16),
                     OutlinedButton.icon(
                       onPressed: () async {
-                        final picked = await showDatePicker(
+                        final picked = await showDateRangePicker(
                           context: ctx,
-                          initialDate: DateTime.now(),
                           firstDate: DateTime(2024),
                           lastDate: DateTime.now(),
+                          initialDateRange: selectedRange,
                         );
-                        if (picked != null) setSheetState(() => selectedDate = picked);
+                        if (picked != null) setSheetState(() => selectedRange = picked);
                       },
                       icon: const Icon(Icons.calendar_today, color: AppColors.primaryBlue, size: 18),
                       label: Text(
-                        selectedDate == null
-                            ? 'तारीख निवडा — विशिष्ट दिवसाचे उत्पन्न बघा'
-                            : '${selectedDate!.day}/${selectedDate!.month}/${selectedDate!.year} — ₹8,250',
+                        selectedRange == null
+                            ? 'कालावधी निवडा — x ते y तारखेचे उत्पन्न बघा'
+                            : '${selectedRange!.start.day}/${selectedRange!.start.month}/${selectedRange!.start.year} ते ${selectedRange!.end.day}/${selectedRange!.end.month}/${selectedRange!.end.year} — ₹8,250',
                         style: const TextStyle(color: AppColors.primaryBlue),
                       ),
                       style: OutlinedButton.styleFrom(
