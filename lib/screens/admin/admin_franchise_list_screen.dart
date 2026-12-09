@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../constants/app_colors.dart';
 import 'admin_edit_profile_screen.dart';
+import 'admin_add_franchise_screen.dart';
 import '../franchise/franchise_home_screen.dart';
 
 class AdminFranchiseListScreen extends StatefulWidget {
@@ -87,6 +88,14 @@ class _AdminFranchiseListScreenState extends State<AdminFranchiseListScreen> {
     );
   }
 
+  Future<void> _openAddFranchise() async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const AdminAddFranchiseScreen()),
+    );
+    if (mounted) setState(() {});
+  }
+
   @override
   Widget build(BuildContext context) {
     final items = _filtered;
@@ -100,6 +109,13 @@ class _AdminFranchiseListScreenState extends State<AdminFranchiseListScreen> {
           'सर्व Franchise (${_franchises.length})',
           style: const TextStyle(fontWeight: FontWeight.bold),
         ),
+        actions: [
+          IconButton(
+            tooltip: 'नवीन Franchise जोडा',
+            icon: const Icon(Icons.add_circle_outline),
+            onPressed: _openAddFranchise,
+          ),
+        ],
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(46),
           child: Container(
@@ -122,9 +138,17 @@ class _AdminFranchiseListScreenState extends State<AdminFranchiseListScreen> {
           ),
         ),
       ),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: _openAddFranchise,
+        backgroundColor: AppColors.successGreen,
+        icon: const Icon(Icons.person_add_alt_1, color: Colors.white),
+        label: const Text(
+          'नवीन Franchise',
+          style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+        ),
+      ),
       body: Column(
         children: [
-          // === Stats row ===
           Container(
             padding: const EdgeInsets.all(16),
             color: Colors.white,
@@ -219,7 +243,6 @@ class _AdminFranchiseListScreenState extends State<AdminFranchiseListScreen> {
       ),
       child: Column(
         children: [
-          // === Main content — tap → edit profile ===
           InkWell(
             borderRadius:
                 const BorderRadius.vertical(top: Radius.circular(14)),
@@ -264,7 +287,7 @@ class _AdminFranchiseListScreenState extends State<AdminFranchiseListScreen> {
                     CircleAvatar(
                       radius: 22,
                       backgroundColor: isActive
-                          ? AppColors.primaryBlue.withOpacity(0.1)
+                          ? AppColors.primaryBlue.withValues(alpha: 0.1)
                           : Colors.grey.shade200,
                       child: Icon(
                         Icons.storefront_outlined,
@@ -296,7 +319,7 @@ class _AdminFranchiseListScreenState extends State<AdminFranchiseListScreen> {
                                   color: (isActive
                                           ? AppColors.successGreen
                                           : AppColors.primaryOrange)
-                                      .withOpacity(0.12),
+                                      .withValues(alpha: 0.12),
                                   borderRadius: BorderRadius.circular(20),
                                 ),
                                 child: Text(
@@ -364,7 +387,6 @@ class _AdminFranchiseListScreenState extends State<AdminFranchiseListScreen> {
               ),
             ),
           ),
-          // === Toggle row ===
           const Divider(height: 1),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
