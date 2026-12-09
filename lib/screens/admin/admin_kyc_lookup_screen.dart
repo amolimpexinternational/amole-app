@@ -9,14 +9,16 @@ class AdminKycLookupScreen extends StatefulWidget {
 }
 
 class _AdminKycLookupScreenState extends State<AdminKycLookupScreen> {
-  final _mobileController = TextEditingController();
+  final _searchController = TextEditingController();
   bool _isLoading = false;
   Map<String, dynamic>? _userData;
   String? _error;
+  String? _matchedBy;
 
   // Stage 2: Demo Database
-  final Map<String, Map<String, dynamic>> _demoDatabase = {
-    '9876543210': {
+  final List<Map<String, dynamic>> _demoDatabase = [
+    {
+      'mobile': '9876543210',
       'name': 'राजेश पाटील',
       'role': 'Seller',
       'status': 'Active',
@@ -29,7 +31,8 @@ class _AdminKycLookupScreenState extends State<AdminKycLookupScreen> {
       'address': 'गल्ली नं. ४, हडपसर, पुणे - 411028',
       'vehicle': 'MH12 AB 1234',
     },
-    '9876543211': {
+    {
+      'mobile': '9876543211',
       'name': 'सुनील ड्रायव्हर',
       'role': 'Rider / Delivery Boy',
       'status': 'Active',
@@ -42,7 +45,8 @@ class _AdminKycLookupScreenState extends State<AdminKycLookupScreen> {
       'address': 'साई नगर, कोथरूड, पुणे - 411038',
       'vehicle': 'Bike - MH12 XY 9876',
     },
-    '9876543212': {
+    {
+      'mobile': '9876543212',
       'name': 'अनिता जोशी',
       'role': 'Buyer',
       'status': 'Active',
@@ -55,16 +59,41 @@ class _AdminKycLookupScreenState extends State<AdminKycLookupScreen> {
       'address': 'शिवाजी नगर, पुणे - 411005',
       'vehicle': '-',
     },
-  };
+    {
+      'mobile': '9876543213',
+      'name': 'प्रिया देशमुख',
+      'role': 'Promoter',
+      'status': 'Active',
+      'joined': '20 Jul 2026',
+      'franchise': 'हडपसर फ्रँचाइजी',
+      'cp': 'राजेश कुलकर्णी (पुणे CP)',
+      'aadhaar': '5555 6666 7777',
+      'pan': 'PQRST1111K',
+      'bank': 'ICICI - 555566667777',
+      'address': 'हडपसर, पुणे - 411028',
+      'vehicle': '-',
+    },
+  ];
+
+  String _detectSearchType(String q) {
+    final clean = q.replaceAll(' ', '').replaceAll('-', '');
+    final panRegex = RegExp(r'^[A-Z]{5}[0-9]{4}[A-Z]$');
+
+    if (RegExp(r'^\d{10}$').hasMatch(clean)) return 'मोबाईल';
+    if (RegExp(r'^\d{12}$').hasMatch(clean)) return 'आधार';
+    if (panRegex.hasMatch(clean.toUpperCase())) return 'PAN';
+    return 'नाव';
+  }
 
   void _searchUser() {
     FocusScope.of(context).unfocus();
-    final mobile = _mobileController.text.trim();
-    
-    if (mobile.isEmpty) {
+    final query = _searchController.text.trim();
+
+    if (query.isEmpty) {
       setState(() {
-        _error = 'कृपया मोबाईल नंबर टाका';
+        _error = 'कृपया शोधण्यासाठी मोबाईल / आधार / PAN / नाव टाका';
         _userData = null;
+        _matchedBy = null;
       });
       return;
     }
@@ -73,17 +102,53 @@ class _AdminKycLookupScreenState extends State<AdminKycLookupScreen> {
       _isLoading = true;
       _error = null;
       _userData = null;
+      _matchedBy = null;
     });
 
-    // Simulate Network Delay
+    final searchType = _detectSearchType(query);
+    final clean = query.replaceAll(' ', '').replaceAll('-', '').toLowerCase();
+
     Future.delayed(const Duration(milliseconds: 500), () {
       if (!mounted) return;
+
+      Map<String, dynamic>? found;
+      String? matchField;
+
+      for (final u in _demoDatabase) {
+        final mobile = (u['mobile'] as String).replaceAll(' ', '');
+        final aadhaar = (u['aadhaar'] as String).replaceAll(' ', '');
+        final pan = (u['pan'] as String).replaceAll(' ', '').toLowerCase();
+        final name = (u['name'] as String).toLowerCase();
+
+        if (searchType == 'मोबाईल' && mobile == clean) {
+          found = u;
+          matchField = 'मोबाईल';
+          break;
+        }
+        if (searchType == 'आधार' && aadhaar == clean) {
+          found = u;
+          matchField = 'आधार';
+          break;
+        }
+        if (searchType == 'PAN' && pan == clean) {
+          found = u;
+          matchField = 'PAN';
+          break;
+        }
+        if (searchType == 'नाव' && name.contains(clean)) {
+          found = u;
+          matchField = 'नाव';
+          break;
+        }
+      }
+
       setState(() {
         _isLoading = false;
-        if (_demoDatabase.containsKey(mobile)) {
-          _userData = _demoDatabase[mobile];
+        if (found != null) {
+          _userData = found;
+          _matchedBy = matchField;
         } else {
-          _error = 'या मोबाईल नंबरवर कोणतीही माहिती सापडली नाही.';
+          _error = 'शोध सापडला नाही. $searchType ने ($query) कोणतीही नोंद नाही.';
         }
       });
     });
@@ -104,7 +169,7 @@ class _AdminKycLookupScreenState extends State<AdminKycLookupScreen> {
 
   @override
   void dispose() {
-    _mobileController.dispose();
+    _searchController.dispose();
     super.dispose();
   }
 
@@ -113,7 +178,7 @@ class _AdminKycLookupScreenState extends State<AdminKycLookupScreen> {
     return Scaffold(
       backgroundColor: AppColors.lightGrey,
       appBar: AppBar(
-        title: const Text('Mobile Search (KYC Lookup)', style: TextStyle(fontWeight: FontWeight.bold)),
+        title: const Text('KYC Lookup', style: TextStyle(fontWeight: FontWeight.bold)),
         backgroundColor: AppColors.primaryBlue,
         foregroundColor: Colors.white,
       ),
@@ -132,7 +197,7 @@ class _AdminKycLookupScreenState extends State<AdminKycLookupScreen> {
               child: Column(
                 children: [
                   const Text(
-                    'कोणत्याही युजरची माहिती शोधण्यासाठी त्यांचा मोबाईल नंबर टाका',
+                    'मोबाईल / आधार / PAN / नाव — कोणत्याही माध्यमातून शोधा',
                     style: TextStyle(fontSize: 12, color: AppColors.textLight),
                   ),
                   const SizedBox(height: 10),
@@ -140,12 +205,11 @@ class _AdminKycLookupScreenState extends State<AdminKycLookupScreen> {
                     children: [
                       Expanded(
                         child: TextField(
-                          controller: _mobileController,
-                          keyboardType: TextInputType.phone,
-                          maxLength: 10,
+                          controller: _searchController,
+                          keyboardType: TextInputType.text,
+                          textCapitalization: TextCapitalization.characters,
                           decoration: InputDecoration(
-                            hintText: '10 अंकी मोबाईल नंबर',
-                            counterText: '',
+                            hintText: 'मोबाईल (10) / आधार (12) / PAN / नाव',
                             prefixIcon: const Icon(Icons.search, color: AppColors.primaryBlue),
                             filled: true,
                             fillColor: AppColors.lightGrey,
@@ -170,10 +234,13 @@ class _AdminKycLookupScreenState extends State<AdminKycLookupScreen> {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 6),
+                  const SizedBox(height: 8),
                   const Align(
                     alignment: Alignment.centerLeft,
-                    child: Text('Demo साठी: 9876543210 (Seller), 9876543211 (Rider), 9876543212 (Buyer)', style: TextStyle(fontSize: 10, color: Colors.grey)),
+                    child: Text(
+                      'Demo: 9876543210 | आधार: 1234 5678 9012 | PAN: ABCDE1234F | नाव: राजेश',
+                      style: TextStyle(fontSize: 10, color: Colors.grey),
+                    ),
                   ),
                 ],
               ),
@@ -183,12 +250,18 @@ class _AdminKycLookupScreenState extends State<AdminKycLookupScreen> {
             if (_error != null)
               Padding(
                 padding: const EdgeInsets.only(top: 20),
-                child: Text(_error!, style: const TextStyle(color: Colors.red, fontWeight: FontWeight.bold)),
+                child: Text(_error!, style: const TextStyle(color: Colors.red, fontWeight: FontWeight.bold), textAlign: TextAlign.center),
               ),
 
             // Result
             if (_userData != null) ...[
               const SizedBox(height: 20),
+              if (_matchedBy != null)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Text('$_matchedBy ने सापडलं: ${_searchController.text}',
+                      style: const TextStyle(fontSize: 12, color: AppColors.successGreen, fontWeight: FontWeight.bold)),
+                ),
               _buildProfileCard(),
             ],
           ],
@@ -200,7 +273,13 @@ class _AdminKycLookupScreenState extends State<AdminKycLookupScreen> {
   Widget _buildProfileCard() {
     final data = _userData!;
     final isActive = data['status'] == 'Active';
-    final roleColor = data['role'].contains('Seller') ? Colors.teal : (data['role'].contains('Rider') ? Colors.orange : Colors.purple);
+    final roleColor = (data['role'] as String).contains('Seller')
+        ? Colors.teal
+        : (data['role'] as String).contains('Rider')
+            ? Colors.orange
+            : (data['role'] as String).contains('Promoter')
+                ? Colors.amber.shade700
+                : Colors.purple;
 
     return Container(
       decoration: BoxDecoration(
@@ -253,11 +332,11 @@ class _AdminKycLookupScreenState extends State<AdminKycLookupScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _infoRow(Icons.phone, 'मोबाईल', _mobileController.text),
+                _infoRow(Icons.phone, 'मोबाईल', data['mobile']),
                 _infoRow(Icons.calendar_today, 'सामील तारीख', data['joined']),
                 if (data['franchise'] != '-') _infoRow(Icons.storefront, 'Franchise', data['franchise']),
                 if (data['cp'] != '-') _infoRow(Icons.hub, 'Channel Partner', data['cp']),
-                
+
                 const Divider(height: 24),
                 const Text('KYC डॉक्युमेंट्स', style: TextStyle(fontWeight: FontWeight.bold, color: AppColors.primaryBlue)),
                 const SizedBox(height: 8),
@@ -268,8 +347,7 @@ class _AdminKycLookupScreenState extends State<AdminKycLookupScreen> {
                 if (data['vehicle'] != '-') _infoRow(Icons.directions_car, 'वाहन', data['vehicle']),
 
                 const Divider(height: 24),
-                
-                // Action Row
+
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
