@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../constants/app_colors.dart';
+import 'admin_edit_ad_screen.dart';
+import '../../models/ad_model.dart';
 
 class AdminApprovalsScreen extends StatefulWidget {
   const AdminApprovalsScreen({super.key});
@@ -755,7 +757,6 @@ class _AdminApprovalsScreenState extends State<AdminApprovalsScreen>
         expand: false,
         builder: (ctx, scrollCtrl) => Column(
           children: [
-            // Header
             Container(
               padding: const EdgeInsets.all(16),
               decoration: const BoxDecoration(
@@ -811,7 +812,6 @@ class _AdminApprovalsScreenState extends State<AdminApprovalsScreen>
               ),
             ),
 
-            // Body
             Expanded(
               child: ListView(
                 controller: scrollCtrl,
@@ -825,7 +825,6 @@ class _AdminApprovalsScreenState extends State<AdminApprovalsScreen>
               ),
             ),
 
-            // Actions
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
@@ -845,12 +844,26 @@ class _AdminApprovalsScreenState extends State<AdminApprovalsScreen>
                   Expanded(
                     child: OutlinedButton.icon(
                       onPressed: () {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text(
-                                'Edit सुविधा लवकरच — संबंधित screen जोडल्यावर'),
-                          ),
+                        final adModel = AdModel(
+                          id: DateTime.now().millisecondsSinceEpoch.toString(),
+                          sellerName: (item['sender'] ?? item['ownerName'] ?? 'Unknown').toString(),
+                          category: 'General',
+                          location: item['targetArea']?.toString() ?? 'पुणे',
+                          ageGroup: item['targetAge']?.toString() ?? 'सर्व वयोगट',
+                          gender: item['targetGender']?.toString() ?? 'सर्व',
+                          timeSlot: item['timeSlot']?.toString() ?? 'Full Day',
+                          type: item['contentType']?.toString() ?? 'text',
+                          title: item['title']?.toString() ?? '',
+                          desc: item['description']?.toString() ?? '',
+                          avatar: ((item['sender'] ?? item['ownerName'] ?? 'A') as String)[0],
+                          avatarColor: Colors.blue,
+                          bgColor1: Colors.blue,
+                          bgColor2: Colors.indigo,
+                          budget: double.tryParse((item['budget'] ?? '0').toString().replaceAll('₹', '').trim()) ?? 0,
+                          status: AdStatus.live,
                         );
+                        Navigator.pop(sheetCtx);
+                        Navigator.push(context, MaterialPageRoute(builder: (_) => AdminEditAdScreen(ad: adModel)));
                       },
                       icon: const Icon(Icons.edit_outlined, size: 16),
                       label: const Text('Edit',
@@ -907,7 +920,6 @@ class _AdminApprovalsScreenState extends State<AdminApprovalsScreen>
     );
   }
 
-  // ============ AD / OFFER PREVIEW ============
   Widget _buildAdPreview(Map<String, dynamic> item) {
     final contentType = item['contentType'] ?? 'text';
     final isOffer = item.containsKey('offerType');
@@ -915,7 +927,6 @@ class _AdminApprovalsScreenState extends State<AdminApprovalsScreen>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Preview card
         Container(
           width: double.infinity,
           padding: const EdgeInsets.all(16),
@@ -987,7 +998,6 @@ class _AdminApprovalsScreenState extends State<AdminApprovalsScreen>
 
         const SizedBox(height: 16),
 
-        // Details
         _infoSection('📋 तपशील', [
           _infoRow('शीर्षक', item['title'] as String),
           _infoRow('वर्णन', item['description'] as String? ?? '—'),
@@ -1024,7 +1034,6 @@ class _AdminApprovalsScreenState extends State<AdminApprovalsScreen>
     );
   }
 
-  // ============ KYC PREVIEW ============
   Widget _buildKycDetail(Map<String, dynamic> item) {
     final type = item['senderType'] as String;
     final typeColor = _typeColor(type);
@@ -1032,7 +1041,6 @@ class _AdminApprovalsScreenState extends State<AdminApprovalsScreen>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Header card
         Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
@@ -1091,7 +1099,6 @@ class _AdminApprovalsScreenState extends State<AdminApprovalsScreen>
 
         const SizedBox(height: 16),
 
-        // Personal
         _infoSection('👤 वैयक्तिक माहिती', [
           _infoRow('मालकाचे नाव', item['ownerName'] as String? ?? '—'),
           _infoRow('व्यवसाय', item['business'] as String? ?? '—'),
@@ -1100,7 +1107,6 @@ class _AdminApprovalsScreenState extends State<AdminApprovalsScreen>
 
         const SizedBox(height: 12),
 
-        // KYC
         _infoSection('📄 KYC डॉक्युमेंट्स', [
           _infoRow('आधार', item['aadhaar'] as String? ?? '—'),
           _infoRow('पॅन', item['pan'] as String? ?? '—'),
@@ -1110,7 +1116,6 @@ class _AdminApprovalsScreenState extends State<AdminApprovalsScreen>
 
         const SizedBox(height: 12),
 
-        // Address
         _infoSection('🏠 पत्ता व क्षेत्र', [
           _infoRow('पत्ता', item['address'] as String? ?? '—'),
           _infoRow('पिनकोड', item['pincodes'] as String? ?? '—'),
