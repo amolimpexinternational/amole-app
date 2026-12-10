@@ -4,6 +4,7 @@ import '../../data/buyer_order_history_data.dart';
 
 class OrderTrackingScreen extends StatefulWidget {
   const OrderTrackingScreen({super.key});
+  static final List<Map<String, dynamic>> placedOrders = [];
 
   @override
   State<OrderTrackingScreen> createState() => _OrderTrackingScreenState();
@@ -11,7 +12,6 @@ class OrderTrackingScreen extends StatefulWidget {
 
 class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
   // ✅ नवीन: runtime placed orders (static, so cart can add)
-  static final List<Map<String, dynamic>> placedOrders = [];
 
   void _cancelOrder(Map<String, dynamic> order) {
     showDialog(
@@ -119,11 +119,11 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          if (placedOrders.isNotEmpty) ...[
+          if (OrderTrackingScreen.placedOrders.isNotEmpty) ...[
             const Text('तुमच्या ऑर्डर्स',
                 style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: AppColors.textDark)),
             const SizedBox(height: 10),
-            ...placedOrders.map(_buildPlacedOrderCard),
+            ...OrderTrackingScreen.placedOrders.map(_buildPlacedOrderCard),
             const SizedBox(height: 20),
           ],
           const Text('Demo ऑर्डर्स',
