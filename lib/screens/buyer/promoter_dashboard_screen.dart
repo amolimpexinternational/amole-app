@@ -13,7 +13,17 @@ import '../seller/seller_advertisement_screen.dart';
 import '../shared/weekly_market_catalog_screen.dart';
 
 class PromoterDashboardScreen extends StatefulWidget {
-  const PromoterDashboardScreen({super.key});
+  // ✅ Admin View साठी नवीन पॅरामीटर्स
+  final bool isAdminView;
+  final String? promoterName;
+  final String? promoterPhone;
+
+  const PromoterDashboardScreen({
+    super.key,
+    this.isAdminView = false,
+    this.promoterName,
+    this.promoterPhone,
+  });
 
   @override
   State<PromoterDashboardScreen> createState() => _PromoterDashboardScreenState();
@@ -42,7 +52,13 @@ class _PromoterDashboardScreenState extends State<PromoterDashboardScreen> {
   @override
   void initState() {
     super.initState();
-    _loadStatus();
+    if (widget.isAdminView) {
+      // Admin बघत असेल तर लोडिंग नको, डायरेक्ट डॅशबोर्ड दाखवायचा
+      _isLoading = false;
+      _isPromoter = true;
+    } else {
+      _loadStatus();
+    }
   }
 
   Future<void> _loadStatus() async {
@@ -77,6 +93,7 @@ class _PromoterDashboardScreenState extends State<PromoterDashboardScreen> {
   }
 
   Future<void> _selectMyStand() async {
+    if (widget.isAdminView) return; // Admin बदल करू शकत नाही
     setState(() => _standLoading = true);
     try {
       LocationPermission permission = await Geolocator.checkPermission();
@@ -120,6 +137,10 @@ class _PromoterDashboardScreenState extends State<PromoterDashboardScreen> {
   }
 
   Future<void> _toggleDeliveryBoy(bool value) async {
+    if (widget.isAdminView) {
+       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Admin फक्त बघू शकतो, बदल करू शकत नाही.')));
+       return;
+    }
     if (value && _standLocation.isEmpty) {
       await _selectMyStand();
       if (_standLocation.isEmpty) return;
@@ -132,8 +153,8 @@ class _PromoterDashboardScreenState extends State<PromoterDashboardScreen> {
     }
   }
 
-  // ✅ आठवडी बाजार — Toggle ON केल्यावर fee dialog
   Future<void> _joinAathwadiBazar() async {
+    if (widget.isAdminView) return;
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -172,6 +193,10 @@ class _PromoterDashboardScreenState extends State<PromoterDashboardScreen> {
   }
 
   Future<void> _toggleAathwadiBazar(bool v) async {
+    if (widget.isAdminView) {
+       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Admin फक्त बघू शकतो, बदल करू शकत नाही.')));
+       return;
+    }
     if (v) {
       await _joinAathwadiBazar();
     } else {
@@ -182,8 +207,8 @@ class _PromoterDashboardScreenState extends State<PromoterDashboardScreen> {
   }
 
   void _showReferDialog() {
-    const referCode = 'AMOLE-P123';
-    const referLink = 'https://amole.in/ref/AMOLE-P123';
+    final referCode = widget.isAdminView ? 'AMOLE-ADMIN' : 'AMOLE-P123';
+    final referLink = widget.isAdminView ? 'https://amole.in/ref/ADMIN' : 'https://amole.in/ref/AMOLE-P123';
 
     showModalBottomSheet(
       context: context,
@@ -210,12 +235,12 @@ class _PromoterDashboardScreenState extends State<PromoterDashboardScreen> {
               child: Row(children: [
                 const Icon(Icons.qr_code, color: Colors.green),
                 const SizedBox(width: 10),
-                const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('तुमचा Refer Code', style: TextStyle(fontSize: 11, color: AppColors.textLight)),
-                  Text(referCode, style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  const Text('तुमचा Refer Code', style: TextStyle(fontSize: 11, color: AppColors.textLight)),
+                  Text(referCode, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
                 ])),
                 IconButton(icon: const Icon(Icons.copy, color: Colors.green), onPressed: () {
-                  Clipboard.setData(const ClipboardData(text: referCode));
+                  Clipboard.setData(ClipboardData(text: referCode));
                   ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Refer Code कॉपी झाला!')));
                 }),
               ]),
@@ -227,9 +252,9 @@ class _PromoterDashboardScreenState extends State<PromoterDashboardScreen> {
               child: Row(children: [
                 const Icon(Icons.link, color: AppColors.primaryBlue),
                 const SizedBox(width: 10),
-                const Expanded(child: SelectableText(referLink, style: TextStyle(fontSize: 12))),
+                Expanded(child: SelectableText(referLink, style: const TextStyle(fontSize: 12))),
                 IconButton(icon: const Icon(Icons.copy, color: AppColors.primaryBlue), onPressed: () {
-                  Clipboard.setData(const ClipboardData(text: referLink));
+                  Clipboard.setData(ClipboardData(text: referLink));
                   ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Link कॉपी झाली!')));
                 }),
               ]),
@@ -333,7 +358,11 @@ class _PromoterDashboardScreenState extends State<PromoterDashboardScreen> {
 
     return Scaffold(
       backgroundColor: const Color(0xFFF5F7FA),
-      appBar: AppBar(backgroundColor: AppColors.primaryBlue, foregroundColor: Colors.white, title: const Text('प्रमोटर डॅशबोर्ड')),
+      appBar: AppBar(
+        backgroundColor: AppColors.primaryBlue, 
+        foregroundColor: Colors.white, 
+        title: Text(widget.isAdminView ? 'प्रमोटर: ${widget.promoterName}' : 'प्रमोटर डॅशबोर्ड')
+      ),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
@@ -341,11 +370,11 @@ class _PromoterDashboardScreenState extends State<PromoterDashboardScreen> {
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(gradient: const LinearGradient(colors: [AppColors.primaryBlue, AppColors.royalBlue], begin: Alignment.topLeft, end: Alignment.bottomRight), borderRadius: BorderRadius.circular(16)),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                Text('प्रमोटर कोड', style: TextStyle(color: Colors.white70, fontSize: 12)),
-                Icon(Icons.verified, color: Colors.white, size: 20),
+              Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+                Text('प्रमोटर कोड', style: const TextStyle(color: Colors.white70, fontSize: 12)),
+                const Icon(Icons.verified, color: Colors.white, size: 20),
               ]),
-              const Text('AMOLE-P123', style: TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.bold)),
+              Text(widget.isAdminView ? 'AMOLE-ADMIN' : 'AMOLE-P123', style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.bold)),
               const SizedBox(height: 16),
               Row(children: [
                 Expanded(child: _statBox('एकूण कमाई', '₹450', AppColors.successGreen)),
@@ -356,7 +385,7 @@ class _PromoterDashboardScreenState extends State<PromoterDashboardScreen> {
           ),
           const SizedBox(height: 16),
           GestureDetector(
-            onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ExpensesWalletScreen())),
+            onTap: widget.isAdminView ? null : () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ExpensesWalletScreen())),
             child: Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.primaryBlue.withValues(alpha: 0.2))),
@@ -379,11 +408,12 @@ class _PromoterDashboardScreenState extends State<PromoterDashboardScreen> {
             subtitle: _isDeliveryBoy ? 'सेवा ON - ${_standLocation.isNotEmpty ? _standLocation : "स्टँड सेट करा"}' : 'KYC करून डिलिव्हरी बॉय व्हा',
             trailing: Switch(value: _isDeliveryBoy, onChanged: _toggleDeliveryBoy, activeThumbColor: AppColors.primaryOrange),
             onTap: () {
+              if (widget.isAdminView) return;
               if (_standLocation.isEmpty) { _selectMyStand(); }
               else { Navigator.push(context, MaterialPageRoute(builder: (_) => const DeliveryBoyHomeScreen())); }
             },
           ),
-          if (_isDeliveryBoy)
+          if (_isDeliveryBoy && !widget.isAdminView)
             Padding(
               padding: const EdgeInsets.only(bottom: 12),
               child: OutlinedButton.icon(
@@ -394,7 +424,6 @@ class _PromoterDashboardScreenState extends State<PromoterDashboardScreen> {
               ),
             ),
 
-          // ✅ आठवडी बाजार — Toggle
           Container(
             margin: const EdgeInsets.only(bottom: 12),
             padding: const EdgeInsets.all(14),
