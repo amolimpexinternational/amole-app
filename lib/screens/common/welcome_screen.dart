@@ -119,60 +119,60 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
               ),
             ),
             
-            // === डॉट्स (निर्देशक) ===
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: List.generate(
-                _slides.length,
-                (index) => Container(
-                  margin: const EdgeInsets.symmetric(horizontal: 4),
-                  width: _currentPage == index ? 24 : 8,
-                  height: 8,
-                  decoration: BoxDecoration(
-                    color: _currentPage == index
-                        ? AppColors.primaryBlue
-                        : AppColors.lightGrey,
-                    borderRadius: BorderRadius.circular(4),
-                  ),
-                ),
-              ),
-            ),
-            
-            // === Continue बटन (आता चारही स्क्रीनवर दिसेल) ===
+            // === डॉट्स आणि Continue बटन एकाच रांगेत ===
             Padding(
-              padding: const EdgeInsets.all(24.0),
-              child: SizedBox(
-                width: double.infinity, // ✅ पूर्ण रुंदी
-                height: 52, // ✅ नक्की दिसण्यासाठी उंची दिली
-                child: ElevatedButton(
-                  onPressed: () {
-                    if (_currentPage < _slides.length - 1) {
-                      // पुढच्या स्लायडवर जा
-                      _pageController.nextPage(
-                        duration: const Duration(milliseconds: 300),
-                        curve: Curves.easeInOut,
-                      );
-                    } else {
-                      // शेवटच्या स्क्रीनवरून Language स्क्रीनवर जा
-                      _goToLanguageScreen();
-                    }
-                  },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primaryBlue,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
+              padding: const EdgeInsets.fromLTRB(24, 10, 24, 24),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  // डॉट्स (डाव्या बाजूला)
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: List.generate(
+                      _slides.length,
+                      (index) => Container(
+                        margin: const EdgeInsets.only(right: 6),
+                        width: _currentPage == index ? 24 : 8,
+                        height: 8,
+                        decoration: BoxDecoration(
+                          color: _currentPage == index
+                              ? AppColors.primaryBlue
+                              : AppColors.lightGrey,
+                          borderRadius: BorderRadius.circular(4),
+                        ),
+                      ),
                     ),
                   ),
-                  child: Text(
-                    // ✅ चारही स्क्रीनवर 'Continue' दिसणार
-                    AppStrings.continueText,
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.white,
+                  
+                  // Continue बटन (उजव्या बाजूला)
+                  ElevatedButton(
+                    onPressed: () {
+                      if (_currentPage < _slides.length - 1) {
+                        _pageController.nextPage(
+                          duration: const Duration(milliseconds: 300),
+                          curve: Curves.easeInOut,
+                        );
+                      } else {
+                        _goToLanguageScreen();
+                      }
+                    },
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.primaryBlue,
+                      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(25), // गोलाकार बटन
+                      ),
+                    ),
+                    child: Text(
+                      AppStrings.continueText,
+                      style: const TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white,
+                      ),
                     ),
                   ),
-                ),
+                ],
               ),
             ),
           ],
