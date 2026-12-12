@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import '../../constants/app_colors.dart';
 
@@ -10,10 +11,20 @@ class AdminKycLookupScreen extends StatefulWidget {
 
 class _AdminKycLookupScreenState extends State<AdminKycLookupScreen> {
   final _searchController = TextEditingController();
+
   bool _isLoading = false;
   Map<String, dynamic>? _userData;
   String? _error;
   String? _matchedBy;
+
+  String _selectedSearchType = 'Mobile Number';
+
+  final List<String> _searchTypes = [
+    'Mobile Number',
+    'PAN Card',
+    'Aadhaar Card',
+    'Name',
+  ];
 
   // Stage 2: Demo Database
   final List<Map<String, dynamic>> _demoDatabase = [
@@ -75,25 +86,90 @@ class _AdminKycLookupScreenState extends State<AdminKycLookupScreen> {
     },
   ];
 
-  String _detectSearchType(String q) {
-    final clean = q.replaceAll(' ', '').replaceAll('-', '');
-    final panRegex = RegExp(r'^[A-Z]{5}[0-9]{4}[A-Z]$');
+  String get _searchHint {
+    switch (_selectedSearchType) {
+      case 'Mobile Number':
+        return '10 अंकी Mobile Number टाका';
+      case 'PAN Card':
+        return 'उदा. ABCDE1234F';
+      case 'Aadhaar Card':
+        return '12 अंकी Aadhaar Number टाका';
+      case 'Name':
+        return 'व्यक्तीचे पूर्ण किंवा अर्धे नाव टाका';
+      default:
+        return 'शोधण्यासाठी माहिती टाका';
+    }
+  }
 
-    if (RegExp(r'^\d{10}$').hasMatch(clean)) return 'मोबाईल';
-    if (RegExp(r'^\d{12}$').hasMatch(clean)) return 'आधार';
-    if (panRegex.hasMatch(clean.toUpperCase())) return 'PAN';
-    return 'नाव';
+  TextInputType get _keyboardType {
+    if (_selectedSearchType == 'Mobile Number' ||
+        _selectedSearchType == 'Aadhaar Card') {
+      return TextInputType.number;
+    }
+    return TextInputType.text;
+  }
+
+  int? get _maxLength {
+    if (_selectedSearchType == 'Mobile Number') return 10;
+    if (_selectedSearchType == 'Aadhaar Card') return 12;
+    if (_selectedSearchType == 'PAN Card') return 10;
+    return null;
+  }
+
+  void _changeSearchType(String? value) {
+    if (value == null) return;
+
+    setState(() {
+      _selectedSearchType = value;
+      _searchController.clear();
+      _userData = null;
+      _error = null;
+      _matchedBy = null;
+    });
   }
 
   void _searchUser() {
     FocusScope.of(context).unfocus();
+
     final query = _searchController.text.trim();
 
     if (query.isEmpty) {
       setState(() {
-        _error = 'कृपया शोधण्यासाठी मोबाईल / आधार / PAN / नाव टाका';
+        _error = 'कृपया शोधण्यासाठी माहिती टाका.';
         _userData = null;
         _matchedBy = null;
+      });
+      return;
+    }
+
+    final clean = query
+        .replaceAll(' ', '')
+        .replaceAll('-', '')
+        .toUpperCase();
+
+    if (_selectedSearchType == 'Mobile Number' &&
+        !RegExp(r'^\d{10}$').hasMatch(clean)) {
+      setState(() {
+        _error = 'कृपया योग्य 10 अंकी Mobile Number टाका.';
+        _userData = null;
+      });
+      return;
+    }
+
+    if (_selectedSearchType == 'Aadhaar Card' &&
+        !RegExp(r'^\d{12}$').hasMatch(clean)) {
+      setState(() {
+        _error = 'कृपया योग्य 12 अंकी Aadhaar Number टाका.';
+        _userData = null;
+      });
+      return;
+    }
+
+    if (_selectedSearchType == 'PAN Card' &&
+        !RegExp(r'^[A-Z]{5}[0-9]{4}[A-Z]$').hasMatch(clean)) {
+      setState(() {
+        _error = 'कृपया योग्य PAN Number टाका. उदा. ABCDE1234F';
+        _userData = null;
       });
       return;
     }
@@ -105,50 +181,61 @@ class _AdminKycLookupScreenState extends State<AdminKycLookupScreen> {
       _matchedBy = null;
     });
 
-    final searchType = _detectSearchType(query);
-    final clean = query.replaceAll(' ', '').replaceAll('-', '').toLowerCase();
-
     Future.delayed(const Duration(milliseconds: 500), () {
       if (!mounted) return;
 
       Map<String, dynamic>? found;
-      String? matchField;
 
       for (final u in _demoDatabase) {
-        final mobile = (u['mobile'] as String).replaceAll(' ', '');
-        final aadhaar = (u['aadhaar'] as String).replaceAll(' ', '');
-        final pan = (u['pan'] as String).replaceAll(' ', '').toLowerCase();
+        final mobile = (u['mobile'] as String)
+            .replaceAll(' ', '')
+            .toUpperCase();
+
+        final aadhaar = (u['aadhaar'] as String)
+            .replaceAll(' ', '')
+            .replaceAll('-', '')
+            .toUpperCase();
+
+        final pan = (u['pan'] as String)
+            .replaceAll(' ', '')
+            .toUpperCase();
+
         final name = (u['name'] as String).toLowerCase();
 
-        if (searchType == 'मोबाईल' && mobile == clean) {
+        if (_selectedSearchType == 'Mobile Number' &&
+            mobile == clean) {
           found = u;
-          matchField = 'मोबाईल';
           break;
         }
-        if (searchType == 'आधार' && aadhaar == clean) {
+
+        if (_selectedSearchType == 'Aadhaar Card' &&
+            aadhaar == clean) {
           found = u;
-          matchField = 'आधार';
           break;
         }
-        if (searchType == 'PAN' && pan == clean) {
+
+        if (_selectedSearchType == 'PAN Card' &&
+            pan == clean) {
           found = u;
-          matchField = 'PAN';
           break;
         }
-        if (searchType == 'नाव' && name.contains(clean)) {
+
+        if (_selectedSearchType == 'Name' &&
+            name.contains(query.toLowerCase())) {
           found = u;
-          matchField = 'नाव';
           break;
         }
       }
 
       setState(() {
         _isLoading = false;
+
         if (found != null) {
           _userData = found;
-          _matchedBy = matchField;
+          _matchedBy = _selectedSearchType;
         } else {
-          _error = 'शोध सापडला नाही. $searchType ने ($query) कोणतीही नोंद नाही.';
+          _error =
+              '$_selectedSearchType ने "$query" कोणतीही नोंद सापडली नाही.';
         }
       });
     });
@@ -156,13 +243,17 @@ class _AdminKycLookupScreenState extends State<AdminKycLookupScreen> {
 
   void _toggleStatus() {
     if (_userData == null) return;
+
     setState(() {
-      _userData!['status'] = _userData!['status'] == 'Active' ? 'Inactive' : 'Active';
+      _userData!['status'] =
+          _userData!['status'] == 'Active' ? 'Inactive' : 'Active';
     });
+
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text('Status बदलला: ${_userData!['status']}'),
-        backgroundColor: _userData!['status'] == 'Active' ? Colors.green : Colors.orange,
+        backgroundColor:
+            _userData!['status'] == 'Active' ? Colors.green : Colors.orange,
       ),
     );
   }
@@ -178,7 +269,10 @@ class _AdminKycLookupScreenState extends State<AdminKycLookupScreen> {
     return Scaffold(
       backgroundColor: AppColors.lightGrey,
       appBar: AppBar(
-        title: const Text('KYC Lookup', style: TextStyle(fontWeight: FontWeight.bold)),
+        title: const Text(
+          'KYC Lookup',
+          style: TextStyle(fontWeight: FontWeight.bold),
+        ),
         backgroundColor: AppColors.primaryBlue,
         foregroundColor: Colors.white,
       ),
@@ -186,34 +280,137 @@ class _AdminKycLookupScreenState extends State<AdminKycLookupScreen> {
         padding: const EdgeInsets.all(16),
         child: Column(
           children: [
-            // Search Bar
+            // Search Section
             Container(
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(12),
-                boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.05), blurRadius: 6)],
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.05),
+                    blurRadius: 6,
+                  ),
+                ],
               ),
               child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const Text(
-                    'मोबाईल / आधार / PAN / नाव — कोणत्याही माध्यमातून शोधा',
-                    style: TextStyle(fontSize: 12, color: AppColors.textLight),
+                    'KYC माहिती शोधा',
+                    style: TextStyle(
+                      fontSize: 17,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.primaryBlue,
+                    ),
                   ),
-                  const SizedBox(height: 10),
+
+                  const SizedBox(height: 14),
+
+                  const Text(
+                    'Search By',
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.textDark,
+                    ),
+                  ),
+
+                  const SizedBox(height: 8),
+
+                  // Search Type Dropdown
+                  DropdownButtonFormField<String>(
+                    value: _selectedSearchType,
+                    isExpanded: true,
+                    decoration: InputDecoration(
+                      prefixIcon: const Icon(
+                        Icons.manage_search,
+                        color: AppColors.primaryBlue,
+                      ),
+                      filled: true,
+                      fillColor: AppColors.lightGrey,
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(10),
+                        borderSide: BorderSide.none,
+                      ),
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 14,
+                      ),
+                    ),
+                    items: _searchTypes.map((type) {
+                      IconData icon;
+
+                      switch (type) {
+                        case 'Mobile Number':
+                          icon = Icons.phone_android;
+                          break;
+                        case 'PAN Card':
+                          icon = Icons.credit_card;
+                          break;
+                        case 'Aadhaar Card':
+                          icon = Icons.badge;
+                          break;
+                        default:
+                          icon = Icons.person;
+                      }
+
+                      return DropdownMenuItem<String>(
+                        value: type,
+                        child: Row(
+                          children: [
+                            Icon(
+                              icon,
+                              size: 20,
+                              color: AppColors.primaryBlue,
+                            ),
+                            const SizedBox(width: 10),
+                            Text(type),
+                          ],
+                        ),
+                      );
+                    }).toList(),
+                    onChanged: _changeSearchType,
+                  ),
+
+                  const SizedBox(height: 14),
+
+                  const Text(
+                    'Search Details',
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.textDark,
+                    ),
+                  ),
+
+                  const SizedBox(height: 8),
+
+                  // Search Input and Button
                   Row(
                     children: [
                       Expanded(
                         child: TextField(
                           controller: _searchController,
-                          keyboardType: TextInputType.text,
-                          textCapitalization: TextCapitalization.characters,
+                          keyboardType: _keyboardType,
+                          textCapitalization:
+                              _selectedSearchType == 'PAN Card'
+                                  ? TextCapitalization.characters
+                                  : TextCapitalization.none,
+                          maxLength: _maxLength,
                           decoration: InputDecoration(
-                            hintText: 'मोबाईल (10) / आधार (12) / PAN / नाव',
-                            prefixIcon: const Icon(Icons.search, color: AppColors.primaryBlue),
+                            hintText: _searchHint,
+                            counterText: '',
+                            prefixIcon: const Icon(
+                              Icons.search,
+                              color: AppColors.primaryBlue,
+                            ),
                             filled: true,
                             fillColor: AppColors.lightGrey,
-                            border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide.none),
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(10),
+                              borderSide: BorderSide.none,
+                            ),
                           ),
                           onSubmitted: (_) => _searchUser(),
                         ),
@@ -225,21 +422,42 @@ class _AdminKycLookupScreenState extends State<AdminKycLookupScreen> {
                           onPressed: _isLoading ? null : _searchUser,
                           style: ElevatedButton.styleFrom(
                             backgroundColor: AppColors.primaryBlue,
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(10),
+                            ),
                           ),
                           child: _isLoading
-                              ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
-                              : const Text('शोधा', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+                              ? const SizedBox(
+                                  width: 20,
+                                  height: 20,
+                                  child: CircularProgressIndicator(
+                                    color: Colors.white,
+                                    strokeWidth: 2,
+                                  ),
+                                )
+                              : const Text(
+                                  'शोधा',
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
                         ),
                       ),
                     ],
                   ),
+
                   const SizedBox(height: 8),
-                  const Align(
-                    alignment: Alignment.centerLeft,
-                    child: Text(
-                      'Demo: 9876543210 | आधार: 1234 5678 9012 | PAN: ABCDE1234F | नाव: राजेश',
-                      style: TextStyle(fontSize: 10, color: Colors.grey),
+
+                  const Text(
+                    'Demo Mobile: 9876543210\n'
+                    'Demo Aadhaar: 1234 5678 9012\n'
+                    'Demo PAN: ABCDE1234F\n'
+                    'Demo Name: राजेश',
+                    style: TextStyle(
+                      fontSize: 11,
+                      color: Colors.grey,
+                      height: 1.5,
                     ),
                   ),
                 ],
@@ -250,17 +468,30 @@ class _AdminKycLookupScreenState extends State<AdminKycLookupScreen> {
             if (_error != null)
               Padding(
                 padding: const EdgeInsets.only(top: 20),
-                child: Text(_error!, style: const TextStyle(color: Colors.red, fontWeight: FontWeight.bold), textAlign: TextAlign.center),
+                child: Text(
+                  _error!,
+                  style: const TextStyle(
+                    color: Colors.red,
+                    fontWeight: FontWeight.bold,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
               ),
 
-            // Result
+            // Search Result
             if (_userData != null) ...[
               const SizedBox(height: 20),
               if (_matchedBy != null)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 8),
-                  child: Text('$_matchedBy ने सापडलं: ${_searchController.text}',
-                      style: const TextStyle(fontSize: 12, color: AppColors.successGreen, fontWeight: FontWeight.bold)),
+                  child: Text(
+                    '$_matchedBy ने सापडलं: ${_searchController.text}',
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: AppColors.successGreen,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
                 ),
               _buildProfileCard(),
             ],
@@ -273,6 +504,7 @@ class _AdminKycLookupScreenState extends State<AdminKycLookupScreen> {
   Widget _buildProfileCard() {
     final data = _userData!;
     final isActive = data['status'] == 'Active';
+
     final roleColor = (data['role'] as String).contains('Seller')
         ? Colors.teal
         : (data['role'] as String).contains('Rider')
@@ -285,8 +517,16 @@ class _AdminKycLookupScreenState extends State<AdminKycLookupScreen> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: isActive ? Colors.green.shade200 : Colors.red.shade200),
-        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.06), blurRadius: 8, offset: const Offset(0, 2))],
+        border: Border.all(
+          color: isActive ? Colors.green.shade200 : Colors.red.shade200,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.06),
+            blurRadius: 8,
+            offset: const Offset(0, 2),
+          ),
+        ],
       ),
       child: Column(
         children: [
@@ -295,32 +535,64 @@ class _AdminKycLookupScreenState extends State<AdminKycLookupScreen> {
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
               color: roleColor.withValues(alpha: 0.08),
-              borderRadius: const BorderRadius.vertical(top: Radius.circular(14)),
+              borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(14),
+              ),
             ),
             child: Row(
               children: [
                 CircleAvatar(
                   radius: 28,
                   backgroundColor: roleColor.withValues(alpha: 0.2),
-                  child: Text(data['name'][0], style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: roleColor)),
+                  child: Text(
+                    data['name'][0],
+                    style: TextStyle(
+                      fontSize: 24,
+                      fontWeight: FontWeight.bold,
+                      color: roleColor,
+                    ),
+                  ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(data['name'], style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-                      Text(data['role'], style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: roleColor)),
+                      Text(
+                        data['name'],
+                        style: const TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      Text(
+                        data['role'],
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                          color: roleColor,
+                        ),
+                      ),
                     ],
                   ),
                 ),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 4,
+                  ),
                   decoration: BoxDecoration(
                     color: isActive ? Colors.green : Colors.red,
                     borderRadius: BorderRadius.circular(20),
                   ),
-                  child: Text(data['status'], style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold)),
+                  child: Text(
+                    data['status'],
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 11,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
                 ),
               ],
             ),
@@ -334,24 +606,42 @@ class _AdminKycLookupScreenState extends State<AdminKycLookupScreen> {
               children: [
                 _infoRow(Icons.phone, 'मोबाईल', data['mobile']),
                 _infoRow(Icons.calendar_today, 'सामील तारीख', data['joined']),
-                if (data['franchise'] != '-') _infoRow(Icons.storefront, 'Franchise', data['franchise']),
-                if (data['cp'] != '-') _infoRow(Icons.hub, 'Channel Partner', data['cp']),
+                if (data['franchise'] != '-')
+                  _infoRow(Icons.storefront, 'Franchise', data['franchise']),
+                if (data['cp'] != '-')
+                  _infoRow(Icons.hub, 'Channel Partner', data['cp']),
 
                 const Divider(height: 24),
-                const Text('KYC डॉक्युमेंट्स', style: TextStyle(fontWeight: FontWeight.bold, color: AppColors.primaryBlue)),
+
+                const Text(
+                  'KYC डॉक्युमेंट्स',
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.primaryBlue,
+                  ),
+                ),
+
                 const SizedBox(height: 8),
+
                 _infoRow(Icons.badge, 'आधार क्रमांक', data['aadhaar']),
                 _infoRow(Icons.credit_card, 'पॅन कार्ड', data['pan']),
                 _infoRow(Icons.account_balance, 'बँक डिटेल्स', data['bank']),
                 _infoRow(Icons.home, 'पत्ता', data['address']),
-                if (data['vehicle'] != '-') _infoRow(Icons.directions_car, 'वाहन', data['vehicle']),
+
+                if (data['vehicle'] != '-')
+                  _infoRow(Icons.directions_car, 'वाहन', data['vehicle']),
 
                 const Divider(height: 24),
 
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text('Profile Status (ON/OFF)', style: TextStyle(fontWeight: FontWeight.bold)),
+                    const Expanded(
+                      child: Text(
+                        'Profile Status (ON/OFF)',
+                        style: TextStyle(fontWeight: FontWeight.bold),
+                      ),
+                    ),
                     Switch(
                       value: isActive,
                       onChanged: (v) => _toggleStatus(),
@@ -359,16 +649,34 @@ class _AdminKycLookupScreenState extends State<AdminKycLookupScreen> {
                     ),
                   ],
                 ),
+
                 const SizedBox(height: 10),
+
                 SizedBox(
                   width: double.infinity,
                   child: OutlinedButton.icon(
                     onPressed: () {
-                      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('संपूर्ण प्रोफाइल बघण्यासाठी Edit वर क्लिक करा (Stage 3)')));
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text(
+                            'संपूर्ण प्रोफाइल बघण्यासाठी Edit वर क्लिक करा (Stage 3)',
+                          ),
+                        ),
+                      );
                     },
-                    icon: const Icon(Icons.edit, color: AppColors.primaryBlue),
-                    label: const Text('KYC Edit करा', style: TextStyle(color: AppColors.primaryBlue)),
-                    style: OutlinedButton.styleFrom(side: const BorderSide(color: AppColors.primaryBlue)),
+                    icon: const Icon(
+                      Icons.edit,
+                      color: AppColors.primaryBlue,
+                    ),
+                    label: const Text(
+                      'KYC Edit करा',
+                      style: TextStyle(color: AppColors.primaryBlue),
+                    ),
+                    style: OutlinedButton.styleFrom(
+                      side: const BorderSide(
+                        color: AppColors.primaryBlue,
+                      ),
+                    ),
                   ),
                 ),
               ],
@@ -387,8 +695,25 @@ class _AdminKycLookupScreenState extends State<AdminKycLookupScreen> {
         children: [
           Icon(icon, size: 18, color: AppColors.textLight),
           const SizedBox(width: 10),
-          SizedBox(width: 110, child: Text(label, style: const TextStyle(fontSize: 13, color: AppColors.textLight))),
-          Expanded(child: Text(value, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600))),
+          SizedBox(
+            width: 110,
+            child: Text(
+              label,
+              style: const TextStyle(
+                fontSize: 13,
+                color: AppColors.textLight,
+              ),
+            ),
+          ),
+          Expanded(
+            child: Text(
+              value,
+              style: const TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
         ],
       ),
     );
