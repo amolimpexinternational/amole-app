@@ -57,6 +57,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
       body: SafeArea(
         child: Column(
           children: [
+            // === Skip बटन ===
             Align(
               alignment: Alignment.topRight,
               child: Padding(
@@ -70,6 +71,8 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                 ),
               ),
             ),
+            
+            // === स्लायडर (माहिती) ===
             Expanded(
               child: PageView.builder(
                 controller: _pageController,
@@ -115,6 +118,8 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                 },
               ),
             ),
+            
+            // === डॉट्स (निर्देशक) ===
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: List.generate(
@@ -132,23 +137,41 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                 ),
               ),
             ),
+            
+            // === Continue बटन (आता चारही स्क्रीनवर दिसेल) ===
             Padding(
               padding: const EdgeInsets.all(24.0),
-              child: ElevatedButton(
-                onPressed: () {
-                  if (_currentPage < _slides.length - 1) {
-                    _pageController.nextPage(
-                      duration: const Duration(milliseconds: 300),
-                      curve: Curves.easeInOut,
-                    );
-                  } else {
-                    _goToLanguageScreen();
-                  }
-                },
-                child: Text(
-                  _currentPage < _slides.length - 1
-                      ? AppStrings.nextText
-                      : AppStrings.continueText,
+              child: SizedBox(
+                width: double.infinity, // ✅ पूर्ण रुंदी
+                height: 52, // ✅ नक्की दिसण्यासाठी उंची दिली
+                child: ElevatedButton(
+                  onPressed: () {
+                    if (_currentPage < _slides.length - 1) {
+                      // पुढच्या स्लायडवर जा
+                      _pageController.nextPage(
+                        duration: const Duration(milliseconds: 300),
+                        curve: Curves.easeInOut,
+                      );
+                    } else {
+                      // शेवटच्या स्क्रीनवरून Language स्क्रीनवर जा
+                      _goToLanguageScreen();
+                    }
+                  },
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.primaryBlue,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                  child: Text(
+                    // ✅ चारही स्क्रीनवर 'Continue' दिसणार
+                    AppStrings.continueText,
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.white,
+                    ),
+                  ),
                 ),
               ),
             ),
