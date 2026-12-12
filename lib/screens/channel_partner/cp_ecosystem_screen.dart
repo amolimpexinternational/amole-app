@@ -5,8 +5,6 @@ import '../../constants/app_colors.dart';
 class CpEcosystemScreen extends StatelessWidget {
   const CpEcosystemScreen({super.key});
 
-  // संपूर्ण Amole App ची Demo आकडेवारी.
-  // Stage 3 मध्ये वास्तविक डेटा जोडला जाईल.
   static const Map<String, int> _globalData = {
     'Buyers': 25000,
     'Sellers': 1250,
@@ -15,8 +13,6 @@ class CpEcosystemScreen extends StatelessWidget {
     'Franchise': 200,
   };
 
-  // या Channel Partner च्या नेटवर्कची Demo आकडेवारी.
-  // सर्व Franchise ची बेरीज Dashboard वरील आकड्यांशी जुळते.
   static const List<Map<String, dynamic>> _franchises = [
     {
       'name': 'हडपसर फ्रँचायझी',
@@ -101,40 +97,195 @@ class CpEcosystemScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return DefaultTabController(
-      length: 2,
-      child: Scaffold(
-        backgroundColor: AppColors.lightGrey,
-        appBar: AppBar(
-          backgroundColor: AppColors.primaryBlue,
-          foregroundColor: AppColors.white,
-          title: const Text(
-            'Amole Ecosystem',
-            style: TextStyle(fontWeight: FontWeight.bold),
+    return Scaffold(
+      backgroundColor: AppColors.lightGrey,
+      appBar: AppBar(
+        backgroundColor: AppColors.primaryBlue,
+        foregroundColor: AppColors.white,
+        title: const Text(
+          'Amole Ecosystem',
+          style: TextStyle(fontWeight: FontWeight.bold),
+        ),
+      ),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _buildEcosystemHierarchy(),
+            const SizedBox(height: 22),
+            _buildGlobalOverview(),
+            const SizedBox(height: 22),
+            _buildMyNetwork(context),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // =========================================================
+  // ECOSYSTEM HIERARCHY
+  // =========================================================
+
+  Widget _buildEcosystemHierarchy() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _buildSectionHeading(
+          'Ecosystem Hierarchy',
+          'Amole App ची संपूर्ण रचना',
+          Icons.account_tree_outlined,
+        ),
+        const SizedBox(height: 14),
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: AppColors.white,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(
+              color: AppColors.primaryBlue.withValues(alpha: 0.15),
+            ),
           ),
-          bottom: const TabBar(
-            indicatorColor: AppColors.cyan,
-            indicatorWeight: 3,
-            labelColor: AppColors.white,
-            unselectedLabelColor: Colors.white70,
-            tabs: [
-              Tab(
-                icon: Icon(Icons.public),
-                text: 'Global Overview',
+          child: Column(
+            children: [
+              _buildHierarchyItem(
+                icon: Icons.public,
+                title: 'Amole App',
+                subtitle: 'संपूर्ण Amole Ecosystem',
+                color: AppColors.primaryBlue,
+                count: 'Global',
               ),
-              Tab(
-                icon: Icon(Icons.account_tree_outlined),
-                text: 'My Network',
+              _buildHierarchyLine(),
+              _buildHierarchyItem(
+                icon: Icons.hub_outlined,
+                title: 'Channel Partners',
+                subtitle: 'District Level Network',
+                color: Colors.deepPurple,
+                count: '${_globalData['Channel Partners']}',
+              ),
+              _buildHierarchyLine(),
+              _buildHierarchyItem(
+                icon: Icons.business_outlined,
+                title: 'Franchise',
+                subtitle: 'Channel Partner अंतर्गत',
+                color: Colors.teal,
+                count: '${_globalData['Franchise']}',
+              ),
+              _buildHierarchyLine(),
+              _buildHierarchyItem(
+                icon: Icons.storefront_outlined,
+                title: 'Sellers',
+                subtitle: 'Franchise अंतर्गत विक्रेते',
+                color: AppColors.successGreen,
+                count: '${_globalData['Sellers']}',
+              ),
+              _buildHierarchyLine(),
+              Row(
+                children: [
+                  Expanded(
+                    child: _buildHierarchyItem(
+                      icon: Icons.people_outline,
+                      title: 'Buyers',
+                      subtitle: 'ग्राहक',
+                      color: AppColors.primaryBlue,
+                      count: '${_globalData['Buyers']}',
+                      compact: true,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: _buildHierarchyItem(
+                      icon: Icons.campaign_outlined,
+                      title: 'Promoters',
+                      subtitle: 'प्रचारक',
+                      color: AppColors.primaryOrange,
+                      count: '${_globalData['Promoters']}',
+                      compact: true,
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
         ),
-        body: TabBarView(
-          children: [
-            _buildGlobalOverview(),
-            _buildMyNetwork(context),
-          ],
+      ],
+    );
+  }
+
+  Widget _buildHierarchyLine() {
+    return Padding(
+      padding: const EdgeInsets.only(left: 25),
+      child: Container(
+        height: 18,
+        width: 2,
+        color: AppColors.primaryBlue.withValues(alpha: 0.25),
+      ),
+    );
+  }
+
+  Widget _buildHierarchyItem({
+    required IconData icon,
+    required String title,
+    required String subtitle,
+    required Color color,
+    required String count,
+    bool compact = false,
+  }) {
+    return Container(
+      width: double.infinity,
+      padding: EdgeInsets.all(compact ? 10 : 12),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.06),
+        borderRadius: BorderRadius.circular(11),
+        border: Border.all(
+          color: color.withValues(alpha: 0.18),
         ),
+      ),
+      child: Row(
+        children: [
+          CircleAvatar(
+            radius: compact ? 17 : 20,
+            backgroundColor: color.withValues(alpha: 0.13),
+            child: Icon(
+              icon,
+              color: color,
+              size: compact ? 18 : 21,
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: TextStyle(
+                    fontSize: compact ? 12 : 14,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.textDark,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  subtitle,
+                  style: const TextStyle(
+                    fontSize: 10,
+                    color: AppColors.textLight,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Text(
+            count,
+            style: TextStyle(
+              fontSize: compact ? 12 : 14,
+              fontWeight: FontWeight.bold,
+              color: color,
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -144,8 +295,8 @@ class CpEcosystemScreen extends StatelessWidget {
   // =========================================================
 
   Widget _buildGlobalOverview() {
-    return ListView(
-      padding: const EdgeInsets.all(16),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _buildSectionHeading(
           'संपूर्ण Amole App',
@@ -153,7 +304,6 @@ class CpEcosystemScreen extends StatelessWidget {
           Icons.public,
         ),
         const SizedBox(height: 14),
-
         GridView.count(
           crossAxisCount: 2,
           shrinkWrap: true,
@@ -194,9 +344,7 @@ class CpEcosystemScreen extends StatelessWidget {
             ),
           ],
         ),
-
         const SizedBox(height: 18),
-
         _buildInfoCard(
           icon: Icons.security_outlined,
           title: 'Global Data Privacy',
@@ -204,9 +352,7 @@ class CpEcosystemScreen extends StatelessWidget {
               'या विभागात संपूर्ण Amole App ची फक्त एकूण आकडेवारी दिसते. '
               'इतर Channel Partners, Franchise किंवा सदस्यांची वैयक्तिक माहिती येथे दिसणार नाही.',
         ),
-
         const SizedBox(height: 12),
-
         _buildDemoNote(),
       ],
     );
@@ -217,17 +363,15 @@ class CpEcosystemScreen extends StatelessWidget {
   // =========================================================
 
   Widget _buildMyNetwork(BuildContext context) {
-    return ListView(
-      padding: const EdgeInsets.all(16),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _buildSectionHeading(
           'माझे Network',
           'या Channel Partner च्या अंतर्गत असलेली आकडेवारी',
           Icons.account_tree_outlined,
         ),
-
         const SizedBox(height: 14),
-
         Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
@@ -278,9 +422,7 @@ class CpEcosystemScreen extends StatelessWidget {
             ],
           ),
         ),
-
         const SizedBox(height: 16),
-
         GridView.count(
           crossAxisCount: 2,
           shrinkWrap: true,
@@ -315,26 +457,20 @@ class CpEcosystemScreen extends StatelessWidget {
             ),
           ],
         ),
-
         const SizedBox(height: 20),
-
         _buildSectionHeading(
           'Franchise नुसार माहिती',
           'प्रत्येक Franchise चा तपशील पाहण्यासाठी निवडा',
           Icons.business_outlined,
         ),
-
         const SizedBox(height: 12),
-
         ..._franchises.map(
           (franchise) => _buildFranchiseCard(
             context,
             franchise,
           ),
         ),
-
         const SizedBox(height: 12),
-
         _buildDemoNote(),
       ],
     );
