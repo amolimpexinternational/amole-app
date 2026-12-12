@@ -90,10 +90,15 @@ class _PromoterListScreenState extends State<PromoterListScreen> {
                   borderRadius:
                       const BorderRadius.vertical(top: Radius.circular(12)),
                   onTap: () {
+                    // ✅ Admin View म्हणून उघडेल
                     Navigator.push(
                       context,
                       MaterialPageRoute(
-                          builder: (_) => const PromoterDashboardScreen()),
+                          builder: (_) => PromoterDashboardScreen(
+                                isAdminView: true,
+                                promoterName: p['name'] as String,
+                                promoterPhone: p['phone'] as String,
+                              )),
                     );
                   },
                   child: Padding(
