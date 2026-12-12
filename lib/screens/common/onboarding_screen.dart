@@ -68,21 +68,24 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       body: SafeArea(
         child: Column(
           children: [
-            // Skip Button
+            // १. वरच्या उजव्या कोपऱ्यातील Skip बटन
             Align(
               alignment: Alignment.topRight,
-              child: TextButton(
-                onPressed: () {
-                  Navigator.pushReplacement(
-                    context,
-                    MaterialPageRoute(builder: (_) => const LanguageScreen()),
-                  );
-                },
-                child: const Text('Skip', style: TextStyle(color: AppColors.textLight, fontSize: 16)),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+                child: TextButton(
+                  onPressed: () {
+                    Navigator.pushReplacement(
+                      context,
+                      MaterialPageRoute(builder: (_) => const LanguageScreen()),
+                    );
+                  },
+                  child: const Text('Skip', style: TextStyle(color: AppColors.textLight, fontSize: 16, fontWeight: FontWeight.bold)),
+                ),
               ),
             ),
-            
-            // PageView
+
+            // २. मधला भाग (स्लायडर)
             Expanded(
               child: PageView.builder(
                 controller: _pageController,
@@ -92,88 +95,98 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 itemCount: _pages.length,
                 itemBuilder: (context, index) {
                   final page = _pages[index];
-                  return Padding(
-                    padding: const EdgeInsets.all(40.0),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        // ✅ पहिल्या स्क्रीनवर लोगो, बाकीवर आयकॉन
-                        Container(
-                          width: 200,
-                          height: 200,
-                          padding: const EdgeInsets.all(30),
-                          decoration: BoxDecoration(
-                            color: (page['color'] as Color).withValues(alpha: 0.1),
-                            shape: BoxShape.circle,
-                          ),
-                          child: page['isLogo'] == true
-                              ? ClipOval(
-                                  child: Image.asset(
-                                    'assets/images/logo.png',
-                                    fit: BoxFit.contain,
+                  // ✅ SingleChildScrollView वापरल्यामुळे स्क्रीन लहान असली तरी कंटेंट कापला जाणार नाही
+                  return SingleChildScrollView(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 32.0, vertical: 20.0),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const SizedBox(height: 20), // वरून थोडी जागा
+                          // लोगो किंवा आयकॉन (आकार थोडा कमी केला)
+                          Container(
+                            width: 160,
+                            height: 160,
+                            padding: const EdgeInsets.all(20),
+                            decoration: BoxDecoration(
+                              color: (page['color'] as Color).withValues(alpha: 0.1),
+                              shape: BoxShape.circle,
+                            ),
+                            child: page['isLogo'] == true
+                                ? ClipOval(
+                                    child: Image.asset(
+                                      'assets/images/logo.png',
+                                      fit: BoxFit.contain,
+                                    ),
+                                  )
+                                : Icon(
+                                    page['icon'] as IconData,
+                                    size: 80,
+                                    color: page['color'] as Color,
                                   ),
-                                )
-                              : Icon(
-                                  page['icon'] as IconData,
-                                  size: 120,
-                                  color: page['color'] as Color,
-                                ),
-                        ),
-                        const SizedBox(height: 50),
-                        
-                        // Title
-                        Text(
-                          page['title'] as String,
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            fontSize: 26,
-                            fontWeight: FontWeight.bold,
-                            color: page['color'] as Color,
                           ),
-                        ),
-                        const SizedBox(height: 20),
-                        
-                        // Description
-                        Text(
-                          page['description'] as String,
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(
-                            fontSize: 16,
-                            color: AppColors.textLight,
-                            height: 1.5,
+                          const SizedBox(height: 40),
+
+                          // Title
+                          Text(
+                            page['title'] as String,
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontSize: 24,
+                              fontWeight: FontWeight.bold,
+                              color: page['color'] as Color,
+                            ),
                           ),
-                        ),
-                      ],
+                          const SizedBox(height: 16),
+
+                          // Description
+                          Text(
+                            page['description'] as String,
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(
+                              fontSize: 15,
+                              color: AppColors.textLight,
+                              height: 1.5,
+                            ),
+                          ),
+                          const SizedBox(height: 20),
+                        ],
+                      ),
                     ),
                   );
                 },
               ),
             ),
 
-            // Bottom Area (Dots & Button)
-            Padding(
-              padding: const EdgeInsets.all(30.0),
+            // ३. खालचा भाग (डॉट्स आणि निळं Continue बटन) - ✅ स्क्रीनच्या तळाशी फिक्स
+            Container(
+              padding: const EdgeInsets.fromLTRB(24, 10, 24, 24),
+              decoration: const BoxDecoration(
+                color: Colors.white,
+              ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  // Dots Indicator
+                  // डावीकडील डॉट्स
                   Row(
+                    mainAxisSize: MainAxisSize.min,
                     children: List.generate(
                       _pages.length,
                       (index) => buildDot(index),
                     ),
                   ),
-                  
-                  // ✅ Next / Continue / Get Started Button
+
+                  // उजवीकडील निळं बटन
                   ElevatedButton(
                     onPressed: _nextPage,
                     style: ElevatedButton.styleFrom(
                       backgroundColor: _pages[_currentPage]['color'] as Color,
-                      padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 15),
+                      padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 14),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+                      elevation: 2,
                     ),
                     child: Text(
-                      _currentPage == _pages.length - 1 ? 'Get Started' : 'Continue', // ✅ 'Next' चं 'Continue' केलं
+                      _currentPage == _pages.length - 1 ? 'Get Started' : 'Continue',
                       style: const TextStyle(fontSize: 16, color: Colors.white, fontWeight: FontWeight.bold),
                     ),
                   ),
