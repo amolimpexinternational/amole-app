@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import '../../constants/app_colors.dart';
 
@@ -143,6 +144,172 @@ class _FranchiseEcosystemScreenState
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text('$title — Stage 3 मध्ये पूर्ण केले जाईल.'),
+      ),
+    );
+  }
+
+  // =========================================================
+  // ECOSYSTEM HIERARCHY
+  // =========================================================
+
+  Widget _buildEcosystemHierarchy() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _buildSectionHeader(
+          title: 'ECOSYSTEM HIERARCHY',
+          subtitle: 'Amole App ची संपूर्ण रचना',
+        ),
+        const SizedBox(height: 12),
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: AppColors.white,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(
+              color: AppColors.primaryBlue.withValues(alpha: 0.12),
+            ),
+          ),
+          child: Column(
+            children: [
+              _buildHierarchyItem(
+                icon: Icons.public,
+                title: 'Amole App',
+                subtitle: 'संपूर्ण Amole Ecosystem',
+                count: 'Global',
+                color: AppColors.primaryBlue,
+              ),
+              _buildHierarchyLine(),
+              _buildHierarchyItem(
+                icon: Icons.hub_outlined,
+                title: 'Channel Partners',
+                subtitle: 'District Level',
+                count: '24',
+                color: Colors.deepPurple,
+              ),
+              _buildHierarchyLine(),
+              _buildHierarchyItem(
+                icon: Icons.business_outlined,
+                title: 'Franchise',
+                subtitle: 'Channel Partner अंतर्गत',
+                count: '86',
+                color: Colors.teal,
+              ),
+              _buildHierarchyLine(),
+              _buildHierarchyItem(
+                icon: Icons.storefront_outlined,
+                title: 'Sellers',
+                subtitle: 'Franchise अंतर्गत',
+                count: '2,840',
+                color: AppColors.successGreen,
+              ),
+              _buildHierarchyLine(),
+              Row(
+                children: [
+                  Expanded(
+                    child: _buildHierarchyItem(
+                      icon: Icons.people_outline,
+                      title: 'Buyers',
+                      subtitle: 'ग्राहक',
+                      count: '48,650',
+                      color: AppColors.primaryBlue,
+                      compact: true,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: _buildHierarchyItem(
+                      icon: Icons.campaign_outlined,
+                      title: 'Promoters',
+                      subtitle: 'प्रचारक',
+                      count: '12,480',
+                      color: AppColors.primaryOrange,
+                      compact: true,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildHierarchyLine() {
+    return Padding(
+      padding: const EdgeInsets.only(left: 25),
+      child: Container(
+        height: 18,
+        width: 2,
+        color: AppColors.primaryBlue.withValues(alpha: 0.25),
+      ),
+    );
+  }
+
+  Widget _buildHierarchyItem({
+    required IconData icon,
+    required String title,
+    required String subtitle,
+    required String count,
+    required Color color,
+    bool compact = false,
+  }) {
+    return Container(
+      width: double.infinity,
+      padding: EdgeInsets.all(compact ? 10 : 12),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.06),
+        borderRadius: BorderRadius.circular(11),
+        border: Border.all(
+          color: color.withValues(alpha: 0.18),
+        ),
+      ),
+      child: Row(
+        children: [
+          CircleAvatar(
+            radius: compact ? 17 : 20,
+            backgroundColor: color.withValues(alpha: 0.13),
+            child: Icon(
+              icon,
+              color: color,
+              size: compact ? 18 : 21,
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: TextStyle(
+                    fontSize: compact ? 12 : 14,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.textDark,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  subtitle,
+                  style: const TextStyle(
+                    fontSize: 10,
+                    color: AppColors.textLight,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Text(
+            count,
+            style: TextStyle(
+              fontSize: compact ? 12 : 14,
+              fontWeight: FontWeight.bold,
+              color: color,
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -299,22 +466,13 @@ class _FranchiseEcosystemScreenState
           Row(
             children: [
               Expanded(
-                child: _networkMiniStat(
-                  '850',
-                  'Buyers',
-                ),
+                child: _networkMiniStat('850', 'Buyers'),
               ),
               Expanded(
-                child: _networkMiniStat(
-                  '24',
-                  'Sellers',
-                ),
+                child: _networkMiniStat('24', 'Sellers'),
               ),
               Expanded(
-                child: _networkMiniStat(
-                  '118',
-                  'Promoters',
-                ),
+                child: _networkMiniStat('118', 'Promoters'),
               ),
             ],
           ),
@@ -705,10 +863,12 @@ class _FranchiseEcosystemScreenState
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            _buildEcosystemHierarchy(),
+            const SizedBox(height: 24),
+
             _buildSectionHeader(
               title: 'AMOLE PLATFORM OVERVIEW',
-              subtitle:
-                  'संपूर्ण Amole Platform ची एकूण व्याप्ती',
+              subtitle: 'संपूर्ण Amole Platform ची एकूण व्याप्ती',
             ),
             const SizedBox(height: 12),
 
@@ -770,7 +930,8 @@ class _FranchiseEcosystemScreenState
 
             _buildSectionHeader(
               title: 'District-wise Network',
-              subtitle: 'तुमच्या Franchise network ची जिल्हानुसार व्याप्ती',
+              subtitle:
+                  'तुमच्या Franchise network ची जिल्हानुसार व्याप्ती',
             ),
             const SizedBox(height: 12),
 
