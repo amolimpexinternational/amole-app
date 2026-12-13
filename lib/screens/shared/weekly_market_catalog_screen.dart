@@ -50,23 +50,35 @@ class _WeeklyMarketCatalogScreenState extends State<WeeklyMarketCatalogScreen> {
           // ✅ हे फंक्शन लिंक वरून डेटा भरायला मदत करेल
           void fetchProductData() {
             final input = productIdCtrl.text.trim();
-            if (input.isEmpty) return;
+            if (input.isEmpty) {
+              ScaffoldMessenger.of(ctx).showSnackBar(const SnackBar(content: Text('कृपया आधी प्रॉडक्टची लिंक किंवा आयडी टाका'), backgroundColor: Colors.orange));
+              return;
+            }
 
-            // लिंक मधून शेवटचा ID काढणे (उदा. https://amole.in/p/GR-12345 -> GR-12345)
-            final searchId = input.split('/').last;
-            
+            // लिंक मधून शेवटचा ID काढणे (उदा. https://amole.in/product/p1?ref=xyz -> p1)
+            String searchId = input;
+            if (input.contains('/')) {
+              final uri = Uri.tryParse(input);
+              if (uri != null && uri.pathSegments.isNotEmpty) {
+                searchId = uri.pathSegments.last; 
+              } else {
+                searchId = input.split('/').last; // फॉलबॅक
+              }
+            }
+            searchId = searchId.toLowerCase();
+
             try {
               // डेमो डेटाबेसमधून प्रॉडक्ट शोधणे
               final product = ProductDatabase.products.firstWhere(
-                (p) => p.id == searchId || p.id.toLowerCase() == searchId.toLowerCase()
+                (p) => p.id.toLowerCase() == searchId || p.name.toLowerCase().contains(searchId)
               );
               
               // माहिती आपोआप भरणे
               nameCtrl.text = product.name;
               priceCtrl.text = product.sellingPrice.toStringAsFixed(0);
               descCtrl.text = product.description;
-              brandCtrl.text = product.keywords; // डमी ब्रँड
               quantityCtrl.text = product.stock.toString();
+              // डमी डेटा म्हणून इतर फिल्ड्स रिकामे ठेवू किंवा डिफॉल्ट टाकू
               
               // कॅटेगरी मॅच करणे
               if (categories.contains(product.category)) {
@@ -74,159 +86,171 @@ class _WeeklyMarketCatalogScreenState extends State<WeeklyMarketCatalogScreen> {
               }
 
               setSheetState(() {});
-              ScaffoldMessenger.of(context).showSnackBar(
+              ScaffoldMessenger.of(ctx).showSnackBar(
                 const SnackBar(content: Text('✅ प्रॉडक्टची माहिती आपोआप भरली गेली!'), backgroundColor: Colors.green),
               );
             } catch (e) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('❌ प्रॉडक्ट सापडलं नाही. आयडी तपासा.'), backgroundColor: Colors.red),
+              ScaffoldMessenger.of(ctx).showSnackBar(
+                const SnackBar(content: Text('❌ प्रॉडक्ट सापडलं नाही. कृपया योग्य लिंक किंवा आयडी टाका (उदा. p1).'), backgroundColor: Colors.red),
               );
             }
           }
 
           return Padding(
+            // ✅ कीबोर्ड आल्यावर स्क्रीन वर सरकवण्यासाठी
             padding: EdgeInsets.only(bottom: MediaQuery.of(ctx).viewInsets.bottom, top: 20, left: 20, right: 20),
-            child: ConstrainedBox(
-              constraints: BoxConstraints(maxHeight: MediaQuery.of(ctx).size.height * 0.85),
-              child: SingleChildScrollView(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(children: [
-                      const Expanded(child: Text('आठवडी बाजारात प्रॉडक्ट जोडा', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold))),
-                      IconButton(icon: const Icon(Icons.close), onPressed: () => Navigator.pop(ctx)),
-                    ]),
-                    const SizedBox(height: 8),
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(children: [
+                    const Expanded(child: Text('आठवडी बाजारात प्रॉडक्ट जोडा', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold))),
+                    IconButton(icon: const Icon(Icons.close), onPressed: () => Navigator.pop(ctx)),
+                  ]),
+                  const SizedBox(height: 8),
 
-                    // ✅ लिंक आणि जोडा बटन एकाच रांगेत
-                    _sectionLabel('प्रॉडक्ट आयडी किंवा लिंक टाका'),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: _inputField(productIdCtrl, 'उदा. GR-12345'),
-                        ),
-                        const SizedBox(width: 8),
-                        SizedBox(
-                          height: 48,
-                          child: ElevatedButton(
-                            onPressed: fetchProductData,
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: AppColors.primaryBlue,
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                            ),
-                            child: const Text('लिंक जोडा', style: TextStyle(color: Colors.white, fontSize: 13)),
+                  // ✅ लिंक आणि जोडा बटन एकाच रांगेत
+                  _sectionLabel('प्रॉडक्ट आयडी किंवा लिंक टाका'),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: TextField(
+                          controller: productIdCtrl,
+                          keyboardType: TextInputType.url,
+                          decoration: InputDecoration(
+                            hintText: 'उदा. p1 किंवा https://...',
+                            border: const OutlineInputBorder(),
+                            contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+                            isDense: true,
+                            suffixIcon: IconButton(
+                              icon: const Icon(Icons.clear, size: 18),
+                              onPressed: () => productIdCtrl.clear(),
+                            )
                           ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 10),
-
-                    Center(
-                      child: GestureDetector(
-                        onTap: () async {
-                          final img = await ImagePicker().pickImage(source: ImageSource.gallery, imageQuality: 80);
-                          if (img != null) setSheetState(() => pickedImage = File(img.path));
-                        },
-                        child: Container(
-                          height: 110, width: 110,
-                          decoration: BoxDecoration(
-                            color: AppColors.lightGrey,
-                            borderRadius: BorderRadius.circular(10),
-                            border: Border.all(color: pickedImage != null ? AppColors.successGreen : Colors.grey.shade400, width: 2),
-                          ),
-                          child: pickedImage != null
-                              ? ClipRRect(borderRadius: BorderRadius.circular(9), child: Image.file(pickedImage!, fit: BoxFit.cover))
-                              : const Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                                  Icon(Icons.add_a_photo, color: AppColors.primaryBlue, size: 28),
-                                  SizedBox(height: 4),
-                                  Text('फोटो जोडा', style: TextStyle(fontSize: 11, color: AppColors.textLight)),
-                                ]),
                         ),
                       ),
-                    ),
-                    const SizedBox(height: 16),
+                      const SizedBox(width: 8),
+                      SizedBox(
+                        height: 50, // टेक्स्ट फिल्डच्या उंचीशी मॅच होण्यासाठी
+                        child: ElevatedButton(
+                          onPressed: fetchProductData,
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: AppColors.primaryBlue,
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                          ),
+                          child: const Text('लिंक जोडा', style: TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold)),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
 
-                    _sectionLabel('मूलभूत माहिती'),
-                    _inputField(nameCtrl, 'प्रॉडक्टचे नाव *'),
-                    const SizedBox(height: 10),
-                    Row(children: [
-                      Expanded(child: DropdownButtonFormField<String>(
-                        value: selectedCategory,
-                        decoration: const InputDecoration(labelText: 'श्रेणी *', border: OutlineInputBorder(), contentPadding: EdgeInsets.symmetric(horizontal: 10, vertical: 12), isDense: true),
-                        items: categories.map((c) => DropdownMenuItem(value: c, child: Text(c, style: const TextStyle(fontSize: 13)))).toList(),
-                        onChanged: (v) => setSheetState(() => selectedCategory = v!),
-                      )),
-                      const SizedBox(width: 10),
-                      Expanded(child: _inputField(brandCtrl, 'ब्रँड (ऐच्छिक)')),
-                    ]),
-                    const SizedBox(height: 10),
-                    _sectionLabel('किंमत आणि संख्या'),
-                    Row(children: [
-                      Expanded(child: _inputField(priceCtrl, 'किंमत (₹) *', keyboardType: TextInputType.number)),
-                      const SizedBox(width: 10),
-                      Expanded(child: _inputField(quantityCtrl, 'उपलब्ध संख्या', keyboardType: TextInputType.number)),
-                    ]),
-                    const SizedBox(height: 10),
-                    Row(children: [
-                      Expanded(flex: 2, child: _inputField(weightCtrl, 'वजन / प्रमाण', keyboardType: TextInputType.number)),
-                      const SizedBox(width: 10),
-                      Expanded(child: DropdownButtonFormField<String>(
-                        value: selectedUnit,
-                        decoration: const InputDecoration(labelText: 'युनिट', border: OutlineInputBorder(), contentPadding: EdgeInsets.symmetric(horizontal: 10, vertical: 12), isDense: true),
-                        items: units.map((u) => DropdownMenuItem(value: u, child: Text(u, style: const TextStyle(fontSize: 13)))).toList(),
-                        onChanged: (v) => setSheetState(() => selectedUnit = v!),
-                      )),
-                    ]),
-                    const SizedBox(height: 10),
-                    _sectionLabel('रंग, साईज आणि मटेरियल'),
-                    _inputField(colorCtrl, 'रंग (उदा. लाल, निळा)'),
-                    const SizedBox(height: 10),
-                    _inputField(sizeCtrl, 'साईज (उदा. M, L, XL, 5 inch)'),
-                    const SizedBox(height: 10),
-                    _inputField(materialCtrl, 'मटेरियल (उदा. कॉटन, स्टील)'),
-                    const SizedBox(height: 10),
-                    _sectionLabel('सखोल वर्णन'),
-                    TextField(
-                      controller: descCtrl, maxLines: 4, maxLength: 500,
-                      decoration: const InputDecoration(hintText: 'उत्पादनाची संपूर्ण माहिती — वापर, फायदे, खासियत, इत्यादी...', border: OutlineInputBorder(), contentPadding: EdgeInsets.all(12)),
-                    ),
-                    const SizedBox(height: 12),
-                    SizedBox(width: double.infinity, child: ElevatedButton.icon(
-                      onPressed: () {
-                        if (nameCtrl.text.trim().isEmpty || priceCtrl.text.trim().isEmpty) {
-                          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('नाव आणि किंमत आवश्यक!'), backgroundColor: Colors.red));
-                          return;
-                        }
-                        Navigator.pop(ctx);
-                        setState(() {
-                          _catalogItems.add({
-                            'id': DateTime.now().millisecondsSinceEpoch.toString(),
-                            'productId': productIdCtrl.text.trim(),
-                            'name': nameCtrl.text.trim(),
-                            'price': double.tryParse(priceCtrl.text) ?? 0,
-                            'image': pickedImage,
-                            'isActive': true,
-                            'category': selectedCategory,
-                            'brand': brandCtrl.text.trim(),
-                            'description': descCtrl.text.trim(),
-                            'color': colorCtrl.text.trim(),
-                            'weight': weightCtrl.text.trim(),
-                            'unit': selectedUnit,
-                            'size': sizeCtrl.text.trim(),
-                            'material': materialCtrl.text.trim(),
-                            'quantity': quantityCtrl.text.trim(),
-                          });
-                        });
-                        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('प्रॉडक्ट जोडले!'), backgroundColor: AppColors.successGreen));
+                  Center(
+                    child: GestureDetector(
+                      onTap: () async {
+                        final img = await ImagePicker().pickImage(source: ImageSource.gallery, imageQuality: 80);
+                        if (img != null) setSheetState(() => pickedImage = File(img.path));
                       },
-                      icon: const Icon(Icons.check, color: Colors.white),
-                      label: const Text('प्रॉडक्ट जोडा', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15)),
-                      style: ElevatedButton.styleFrom(backgroundColor: Colors.teal, padding: const EdgeInsets.symmetric(vertical: 14)),
+                      child: Container(
+                        height: 110, width: 110,
+                        decoration: BoxDecoration(
+                          color: AppColors.lightGrey,
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(color: pickedImage != null ? AppColors.successGreen : Colors.grey.shade400, width: 2),
+                        ),
+                        child: pickedImage != null
+                            ? ClipRRect(borderRadius: BorderRadius.circular(9), child: Image.file(pickedImage!, fit: BoxFit.cover))
+                            : const Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                                Icon(Icons.add_a_photo, color: AppColors.primaryBlue, size: 28),
+                                SizedBox(height: 4),
+                                Text('फोटो जोडा', style: TextStyle(fontSize: 11, color: AppColors.textLight)),
+                              ]),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+
+                  _sectionLabel('मूलभूत माहिती'),
+                  _inputField(nameCtrl, 'प्रॉडक्टचे नाव *'),
+                  const SizedBox(height: 10),
+                  Row(children: [
+                    Expanded(child: DropdownButtonFormField<String>(
+                      value: selectedCategory,
+                      decoration: const InputDecoration(labelText: 'श्रेणी *', border: OutlineInputBorder(), contentPadding: EdgeInsets.symmetric(horizontal: 10, vertical: 12), isDense: true),
+                      items: categories.map((c) => DropdownMenuItem(value: c, child: Text(c, style: const TextStyle(fontSize: 13)))).toList(),
+                      onChanged: (v) => setSheetState(() => selectedCategory = v!),
                     )),
-                    const SizedBox(height: 20),
-                  ],
-                ),
+                    const SizedBox(width: 10),
+                    Expanded(child: _inputField(brandCtrl, 'ब्रँड (ऐच्छिक)')),
+                  ]),
+                  const SizedBox(height: 10),
+                  _sectionLabel('किंमत आणि संख्या'),
+                  Row(children: [
+                    Expanded(child: _inputField(priceCtrl, 'किंमत (₹) *', keyboardType: TextInputType.number)),
+                    const SizedBox(width: 10),
+                    Expanded(child: _inputField(quantityCtrl, 'उपलब्ध संख्या', keyboardType: TextInputType.number)),
+                  ]),
+                  const SizedBox(height: 10),
+                  Row(children: [
+                    Expanded(flex: 2, child: _inputField(weightCtrl, 'वजन / प्रमाण', keyboardType: TextInputType.number)),
+                    const SizedBox(width: 10),
+                    Expanded(child: DropdownButtonFormField<String>(
+                      value: selectedUnit,
+                      decoration: const InputDecoration(labelText: 'युनिट', border: OutlineInputBorder(), contentPadding: EdgeInsets.symmetric(horizontal: 10, vertical: 12), isDense: true),
+                      items: units.map((u) => DropdownMenuItem(value: u, child: Text(u, style: const TextStyle(fontSize: 13)))).toList(),
+                      onChanged: (v) => setSheetState(() => selectedUnit = v!),
+                    )),
+                  ]),
+                  const SizedBox(height: 10),
+                  _sectionLabel('रंग, साईज आणि मटेरियल'),
+                  _inputField(colorCtrl, 'रंग (उदा. लाल, निळा)'),
+                  const SizedBox(height: 10),
+                  _inputField(sizeCtrl, 'साईज (उदा. M, L, XL, 5 inch)'),
+                  const SizedBox(height: 10),
+                  _inputField(materialCtrl, 'मटेरियल (उदा. कॉटन, स्टील)'),
+                  const SizedBox(height: 10),
+                  _sectionLabel('सखोल वर्णन'),
+                  TextField(
+                    controller: descCtrl, maxLines: 4, maxLength: 500,
+                    decoration: const InputDecoration(hintText: 'उत्पादनाची संपूर्ण माहिती — वापर, फायदे, खासियत, इत्यादी...', border: OutlineInputBorder(), contentPadding: EdgeInsets.all(12)),
+                  ),
+                  const SizedBox(height: 12),
+                  SizedBox(width: double.infinity, child: ElevatedButton.icon(
+                    onPressed: () {
+                      if (nameCtrl.text.trim().isEmpty || priceCtrl.text.trim().isEmpty) {
+                        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('नाव आणि किंमत आवश्यक!'), backgroundColor: Colors.red));
+                        return;
+                      }
+                      Navigator.pop(ctx);
+                      setState(() {
+                        _catalogItems.add({
+                          'id': DateTime.now().millisecondsSinceEpoch.toString(),
+                          'productId': productIdCtrl.text.trim(),
+                          'name': nameCtrl.text.trim(),
+                          'price': double.tryParse(priceCtrl.text) ?? 0,
+                          'image': pickedImage,
+                          'isActive': true,
+                          'category': selectedCategory,
+                          'brand': brandCtrl.text.trim(),
+                          'description': descCtrl.text.trim(),
+                          'color': colorCtrl.text.trim(),
+                          'weight': weightCtrl.text.trim(),
+                          'unit': selectedUnit,
+                          'size': sizeCtrl.text.trim(),
+                          'material': materialCtrl.text.trim(),
+                          'quantity': quantityCtrl.text.trim(),
+                        });
+                      });
+                      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('प्रॉडक्ट जोडले!'), backgroundColor: AppColors.successGreen));
+                    },
+                    icon: const Icon(Icons.check, color: Colors.white),
+                    label: const Text('कॅटलॉग मध्ये जोडा', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15)),
+                    style: ElevatedButton.styleFrom(backgroundColor: Colors.teal, padding: const EdgeInsets.symmetric(vertical: 14)),
+                  )),
+                  const SizedBox(height: 20),
+                ],
               ),
             ),
           );
