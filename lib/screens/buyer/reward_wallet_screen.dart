@@ -128,7 +128,7 @@ class _RewardWalletScreenState extends State<RewardWalletScreen>
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(14),
-        boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.04), blurRadius: 6)],
+        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.04), blurRadius: 6)],
       ),
       child: Row(
         children: [
@@ -136,7 +136,7 @@ class _RewardWalletScreenState extends State<RewardWalletScreen>
             width: 44,
             height: 44,
             decoration: BoxDecoration(
-              color: iconBg.withOpacity(0.12),
+              color: iconBg.withValues(alpha: 0.12),
               borderRadius: BorderRadius.circular(12),
             ),
             child: Icon(icon, color: iconBg, size: 22),
@@ -272,7 +272,7 @@ class _RewardWalletScreenState extends State<RewardWalletScreen>
                     borderRadius: BorderRadius.circular(20),
                     boxShadow: [
                       BoxShadow(
-                          color: AppColors.primaryBlue.withOpacity(0.3),
+                          color: AppColors.primaryBlue.withValues(alpha: 0.3),
                           blurRadius: 20,
                           offset: const Offset(0, 8))
                     ],
@@ -439,7 +439,7 @@ class _RewardWalletScreenState extends State<RewardWalletScreen>
             width: 36,
             height: 36,
             decoration: BoxDecoration(
-                color: color.withOpacity(0.12),
+                color: color.withValues(alpha: 0.12),
                 borderRadius: BorderRadius.circular(8)),
             child: Icon(icon, color: color, size: 18),
           ),

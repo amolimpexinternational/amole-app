@@ -5,7 +5,6 @@ import 'admin_view_dashboard_screen.dart';
 import '../channel_partner/channel_partner_home_screen.dart';
 import '../franchise/franchise_home_screen.dart';
 import '../seller/seller_home_screen.dart';
-import '../seller/seller_advertisement_screen.dart';
 
 class AdminLiveAdsScreen extends StatefulWidget {
   final String? locationKeyword;
@@ -912,7 +911,7 @@ class _AdminLiveAdsScreenState extends State<AdminLiveAdsScreen> {
                 : ListView.separated(
                     padding: const EdgeInsets.all(16),
                     itemCount: _currentList.length,
-                    separatorBuilder: (_, __) => const SizedBox(height: 10),
+                    separatorBuilder: (_, _) => const SizedBox(height: 10),
                     itemBuilder: (ctx, i) {
                       final statuses = ['Live', 'Pending', 'Pending', 'Rejected'];
                       return _buildCard(

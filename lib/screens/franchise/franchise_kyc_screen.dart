@@ -141,7 +141,7 @@ class _FranchiseKycScreenState extends State<FranchiseKycScreen> {
                   Container(
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: _statusColor(seller['status']).withOpacity(0.1),
+                      color: _statusColor(seller['status']).withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(10),
                       border: Border.all(color: _statusColor(seller['status'])),
                     ),
@@ -316,7 +316,7 @@ class _FranchiseKycScreenState extends State<FranchiseKycScreen> {
       margin: const EdgeInsets.only(bottom: 14),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: AppColors.lightGrey.withOpacity(0.5),
+        color: AppColors.lightGrey.withValues(alpha: 0.5),
         borderRadius: BorderRadius.circular(10),
       ),
       child: Column(
@@ -352,9 +352,9 @@ class _FranchiseKycScreenState extends State<FranchiseKycScreen> {
         Container(
           width: 100, height: 80,
           decoration: BoxDecoration(
-            color: AppColors.primaryBlue.withOpacity(0.1),
+            color: AppColors.primaryBlue.withValues(alpha: 0.1),
             borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: AppColors.primaryBlue.withOpacity(0.3)),
+            border: Border.all(color: AppColors.primaryBlue.withValues(alpha: 0.3)),
           ),
           child: Icon(icon, size: 40, color: AppColors.primaryBlue),
         ),
@@ -389,7 +389,7 @@ class _FranchiseKycScreenState extends State<FranchiseKycScreen> {
                       margin: const EdgeInsets.symmetric(horizontal: 4),
                       padding: const EdgeInsets.symmetric(vertical: 8),
                       decoration: BoxDecoration(
-                        color: isSelected ? _statusColor(tab).withOpacity(0.1) : Colors.transparent,
+                        color: isSelected ? _statusColor(tab).withValues(alpha: 0.1) : Colors.transparent,
                         border: Border.all(color: isSelected ? _statusColor(tab) : AppColors.lightGrey),
                         borderRadius: BorderRadius.circular(20),
                       ),
@@ -416,13 +416,13 @@ class _FranchiseKycScreenState extends State<FranchiseKycScreen> {
                           decoration: BoxDecoration(
                             color: Colors.white,
                             borderRadius: BorderRadius.circular(14),
-                            boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 6, offset: const Offset(0, 2))],
+                            boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.05), blurRadius: 6, offset: const Offset(0, 2))],
                           ),
                           child: Row(
                             children: [
                               Container(
                                 width: 48, height: 48,
-                                decoration: BoxDecoration(color: AppColors.primaryBlue.withOpacity(0.1), borderRadius: BorderRadius.circular(12)),
+                                decoration: BoxDecoration(color: AppColors.primaryBlue.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(12)),
                                 child: const Icon(Icons.storefront_outlined, color: AppColors.primaryBlue),
                               ),
                               const SizedBox(width: 12),
@@ -437,7 +437,7 @@ class _FranchiseKycScreenState extends State<FranchiseKycScreen> {
                               ),
                               Container(
                                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                                decoration: BoxDecoration(color: _statusColor(s['status']).withOpacity(0.1), borderRadius: BorderRadius.circular(8)),
+                                decoration: BoxDecoration(color: _statusColor(s['status']).withValues(alpha: 0.1), borderRadius: BorderRadius.circular(8)),
                                 child: Text(s['status'], style: TextStyle(color: _statusColor(s['status']), fontSize: 12, fontWeight: FontWeight.bold)),
                               ),
                             ],

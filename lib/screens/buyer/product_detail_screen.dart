@@ -228,7 +228,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                   ? Image.network(
                       _product!.image,
                       fit: BoxFit.contain,
-                      errorBuilder: (_, __, ___) => const Icon(Icons.image_outlined, size: 120, color: AppColors.textLight),
+                      errorBuilder: (_, _, _) => const Icon(Icons.image_outlined, size: 120, color: AppColors.textLight),
                     )
                   : const Icon(Icons.image_outlined, size: 120, color: AppColors.textLight),
             ),

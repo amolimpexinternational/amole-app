@@ -12,7 +12,7 @@ class QrPaymentScreen extends StatefulWidget {
 class _QrPaymentScreenState extends State<QrPaymentScreen> {
   final TextEditingController _amountController = TextEditingController();
   bool _useLoyaltyPoints = false;
-  int _loyaltyPoints = 245;
+  final int _loyaltyPoints = 245;
   bool _paymentDone = false;
 
   @override
@@ -116,9 +116,9 @@ class _QrPaymentScreenState extends State<QrPaymentScreen> {
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: AppColors.primaryOrange.withOpacity(0.1),
+                    color: AppColors.primaryOrange.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: AppColors.primaryOrange.withOpacity(0.3)),
+                    border: Border.all(color: AppColors.primaryOrange.withValues(alpha: 0.3)),
                   ),
                   child: Row(
                     children: [
@@ -131,7 +131,7 @@ class _QrPaymentScreenState extends State<QrPaymentScreen> {
                       Switch(
                         value: _useLoyaltyPoints,
                         onChanged: (val) => setState(() => _useLoyaltyPoints = val),
-                        activeColor: AppColors.primaryOrange,
+                        activeThumbColor: AppColors.primaryOrange,
                       ),
                     ],
                   ),
@@ -218,7 +218,7 @@ class _QrPaymentScreenState extends State<QrPaymentScreen> {
               width: 120,
               height: 120,
               decoration: BoxDecoration(
-                color: AppColors.successGreen.withOpacity(0.1),
+                color: AppColors.successGreen.withValues(alpha: 0.1),
                 shape: BoxShape.circle,
               ),
               child: const Icon(Icons.check_circle, color: AppColors.successGreen, size: 80),

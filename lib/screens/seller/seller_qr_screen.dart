@@ -23,7 +23,7 @@ class SellerQrScreen extends StatelessWidget {
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(20),
-                boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.08), blurRadius: 12, offset: const Offset(0, 4))],
+                boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.08), blurRadius: 12, offset: const Offset(0, 4))],
               ),
               child: Column(
                 children: [
@@ -92,9 +92,9 @@ class SellerQrScreen extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: AppColors.primaryBlue.withOpacity(0.08),
+                color: AppColors.primaryBlue.withValues(alpha: 0.08),
                 borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: AppColors.primaryBlue.withOpacity(0.2)),
+                border: Border.all(color: AppColors.primaryBlue.withValues(alpha: 0.2)),
               ),
               child: const Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

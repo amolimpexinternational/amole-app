@@ -49,7 +49,7 @@ class _SellerAdvertisementScreenState extends State<SellerAdvertisementScreen> {
   final Set<String> _selectedTalukas = {};
   final Set<String> _selectedPincodes = {};
 
-  List<String> _selectedAgeGroups = ['२४-४०'];
+  final List<String> _selectedAgeGroups = ['२४-४०'];
   final List<String> _ageOptions = ['१३-२३', '२४-४०', '४०-६०', '६०+'];
 
   String _genderTarget = 'सर्व';
@@ -148,9 +148,9 @@ class _SellerAdvertisementScreenState extends State<SellerAdvertisementScreen> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
         decoration: BoxDecoration(
-          color: count > 0 ? AppColors.primaryBlue.withOpacity(0.08) : AppColors.lightGrey,
+          color: count > 0 ? AppColors.primaryBlue.withValues(alpha: 0.08) : AppColors.lightGrey,
           borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: count > 0 ? AppColors.primaryBlue.withOpacity(0.4) : Colors.grey.shade300),
+          border: Border.all(color: count > 0 ? AppColors.primaryBlue.withValues(alpha: 0.4) : Colors.grey.shade300),
         ),
         child: Row(children: [
           Icon(Icons.location_on, color: count > 0 ? AppColors.primaryBlue : Colors.grey, size: 20),
@@ -228,13 +228,13 @@ class _SellerAdvertisementScreenState extends State<SellerAdvertisementScreen> {
                 if (_adType != 'Text' && _mediaFile != null)
                   AspectRatio(aspectRatio: 16 / 9, child: ClipRRect(borderRadius: BorderRadius.circular(10), child: Image.file(_mediaFile!, fit: BoxFit.cover)))
                 else if (_adType != 'Text')
-                  Container(height: 120, decoration: BoxDecoration(color: Colors.white.withOpacity(0.2), borderRadius: BorderRadius.circular(10)), child: const Center(child: Icon(Icons.campaign, color: Colors.white70, size: 60))),
+                  Container(height: 120, decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.2), borderRadius: BorderRadius.circular(10)), child: const Center(child: Icon(Icons.campaign, color: Colors.white70, size: 60))),
                 const SizedBox(height: 12),
                 Text(_titleController.text, style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold)),
                 const SizedBox(height: 6),
                 Text(_adType == 'Text' ? _descController.text : 'AMOLE Sponsored', style: const TextStyle(color: Colors.white70, fontSize: 13)),
                 const SizedBox(height: 10),
-                Container(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6), decoration: BoxDecoration(color: Colors.white.withOpacity(0.2), borderRadius: BorderRadius.circular(8)), child: Text('Poll: $pollQuestion', style: const TextStyle(color: Colors.white, fontSize: 11))),
+                Container(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6), decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.2), borderRadius: BorderRadius.circular(8)), child: Text('Poll: $pollQuestion', style: const TextStyle(color: Colors.white, fontSize: 11))),
               ]),
             ),
             const SizedBox(height: 16),
@@ -287,7 +287,7 @@ class _SellerAdvertisementScreenState extends State<SellerAdvertisementScreen> {
 
   Widget _previewSection(String title, List<Widget> children) => Container(
     margin: const EdgeInsets.only(bottom: 14), padding: const EdgeInsets.all(14),
-    decoration: BoxDecoration(color: AppColors.lightGrey.withOpacity(0.5), borderRadius: BorderRadius.circular(10)),
+    decoration: BoxDecoration(color: AppColors.lightGrey.withValues(alpha: 0.5), borderRadius: BorderRadius.circular(10)),
     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Text(title, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: AppColors.primaryBlue)),
       const SizedBox(height: 8),
@@ -376,7 +376,7 @@ class _SellerAdvertisementScreenState extends State<SellerAdvertisementScreen> {
               _buildSectionTitle('३. टार्गेट ऑडियन्स (कोणाला दाखवायची?)'),
               Container(
                 padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(color: AppColors.primaryBlue.withOpacity(0.05), borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.primaryBlue.withOpacity(0.2))),
+                decoration: BoxDecoration(color: AppColors.primaryBlue.withValues(alpha: 0.05), borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.primaryBlue.withValues(alpha: 0.2))),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   const Text('🎯 जाहिरात कुठे दाखवायची?', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
                   const SizedBox(height: 4),
@@ -399,8 +399,12 @@ class _SellerAdvertisementScreenState extends State<SellerAdvertisementScreen> {
                 final isSel = _selectedAgeGroups.contains(age);
                 return FilterChip(
                   label: Text(age), selected: isSel,
-                  onSelected: (val) { setState(() { if (val) _selectedAgeGroups.add(age); else _selectedAgeGroups.remove(age); }); },
-                  selectedColor: AppColors.primaryBlue.withOpacity(0.2), checkmarkColor: AppColors.primaryBlue,
+                  onSelected: (val) { setState(() { if (val) {
+                    _selectedAgeGroups.add(age);
+                  } else {
+                    _selectedAgeGroups.remove(age);
+                  } }); },
+                  selectedColor: AppColors.primaryBlue.withValues(alpha: 0.2), checkmarkColor: AppColors.primaryBlue,
                 );
               }).toList()),
               _buildSectionTitle('४. पोल प्रश्न (अनिवार्य)'),

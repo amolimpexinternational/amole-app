@@ -224,7 +224,7 @@ class _AdminEcosystemScreenState extends State<AdminEcosystemScreen> {
                 child: ListView.separated(
                   padding: const EdgeInsets.all(16),
                   itemCount: details.length,
-                  separatorBuilder: (_, __) => const Divider(),
+                  separatorBuilder: (_, _) => const Divider(),
                   itemBuilder: (context, index) {
                     final item = details[index];
                     return ListTile(
@@ -465,7 +465,7 @@ class _AdminEcosystemScreenState extends State<AdminEcosystemScreen> {
   Widget _buildProductList(List<Map<String, dynamic>> products, {required bool showQtyFirst}) {
     return ListView.separated(
       itemCount: products.length,
-      separatorBuilder: (_, __) => const SizedBox(height: 8),
+      separatorBuilder: (_, _) => const SizedBox(height: 8),
       itemBuilder: (context, index) {
         final p = products[index];
         return _rankCard(

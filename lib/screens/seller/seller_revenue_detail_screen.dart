@@ -31,7 +31,7 @@ class _SellerRevenueDetailScreenState
       child: Row(
         children: [
           CircleAvatar(
-            backgroundColor: color.withOpacity(.12),
+            backgroundColor: color.withValues(alpha: .12),
             child: Icon(icon, color: color),
           ),
           const SizedBox(width: 12),
@@ -130,7 +130,7 @@ class _SellerRevenueDetailScreenState
         padding: const EdgeInsets.all(16),
         children: [
           DropdownButtonFormField<String>(
-            value: filter,
+            initialValue: filter,
             decoration: const InputDecoration(
               labelText: "Income Period",
               filled: true,

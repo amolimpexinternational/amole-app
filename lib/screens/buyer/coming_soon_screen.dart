@@ -20,7 +20,7 @@ class ComingSoonScreen extends StatelessWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(Icons.rocket_launch_outlined, size: 64, color: AppColors.primaryBlue.withOpacity(0.4)),
+              Icon(Icons.rocket_launch_outlined, size: 64, color: AppColors.primaryBlue.withValues(alpha: 0.4)),
               const SizedBox(height: 16),
               Text('$title लवकरच येत आहे 🚀',
                   style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AppColors.textDark),

@@ -147,7 +147,7 @@ class SellerProfileScreen extends StatelessWidget {
                 child: ListView.separated(
                   controller: scrollController,
                   itemCount: _products.length,
-                  separatorBuilder: (_, __) => const Divider(),
+                  separatorBuilder: (_, _) => const Divider(),
                   itemBuilder: (_, i) => ListTile(
                     leading: const Icon(Icons.inventory_2_outlined, color: AppColors.primaryBlue),
                     title: Text(_products[i]['name']!),

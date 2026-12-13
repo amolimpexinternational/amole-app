@@ -41,7 +41,7 @@ class AdminEntityTransactionsScreen extends StatelessWidget {
                 : ListView.separated(
                     padding: const EdgeInsets.all(16),
                     itemCount: txns.length,
-                    separatorBuilder: (_, __) => const SizedBox(height: 10),
+                    separatorBuilder: (_, _) => const SizedBox(height: 10),
                     itemBuilder: (ctx, i) {
                       final t = txns[i];
                       final isCredit = t.type == TxnType.credit;

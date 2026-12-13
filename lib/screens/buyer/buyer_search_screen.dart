@@ -517,7 +517,7 @@ class _BuyerSearchScreenState extends State<BuyerSearchScreen> {
           border: Border.all(color: AppColors.lightGrey),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.04),
+              color: Colors.black.withValues(alpha: 0.04),
               blurRadius: 6,
               offset: const Offset(0, 2),
             ),
@@ -529,7 +529,7 @@ class _BuyerSearchScreenState extends State<BuyerSearchScreen> {
               width: 56,
               height: 56,
               decoration: BoxDecoration(
-                color: AppColors.primaryBlue.withOpacity(0.1),
+                color: AppColors.primaryBlue.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(12),
               ),
               child: const Icon(
@@ -622,7 +622,7 @@ class _BuyerSearchScreenState extends State<BuyerSearchScreen> {
           border: Border.all(color: AppColors.lightGrey),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.04),
+              color: Colors.black.withValues(alpha: 0.04),
               blurRadius: 6,
               offset: const Offset(0, 2),
             ),
@@ -632,7 +632,7 @@ class _BuyerSearchScreenState extends State<BuyerSearchScreen> {
           children: [
             CircleAvatar(
               radius: 28,
-              backgroundColor: AppColors.primaryBlue.withOpacity(0.1),
+              backgroundColor: AppColors.primaryBlue.withValues(alpha: 0.1),
               child: Text(
                 '${item['name']}'.isNotEmpty ? '${item['name']}'[0] : '?',
                 style: const TextStyle(

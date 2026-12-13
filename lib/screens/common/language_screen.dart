@@ -43,7 +43,7 @@ class LanguageScreen extends StatelessWidget {
               Expanded(
                 child: ListView.separated(
                   itemCount: languages.length,
-                  separatorBuilder: (_, __) => const Divider(height: 1, color: Colors.black12),
+                  separatorBuilder: (_, _) => const Divider(height: 1, color: Colors.black12),
                   itemBuilder: (context, index) {
                     final lang = languages[index];
                     final isSelected = provider.currentLanguage == lang['code'];

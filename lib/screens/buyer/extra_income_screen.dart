@@ -97,7 +97,7 @@ class _ExtraIncomeScreenState extends State<ExtraIncomeScreen> {
             Row(
               children: [
                 CircleAvatar(
-                  backgroundColor: (option['color'] as Color).withOpacity(0.15),
+                  backgroundColor: (option['color'] as Color).withValues(alpha: 0.15),
                   child: Icon(option['icon'] as IconData, color: option['color'] as Color),
                 ),
                 const SizedBox(width: 12),
@@ -191,15 +191,15 @@ class _ExtraIncomeScreenState extends State<ExtraIncomeScreen> {
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: (option['color'] as Color).withOpacity(0.3)),
-          boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.04), blurRadius: 6)],
+          border: Border.all(color: (option['color'] as Color).withValues(alpha: 0.3)),
+          boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.04), blurRadius: 6)],
         ),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             CircleAvatar(
               radius: 22,
-              backgroundColor: (option['color'] as Color).withOpacity(0.15),
+              backgroundColor: (option['color'] as Color).withValues(alpha: 0.15),
               child: Icon(option['icon'] as IconData, color: option['color'] as Color, size: 22),
             ),
             const SizedBox(height: 6),
@@ -223,7 +223,7 @@ class _ExtraIncomeScreenState extends State<ExtraIncomeScreen> {
         decoration: BoxDecoration(
           gradient: const LinearGradient(colors: [Colors.purple, Colors.purpleAccent]),
           borderRadius: BorderRadius.circular(16),
-          boxShadow: [BoxShadow(color: Colors.purple.withOpacity(0.3), blurRadius: 10, offset: const Offset(0, 5))],
+          boxShadow: [BoxShadow(color: Colors.purple.withValues(alpha: 0.3), blurRadius: 10, offset: const Offset(0, 5))],
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -284,7 +284,7 @@ class _ExtraIncomeScreenState extends State<ExtraIncomeScreen> {
           color: Colors.white,
           borderRadius: BorderRadius.circular(16),
           border: Border.all(color: Colors.purple.shade200),
-          boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 8)],
+          boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.05), blurRadius: 8)],
         ),
         child: Column(
           children: [

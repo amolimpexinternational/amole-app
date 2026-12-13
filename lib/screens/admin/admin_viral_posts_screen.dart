@@ -38,7 +38,7 @@ class _AdminViralPostsScreenState extends State<AdminViralPostsScreen> {
           : ListView.separated(
               padding: const EdgeInsets.all(16),
               itemCount: viral.length,
-              separatorBuilder: (_, __) => const SizedBox(height: 10),
+              separatorBuilder: (_, _) => const SizedBox(height: 10),
               itemBuilder: (ctx, i) {
                 final post = viral[i];
                 return Container(

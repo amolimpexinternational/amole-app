@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import '../../constants/app_colors.dart';
 
 class WeeklyMarketCreateScreen extends StatefulWidget {
   const WeeklyMarketCreateScreen({super.key});
@@ -201,7 +200,7 @@ class _WeeklyMarketCreateScreenState extends State<WeeklyMarketCreateScreen> {
               const Text('जिल्हा *', style: TextStyle(fontWeight: FontWeight.bold)),
               const SizedBox(height: 8),
               DropdownButtonFormField<String>(
-                value: _selectedDistrict,
+                initialValue: _selectedDistrict,
                 decoration: InputDecoration(
                   border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                   filled: true,
@@ -221,7 +220,7 @@ class _WeeklyMarketCreateScreenState extends State<WeeklyMarketCreateScreen> {
               const Text('तालुका *', style: TextStyle(fontWeight: FontWeight.bold)),
               const SizedBox(height: 8),
               DropdownButtonFormField<String>(
-                value: _selectedTaluka,
+                initialValue: _selectedTaluka,
                 decoration: InputDecoration(
                   border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                   filled: true,

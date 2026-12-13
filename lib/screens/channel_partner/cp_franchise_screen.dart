@@ -437,7 +437,7 @@ class _CpFranchiseScreenState extends State<CpFranchiseScreen> {
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.04),
+            color: Colors.black.withValues(alpha: 0.04),
             blurRadius: 6,
             offset: const Offset(0, 2),
           ),
@@ -470,7 +470,7 @@ class _CpFranchiseScreenState extends State<CpFranchiseScreen> {
                       CircleAvatar(
                         radius: 22,
                         backgroundColor: isActive
-                            ? AppColors.primaryBlue.withOpacity(0.1)
+                            ? AppColors.primaryBlue.withValues(alpha: 0.1)
                             : Colors.grey.shade200,
                         child: Icon(
                           Icons.store_outlined,
@@ -503,7 +503,7 @@ class _CpFranchiseScreenState extends State<CpFranchiseScreen> {
                                   ),
                                   decoration: BoxDecoration(
                                     color: _statusColor(f['status'])
-                                        .withOpacity(0.12),
+                                        .withValues(alpha: 0.12),
                                     borderRadius: BorderRadius.circular(20),
                                   ),
                                   child: Text(
@@ -682,7 +682,7 @@ class _CpFranchiseScreenState extends State<CpFranchiseScreen> {
         vertical: 4,
       ),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.08),
+        color: color.withValues(alpha: 0.08),
         borderRadius: BorderRadius.circular(8),
       ),
       child: Row(

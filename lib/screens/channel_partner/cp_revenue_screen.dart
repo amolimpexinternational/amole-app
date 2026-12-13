@@ -42,7 +42,7 @@ class CpRevenueScreen extends StatelessWidget {
         children: [
           CircleAvatar(
             radius: 20,
-            backgroundColor: AppColors.primaryBlue.withOpacity(0.1),
+            backgroundColor: AppColors.primaryBlue.withValues(alpha: 0.1),
             child: const Icon(Icons.store_outlined, color: AppColors.primaryBlue, size: 18),
           ),
           const SizedBox(width: 12),

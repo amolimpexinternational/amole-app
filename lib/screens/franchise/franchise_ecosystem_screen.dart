@@ -411,7 +411,7 @@ class _FranchiseEcosystemScreenState
             ],
           ),
         ),
-        if (trailing != null) trailing,
+        ?trailing,
       ],
     );
   }

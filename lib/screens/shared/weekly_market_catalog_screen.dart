@@ -177,7 +177,7 @@ class _WeeklyMarketCatalogScreenState extends State<WeeklyMarketCatalogScreen> {
                   const SizedBox(height: 10),
                   Row(children: [
                     Expanded(child: DropdownButtonFormField<String>(
-                      value: selectedCategory,
+                      initialValue: selectedCategory,
                       decoration: const InputDecoration(labelText: 'श्रेणी *', border: OutlineInputBorder(), contentPadding: EdgeInsets.symmetric(horizontal: 10, vertical: 12), isDense: true),
                       items: categories.map((c) => DropdownMenuItem(value: c, child: Text(c, style: const TextStyle(fontSize: 13)))).toList(),
                       onChanged: (v) => setSheetState(() => selectedCategory = v!),
@@ -197,7 +197,7 @@ class _WeeklyMarketCatalogScreenState extends State<WeeklyMarketCatalogScreen> {
                     Expanded(flex: 2, child: _inputField(weightCtrl, 'वजन / प्रमाण', keyboardType: TextInputType.number)),
                     const SizedBox(width: 10),
                     Expanded(child: DropdownButtonFormField<String>(
-                      value: selectedUnit,
+                      initialValue: selectedUnit,
                       decoration: const InputDecoration(labelText: 'युनिट', border: OutlineInputBorder(), contentPadding: EdgeInsets.symmetric(horizontal: 10, vertical: 12), isDense: true),
                       items: units.map((u) => DropdownMenuItem(value: u, child: Text(u, style: const TextStyle(fontSize: 13)))).toList(),
                       onChanged: (v) => setSheetState(() => selectedUnit = v!),

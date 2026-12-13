@@ -77,8 +77,9 @@ class _AdFeedWidgetState extends State<AdFeedWidget> {
     void answer(bool yes) {
       setState(() => ad['pollAnswer'] = yes);
       double reward = 0.0;
-      if (ad['type'] == 'video') reward = 0.175;
-      else if (ad['type'] == 'photo') reward = 0.0875;
+      if (ad['type'] == 'video') {
+        reward = 0.175;
+      } else if (ad['type'] == 'photo') reward = 0.0875;
       else reward = 0.035;
 
       ScaffoldMessenger.of(context).showSnackBar(

@@ -90,7 +90,7 @@ class AdminNotificationScreen extends StatelessWidget {
     _showBottomSheet(context, 'नवीन Joins (${joins.length})', ListView.separated(
       shrinkWrap: true,
       itemCount: joins.length,
-      separatorBuilder: (_, __) => const Divider(),
+      separatorBuilder: (_, _) => const Divider(),
       itemBuilder: (ctx, i) {
         final j = joins[i];
         return ListTile(
@@ -123,7 +123,7 @@ class AdminNotificationScreen extends StatelessWidget {
     _showBottomSheet(context, isExpired ? 'Expired Subscriptions' : 'Expiring in 10 Days', ListView.separated(
       shrinkWrap: true,
       itemCount: members.length,
-      separatorBuilder: (_, __) => const Divider(),
+      separatorBuilder: (_, _) => const Divider(),
       itemBuilder: (ctx, i) {
         final m = members[i];
         return ListTile(
@@ -182,7 +182,7 @@ class AdminNotificationScreen extends StatelessWidget {
           child: ListView.separated(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             itemCount: moduleOrders.length,
-            separatorBuilder: (_, __) => const SizedBox(height: 8),
+            separatorBuilder: (_, _) => const SizedBox(height: 8),
             itemBuilder: (ctx, i) {
               final m = moduleOrders[i];
               return Container(

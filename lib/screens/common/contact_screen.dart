@@ -24,7 +24,7 @@ class ContactScreen extends StatelessWidget {
               Container(
                 width: 100, height: 100,
                 decoration: BoxDecoration(
-                  color: AppColors.primaryOrange.withOpacity(0.1),
+                  color: AppColors.primaryOrange.withValues(alpha: 0.1),
                   shape: BoxShape.circle,
                 ),
                 child: const Icon(Icons.handshake_outlined, size: 50, color: AppColors.primaryOrange),
@@ -45,9 +45,9 @@ class ContactScreen extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
-                  color: AppColors.primaryBlue.withOpacity(0.05),
+                  color: AppColors.primaryBlue.withValues(alpha: 0.05),
                   borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: AppColors.primaryBlue.withOpacity(0.2)),
+                  border: Border.all(color: AppColors.primaryBlue.withValues(alpha: 0.2)),
                 ),
                 child: Column(
                   children: [
@@ -82,7 +82,7 @@ class ContactScreen extends StatelessWidget {
       children: [
         Container(
           width: 36, height: 36,
-          decoration: BoxDecoration(color: AppColors.primaryBlue.withOpacity(0.1), borderRadius: BorderRadius.circular(8)),
+          decoration: BoxDecoration(color: AppColors.primaryBlue.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(8)),
           child: Icon(icon, color: AppColors.primaryBlue, size: 18),
         ),
         const SizedBox(width: 12),

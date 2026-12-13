@@ -69,7 +69,7 @@ class _PromoterListScreenState extends State<PromoterListScreen> {
       body: ListView.separated(
         padding: const EdgeInsets.all(16),
         itemCount: _promoters.length,
-        separatorBuilder: (_, __) => const SizedBox(height: 10),
+        separatorBuilder: (_, _) => const SizedBox(height: 10),
         itemBuilder: (context, index) {
           final p = _promoters[index];
           final isVerified = p['status'] == 'Verified';

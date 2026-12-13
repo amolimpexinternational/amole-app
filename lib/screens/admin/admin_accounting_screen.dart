@@ -819,7 +819,7 @@ class _AdminAccountingScreenState extends State<AdminAccountingScreen> {
       physics: const NeverScrollableScrollPhysics(),
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 20),
       itemCount: entries.length,
-      separatorBuilder: (_, __) => const SizedBox(height: 9),
+      separatorBuilder: (_, _) => const SizedBox(height: 9),
       itemBuilder: (context, index) {
         final entry = entries[index];
         return InkWell(
@@ -912,7 +912,7 @@ class _AccountingEntry {
 
 class _AccountingDetailScreen extends StatelessWidget {
   final _AccountingEntry entry;
-  const _AccountingDetailScreen({super.key, required this.entry});
+  const _AccountingDetailScreen({required this.entry});
 
   String _formatDate(DateTime date) =>
       '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}';

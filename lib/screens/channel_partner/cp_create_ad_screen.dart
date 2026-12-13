@@ -159,14 +159,18 @@ class _CpCreateAdScreenState extends State<CpCreateAdScreen> {
 
   List<String> _allDistricts() {
     final list = <String>[];
-    for (final d in _locationData.values) list.addAll(d.keys);
+    for (final d in _locationData.values) {
+      list.addAll(d.keys);
+    }
     return list.toSet().toList();
   }
 
   List<String> _allTalukas() {
     final list = <String>[];
     for (final d in _locationData.values) {
-      for (final t in d.values) list.addAll(t.keys);
+      for (final t in d.values) {
+        list.addAll(t.keys);
+      }
     }
     return list.toSet().toList();
   }
@@ -175,7 +179,9 @@ class _CpCreateAdScreenState extends State<CpCreateAdScreen> {
     final list = <String>[];
     for (final d in _locationData.values) {
       for (final t in d.values) {
-        for (final p in t.values) list.addAll(p);
+        for (final p in t.values) {
+          list.addAll(p);
+        }
       }
     }
     return list.toSet().toList();

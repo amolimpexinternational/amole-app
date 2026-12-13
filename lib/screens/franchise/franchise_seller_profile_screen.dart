@@ -24,7 +24,7 @@ class _FranchiseSellerProfileScreenState extends State<FranchiseSellerProfileScr
   String _bankName = 'SBI';
   String _bankAcc = '123456789012';
   String _ifsc = 'SBIN0001234';
-  String _category = 'किराणा';
+  final String _category = 'किराणा';
 
   @override
   void initState() {
@@ -185,7 +185,7 @@ class _FranchiseSellerProfileScreenState extends State<FranchiseSellerProfileScr
             Center(
               child: CircleAvatar(
                 radius: 40,
-                backgroundColor: AppColors.primaryBlue.withOpacity(0.1),
+                backgroundColor: AppColors.primaryBlue.withValues(alpha: 0.1),
                 child: const Icon(Icons.storefront_outlined, size: 40, color: AppColors.primaryBlue),
               ),
             ),
@@ -261,7 +261,7 @@ class _FranchiseSellerProfileScreenState extends State<FranchiseSellerProfileScr
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(12),
-        boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 6, offset: const Offset(0, 2))],
+        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.05), blurRadius: 6, offset: const Offset(0, 2))],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

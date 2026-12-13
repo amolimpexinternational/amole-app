@@ -15,7 +15,6 @@ import 'admin_approvals_screen.dart';
 import 'admin_add_franchise_screen.dart';
 import 'admin_add_seller_screen.dart';
 import 'admin_send_notification_screen.dart';
-import 'admin_settlement_screen.dart';
 import 'admin_live_ads_screen.dart';
 import 'admin_settings_screen.dart';
 import 'admin_kyc_lookup_screen.dart';
@@ -491,7 +490,7 @@ class _AdminDashboard extends StatelessWidget {
                 controller: scrollCtrl,
                 padding: const EdgeInsets.all(16),
                 itemCount: products.length,
-                separatorBuilder: (_, __) => const SizedBox(height: 8),
+                separatorBuilder: (_, _) => const SizedBox(height: 8),
                 itemBuilder: (context, index) {
                   final p = products[index];
                   return Container(

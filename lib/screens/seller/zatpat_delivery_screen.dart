@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../constants/app_colors.dart';
 import '../../data/delivery_rates.dart';
-import '../../data/zatpat_data.dart';
 
 class ZatPatDeliveryScreen extends StatefulWidget {
   const ZatPatDeliveryScreen({super.key});

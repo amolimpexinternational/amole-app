@@ -324,7 +324,7 @@ class _AdminKycLookupScreenState extends State<AdminKycLookupScreen> {
                   const SizedBox(height: 9),
 
                   DropdownButtonFormField<String>(
-                    value: _selectedSearchType,
+                    initialValue: _selectedSearchType,
                     isExpanded: true,
                     decoration: InputDecoration(
                       prefixIcon: const Icon(

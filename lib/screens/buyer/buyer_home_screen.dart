@@ -1,5 +1,5 @@
-import 'promoter_dashboard_screen.dart';
 import 'weekly_market_screen.dart';
+import 'promoter_dashboard_screen.dart';
 import 'package:flutter/material.dart';
 import '../../constants/app_colors.dart';
 import '../../data/buyer_shopping_data.dart';
@@ -18,7 +18,6 @@ import 'qr_payment_screen.dart';
 import 'pincode_shops_screen.dart';
 import 'coming_soon_screen.dart';
 import 'extra_income_screen.dart';
-import 'all_categories_screen.dart';
 import 'order_tracking_screen.dart';
 
 class BuyerHomeScreen extends StatefulWidget {
@@ -312,7 +311,7 @@ class _BuyerHomeScreenState extends State<BuyerHomeScreen> {
 
           // === आठवडी बाजार बॅनर ===
           GestureDetector(
-            onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const WeeklyMarketScreen())),
+            onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => WeeklyMarketCatalogScreen())),
             child: Container(
               margin: const EdgeInsets.symmetric(horizontal: 16),
               height: 75,

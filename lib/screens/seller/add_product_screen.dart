@@ -23,7 +23,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
   bool _promoterAdd = false;
 
   File? _mainImage;
-  List<File> _extraImages = [];
+  final List<File> _extraImages = [];
 
   // ✅ Category नुसार dynamic fields
   final Map<String, Map<String, String>> _specValues = {};

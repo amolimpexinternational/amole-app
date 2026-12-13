@@ -51,7 +51,7 @@ class _BuyerNotificationScreenState extends State<BuyerNotificationScreen>
               children: [
                 CircleAvatar(
                   radius: 24,
-                  backgroundColor: (msg['color'] as Color).withOpacity(0.15),
+                  backgroundColor: (msg['color'] as Color).withValues(alpha: 0.15),
                   child: Icon(msg['icon'] as IconData, color: msg['color'] as Color, size: 24),
                 ),
                 const SizedBox(width: 12),
@@ -136,7 +136,7 @@ class _BuyerNotificationScreenState extends State<BuyerNotificationScreen>
           children: [
             CircleAvatar(
               radius: 20,
-              backgroundColor: (msg['color'] as Color).withOpacity(0.15),
+              backgroundColor: (msg['color'] as Color).withValues(alpha: 0.15),
               child: Icon(msg['icon'] as IconData, color: msg['color'] as Color, size: 20),
             ),
             const SizedBox(width: 12),

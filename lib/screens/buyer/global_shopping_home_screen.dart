@@ -26,7 +26,7 @@ class _GlobalShoppingHomeScreenState
     extends State<GlobalShoppingHomeScreen> {
   final TextEditingController _searchController = TextEditingController();
 
-  String _searchQuery = '';
+  final String _searchQuery = '';
   String _selectedCategory = 'सर्व';
 
   final List<Map<String, dynamic>> _categories = [
@@ -147,7 +147,7 @@ class _GlobalShoppingHomeScreenState
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         scrollDirection: Axis.horizontal,
         itemCount: _categories.length,
-        separatorBuilder: (_, __) => const SizedBox(width: 14),
+        separatorBuilder: (_, _) => const SizedBox(width: 14),
         itemBuilder: (context, index) {
           final category = _categories[index];
           final selected = _selectedCategory == category['label'];

@@ -96,7 +96,7 @@ class _FranchiseSellerListScreenState extends State<FranchiseSellerListScreen> {
           : ListView.separated(
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 90),
               itemCount: _sellers.length,
-              separatorBuilder: (_, __) => const SizedBox(height: 10),
+              separatorBuilder: (_, _) => const SizedBox(height: 10),
               itemBuilder: (context, index) {
                 final s = _sellers[index];
                 final isActive = s["active"] as bool;

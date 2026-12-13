@@ -1,3 +1,4 @@
+import '../buyer/weekly_market_screen.dart' hide WeeklyMarketCatalogScreen;
 import 'package:flutter/material.dart';
 import '../../constants/app_colors.dart';
 import '../../widgets/ad_feed_widget.dart';
@@ -8,14 +9,12 @@ import 'seller_qr_screen.dart';
 import 'seller_community_screen.dart';
 import 'seller_notification_screen.dart';
 import 'seller_revenue_detail_screen.dart';
-import 'seller_profile_detail_screen.dart';
 import 'seller_view_profile_screen.dart'; // ✅ नवीन स्क्रीन इम्पोर्ट केली
 import 'seller_advertisements_screen.dart';
 import 'seller_customer_profile_screen.dart';
 import 'seller_subscription_screen.dart';
 import 'expenses_wallet_screen.dart';
 import '../../widgets/seller_delivery_tiles.dart';
-import '../buyer/weekly_market_screen.dart';
 import '../shared/weekly_market_catalog_screen.dart';
 import '../shared/top_offer_create_screen.dart';
 
@@ -270,7 +269,7 @@ class _SellerDashboardState extends State<_SellerDashboard> {
           const OffersSliderWidget(),
 
           GestureDetector(
-            onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const WeeklyMarketScreen())),
+            onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => WeeklyMarketCatalogScreen())),
             child: Container(
               margin: const EdgeInsets.symmetric(horizontal: 16),
               height: 75,

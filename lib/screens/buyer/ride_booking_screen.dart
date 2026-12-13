@@ -100,7 +100,7 @@ class _RideBookingScreenState extends State<RideBookingScreen> {
             p.subLocality,
             p.locality,
             p.administrativeArea,
-          ].where((e) => e != null && e!.isNotEmpty).toList();
+          ].where((e) => e != null && e.isNotEmpty).toList();
           if (parts.isNotEmpty) {
             areaName = parts.join(', ');
           }

@@ -28,7 +28,7 @@ class CheckoutScreen extends StatefulWidget {
 }
 
 class _CheckoutScreenState extends State<CheckoutScreen> {
-  int _rewardPoints = 245;
+  final int _rewardPoints = 245;
   bool _useRewardPoints = false;
   int _usedPoints = 0;
   String _paymentMethod = 'UPI';

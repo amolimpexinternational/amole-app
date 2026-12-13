@@ -87,7 +87,7 @@ class _AddFranchiseScreenState extends State<AddFranchiseScreen> {
                 Container(
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
-                    color: AppColors.primaryBlue.withOpacity(0.06),
+                    color: AppColors.primaryBlue.withValues(alpha: 0.06),
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Row(

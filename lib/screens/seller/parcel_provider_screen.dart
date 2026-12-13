@@ -81,7 +81,7 @@ class _ParcelProviderScreenState extends State<ParcelProviderScreen> {
       final placemarks = await placemarkFromCoordinates(_standPosition!.latitude, _standPosition!.longitude);
       if (placemarks.isNotEmpty) {
         final p = placemarks.first;
-        final parts = [p.subLocality, p.locality, p.administrativeArea].where((e) => e != null && e!.isNotEmpty).toList();
+        final parts = [p.subLocality, p.locality, p.administrativeArea].where((e) => e != null && e.isNotEmpty).toList();
         if (parts.isNotEmpty) areaName = parts.join(', ');
       }
     } catch (_) {}

@@ -67,7 +67,7 @@ class AllCategoriesScreen extends StatelessWidget {
                   children: [
                     Container(
                       width: 48, height: 48,
-                      decoration: BoxDecoration(color: AppColors.primaryBlue.withOpacity(0.1), borderRadius: BorderRadius.circular(12)),
+                      decoration: BoxDecoration(color: AppColors.primaryBlue.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(12)),
                       child: Icon(c['icon'] as IconData, color: AppColors.primaryBlue, size: 24),
                     ),
                     const SizedBox(height: 6),
@@ -97,13 +97,13 @@ class AllCategoriesScreen extends StatelessWidget {
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(14),
                     border: Border.all(color: AppColors.lightGrey),
-                    boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.04), blurRadius: 6, offset: const Offset(0, 2))],
+                    boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.04), blurRadius: 6, offset: const Offset(0, 2))],
                   ),
                   child: Row(
                     children: [
                       Container(
                         width: 52, height: 52,
-                        decoration: BoxDecoration(color: AppColors.primaryBlue.withOpacity(0.1), borderRadius: BorderRadius.circular(12)),
+                        decoration: BoxDecoration(color: AppColors.primaryBlue.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(12)),
                         child: const Icon(Icons.store_outlined, color: AppColors.primaryBlue, size: 26),
                       ),
                       const SizedBox(width: 14),

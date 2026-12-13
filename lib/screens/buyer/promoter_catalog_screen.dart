@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../constants/app_colors.dart';
-import '../../data/buyer_shopping_data.dart';
 import '../../data/product_database.dart';
 import '../../models/product_model.dart';
 

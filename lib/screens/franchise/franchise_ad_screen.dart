@@ -312,7 +312,7 @@ class _FranchiseAdScreenState extends State<FranchiseAdScreen> {
                           height: 140,
                           width: double.infinity,
                           decoration: BoxDecoration(
-                            color: Colors.white.withOpacity(0.2),
+                            color: Colors.white.withValues(alpha: 0.2),
                             borderRadius: BorderRadius.circular(10),
                           ),
                           child: ad['image'] != null
@@ -427,7 +427,7 @@ class _FranchiseAdScreenState extends State<FranchiseAdScreen> {
                   Container(
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: _statusColor(ad['status']).withOpacity(0.1),
+                      color: _statusColor(ad['status']).withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(10),
                       border: Border.all(
                         color: _statusColor(ad['status']),
@@ -560,7 +560,7 @@ class _FranchiseAdScreenState extends State<FranchiseAdScreen> {
         borderRadius: BorderRadius.circular(14),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: Colors.black.withValues(alpha: 0.05),
             blurRadius: 6,
             offset: const Offset(0, 2),
           ),
@@ -588,7 +588,7 @@ class _FranchiseAdScreenState extends State<FranchiseAdScreen> {
                   vertical: 3,
                 ),
                 decoration: BoxDecoration(
-                  color: _statusColor(ad['status']).withOpacity(0.1),
+                  color: _statusColor(ad['status']).withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(6),
                 ),
                 child: Text(
@@ -803,7 +803,7 @@ class _FranchiseAdScreenState extends State<FranchiseAdScreen> {
       margin: const EdgeInsets.only(bottom: 14),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: AppColors.lightGrey.withOpacity(0.5),
+        color: AppColors.lightGrey.withValues(alpha: 0.5),
         borderRadius: BorderRadius.circular(10),
       ),
       child: Column(

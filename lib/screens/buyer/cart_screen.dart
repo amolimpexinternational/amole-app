@@ -182,7 +182,7 @@ class _CartScreenState extends State<CartScreen> {
         children: [
           Container(
             padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(color: AppColors.primaryOrange.withOpacity(0.1), borderRadius: BorderRadius.circular(10)),
+            decoration: BoxDecoration(color: AppColors.primaryOrange.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(10)),
             child: Row(children: [
               const Icon(Icons.stars, color: AppColors.primaryOrange, size: 20),
               const SizedBox(width: 8),
@@ -190,7 +190,7 @@ class _CartScreenState extends State<CartScreen> {
                   style: const TextStyle(fontSize: 13, color: AppColors.textDark))),
               Switch(value: _usePoints,
                   onChanged: BuyerShoppingData.cartItems.isEmpty ? null : (v) => setState(() => _usePoints = v),
-                  activeColor: AppColors.primaryOrange),
+                  activeThumbColor: AppColors.primaryOrange),
             ]),
           ),
           const SizedBox(height: 12),

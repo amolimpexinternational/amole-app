@@ -114,7 +114,7 @@ class _PromoterDashboardScreenState extends State<PromoterDashboardScreen> {
         if (placemarks.isNotEmpty) {
           final p = placemarks.first;
           final parts = [p.subLocality, p.locality, p.administrativeArea]
-              .where((e) => e != null && e!.isNotEmpty).toList();
+              .where((e) => e != null && e.isNotEmpty).toList();
           if (parts.isNotEmpty) areaName = parts.join(', ');
         }
       } catch (_) {}

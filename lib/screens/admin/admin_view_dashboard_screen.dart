@@ -66,7 +66,7 @@ class AdminViewDashboardScreen extends StatelessWidget {
                       ),
                       Expanded(
                         child: Text(
-                          '${widget_roleLabel(roleLabel)} Dashboard (${viewerLabel} View)',
+                          '${widget_roleLabel(roleLabel)} Dashboard ($viewerLabel View)',
                           style: const TextStyle(
                             color: Colors.white70,
                             fontSize: 12,
@@ -142,7 +142,7 @@ class AdminViewDashboardScreen extends StatelessWidget {
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
-                            'हे डॅशबोर्ड फक्त पाहण्यासाठी आहे (View Only). ${viewerLabel} म्हणून तुम्ही हे आकडे edit करू शकत नाही.',
+                            'हे डॅशबोर्ड फक्त पाहण्यासाठी आहे (View Only). $viewerLabel म्हणून तुम्ही हे आकडे edit करू शकत नाही.',
                             style: const TextStyle(
                               fontSize: 12,
                               color: AppColors.textDark,

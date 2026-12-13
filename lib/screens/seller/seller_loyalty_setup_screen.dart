@@ -35,7 +35,7 @@ class _SellerLoyaltySetupScreenState extends State<SellerLoyaltySetupScreen> {
                   const SizedBox(height: 4),
                   const Text('ग्राहकांना खरेदीवर Points मिळतील', style: TextStyle(fontSize: 12, color: AppColors.textLight)),
                 ])),
-                Switch(value: _isEnabled, activeColor: AppColors.primaryBlue, onChanged: (v) => setState(() => _isEnabled = v)),
+                Switch(value: _isEnabled, activeThumbColor: AppColors.primaryBlue, onChanged: (v) => setState(() => _isEnabled = v)),
               ]),
             ),
             const SizedBox(height: 20),
@@ -64,7 +64,7 @@ class _SellerLoyaltySetupScreenState extends State<SellerLoyaltySetupScreen> {
                       ),
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                        decoration: BoxDecoration(color: AppColors.primaryBlue.withOpacity(0.1), borderRadius: BorderRadius.circular(8)),
+                        decoration: BoxDecoration(color: AppColors.primaryBlue.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(8)),
                         child: Text('${_pointsPerRupee.toInt()} pts', style: const TextStyle(fontWeight: FontWeight.bold, color: AppColors.primaryBlue)),
                       ),
                     ]),
@@ -98,7 +98,7 @@ class _SellerLoyaltySetupScreenState extends State<SellerLoyaltySetupScreen> {
               const SizedBox(height: 16),
               Container(
                 padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(color: AppColors.primaryOrange.withOpacity(0.08), borderRadius: BorderRadius.circular(12)),
+                decoration: BoxDecoration(color: AppColors.primaryOrange.withValues(alpha: 0.08), borderRadius: BorderRadius.circular(12)),
                 child: Row(children: const [
                   Icon(Icons.info_outline, color: AppColors.primaryOrange),
                   SizedBox(width: 10),

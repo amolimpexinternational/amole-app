@@ -75,7 +75,7 @@ class _MyShoppingScreenState extends State<MyShoppingScreen> {
             const SizedBox(height: 8),
             Container(
               padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(color: AppColors.primaryBlue.withOpacity(0.08), borderRadius: BorderRadius.circular(8)),
+              decoration: BoxDecoration(color: AppColors.primaryBlue.withValues(alpha: 0.08), borderRadius: BorderRadius.circular(8)),
               child: const Text('✅ B2B खरेदी — तुम्हाला पण 2% Reward Points मिळतील!', style: TextStyle(fontSize: 12, color: AppColors.primaryBlue)),
             ),
             const SizedBox(height: 16),
@@ -205,13 +205,13 @@ class _MyShoppingScreenState extends State<MyShoppingScreen> {
                 decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(14),
-                  boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.04), blurRadius: 6)],
+                  boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.04), blurRadius: 6)],
                 ),
                 child: Row(
                   children: [
                     Container(
                       width: 60, height: 60,
-                      decoration: BoxDecoration(color: AppColors.primaryBlue.withOpacity(0.1), borderRadius: BorderRadius.circular(10)),
+                      decoration: BoxDecoration(color: AppColors.primaryBlue.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(10)),
                       child: const Icon(Icons.inventory_2_outlined, color: AppColors.primaryBlue, size: 28),
                     ),
                     const SizedBox(width: 12),
@@ -264,7 +264,7 @@ class _MyShoppingScreenState extends State<MyShoppingScreen> {
           decoration: BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.circular(14),
-            boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.04), blurRadius: 6)],
+            boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.04), blurRadius: 6)],
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -275,7 +275,7 @@ class _MyShoppingScreenState extends State<MyShoppingScreen> {
                   Text(o['id'], style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: AppColors.textDark)),
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                    decoration: BoxDecoration(color: _statusColor(o['status']).withOpacity(0.1), borderRadius: BorderRadius.circular(6)),
+                    decoration: BoxDecoration(color: _statusColor(o['status']).withValues(alpha: 0.1), borderRadius: BorderRadius.circular(6)),
                     child: Text(o['status'], style: TextStyle(fontSize: 11, color: _statusColor(o['status']), fontWeight: FontWeight.bold)),
                   ),
                 ],

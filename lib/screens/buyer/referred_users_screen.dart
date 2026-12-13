@@ -143,13 +143,13 @@ class _ReferredUsersScreenState extends State<ReferredUsersScreen> {
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(14),
                 border: Border.all(color: user["isActive"] == true ? Colors.green.shade100 : AppColors.lightGrey),
-                boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.04), blurRadius: 6)],
+                boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.04), blurRadius: 6)],
               ),
               child: Row(
                 children: [
                   CircleAvatar(
                     radius: 22,
-                    backgroundColor: Color(user["avatarColor"] as int).withOpacity(0.15),
+                    backgroundColor: Color(user["avatarColor"] as int).withValues(alpha: 0.15),
                     child: Text(user['avatar'], style: TextStyle(color: Color(user["avatarColor"] as int), fontWeight: FontWeight.bold, fontSize: 16)),
                   ),
                   const SizedBox(width: 12),
@@ -162,7 +162,7 @@ class _ReferredUsersScreenState extends State<ReferredUsersScreen> {
                           const SizedBox(width: 6),
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                            decoration: BoxDecoration(color: AppColors.primaryBlue.withOpacity(0.1), borderRadius: BorderRadius.circular(4)),
+                            decoration: BoxDecoration(color: AppColors.primaryBlue.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(4)),
                             child: Text(user['role'], style: const TextStyle(fontSize: 10, color: AppColors.primaryBlue)),
                           ),
                         ]),

@@ -52,7 +52,7 @@ class _SellerOrdersScreenState extends State<SellerOrdersScreen> {
                 Text(order['id'], style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AppColors.textDark)),
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                  decoration: BoxDecoration(color: _statusColor(order['status']).withOpacity(0.1), borderRadius: BorderRadius.circular(8)),
+                  decoration: BoxDecoration(color: _statusColor(order['status']).withValues(alpha: 0.1), borderRadius: BorderRadius.circular(8)),
                   child: Text(order['status'], style: TextStyle(color: _statusColor(order['status']), fontWeight: FontWeight.bold)),
                 ),
               ],
@@ -181,7 +181,7 @@ class _SellerOrdersScreenState extends State<SellerOrdersScreen> {
                           decoration: BoxDecoration(
                             color: Colors.white,
                             borderRadius: BorderRadius.circular(14),
-                            boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 6, offset: const Offset(0, 2))],
+                            boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.05), blurRadius: 6, offset: const Offset(0, 2))],
                           ),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -192,7 +192,7 @@ class _SellerOrdersScreenState extends State<SellerOrdersScreen> {
                                   Text(order['id'], style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: AppColors.textDark)),
                                   Container(
                                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                                    decoration: BoxDecoration(color: _statusColor(order['status']).withOpacity(0.1), borderRadius: BorderRadius.circular(6)),
+                                    decoration: BoxDecoration(color: _statusColor(order['status']).withValues(alpha: 0.1), borderRadius: BorderRadius.circular(6)),
                                     child: Text(order['status'], style: TextStyle(color: _statusColor(order['status']), fontSize: 12, fontWeight: FontWeight.bold)),
                                   ),
                                 ],

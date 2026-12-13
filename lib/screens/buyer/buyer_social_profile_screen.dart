@@ -154,7 +154,7 @@ class _BuyerSocialProfileScreenState
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
         decoration: BoxDecoration(
           color: isPublic
-              ? AppColors.primaryBlue.withOpacity(0.10)
+              ? AppColors.primaryBlue.withValues(alpha: 0.10)
               : AppColors.lightGrey,
           borderRadius: BorderRadius.circular(16),
         ),
@@ -276,7 +276,7 @@ class _BuyerSocialProfileScreenState
           Center(
             child: CircleAvatar(
               radius: 42,
-              backgroundColor: AppColors.primaryBlue.withOpacity(0.10),
+              backgroundColor: AppColors.primaryBlue.withValues(alpha: 0.10),
               child: const Icon(
                 Icons.person,
                 size: 48,
@@ -385,7 +385,7 @@ class _BuyerSocialProfileScreenState
                 height: 150,
                 width: double.infinity,
                 decoration: BoxDecoration(
-                  color: AppColors.primaryBlue.withOpacity(0.12),
+                  color: AppColors.primaryBlue.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(16),
                 ),
                 child: Stack(
@@ -557,7 +557,7 @@ class _BuyerSocialProfileScreenState
               width: double.infinity,
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
-                color: AppColors.primaryBlue.withOpacity(0.06),
+                color: AppColors.primaryBlue.withValues(alpha: 0.06),
                 borderRadius: BorderRadius.circular(12),
               ),
               child: const Row(

@@ -112,7 +112,7 @@ class _MyWallScreenState extends State<MyWallScreen> {
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: AppColors.lightGrey),
         boxShadow: [
-          BoxShadow(color: Colors.black.withOpacity(0.04), blurRadius: 6, offset: const Offset(0, 2)),
+          BoxShadow(color: Colors.black.withValues(alpha: 0.04), blurRadius: 6, offset: const Offset(0, 2)),
         ],
       ),
       child: Column(
@@ -122,7 +122,7 @@ class _MyWallScreenState extends State<MyWallScreen> {
             children: [
               CircleAvatar(
                 radius: 20,
-                backgroundColor: AppColors.primaryBlue.withOpacity(0.1),
+                backgroundColor: AppColors.primaryBlue.withValues(alpha: 0.1),
                 child: Text(post.authorName.isNotEmpty ? post.authorName[0] : '?',
                     style: const TextStyle(color: AppColors.primaryBlue, fontWeight: FontWeight.bold)),
               ),
