@@ -9,6 +9,7 @@ import 'seller_community_screen.dart';
 import 'seller_notification_screen.dart';
 import 'seller_revenue_detail_screen.dart';
 import 'seller_profile_detail_screen.dart';
+import 'seller_view_profile_screen.dart'; // ✅ नवीन स्क्रीन इम्पोर्ट केली
 import 'seller_advertisements_screen.dart';
 import 'seller_customer_profile_screen.dart';
 import 'seller_subscription_screen.dart';
@@ -121,7 +122,8 @@ class _SellerDashboardState extends State<_SellerDashboard> {
                           constraints: const BoxConstraints(minWidth: 30, minHeight: 32),
                           iconSize: 20,
                           icon: const Icon(Icons.account_circle_outlined, color: Colors.white),
-                          onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const SellerProfileDetailScreen())),
+                          // ✅ इथे नवीन View Profile स्क्रीन उघडेल
+                          onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const SellerViewProfileScreen())),
                         ),
                       ],
                     ),
@@ -213,7 +215,6 @@ class _SellerDashboardState extends State<_SellerDashboard> {
 
           const SizedBox(height: 16),
 
-          // === नवीन ऑर्डर्स ===
           GestureDetector(
             onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const SellerOrdersScreen())),
             child: Container(
@@ -234,7 +235,6 @@ class _SellerDashboardState extends State<_SellerDashboard> {
 
           const SizedBox(height: 12),
 
-          // === Shop Status ===
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: Container(
@@ -269,7 +269,6 @@ class _SellerDashboardState extends State<_SellerDashboard> {
           const SizedBox(height: 16),
           const OffersSliderWidget(),
 
-          // === आठवडी बाजार ===
           GestureDetector(
             onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const WeeklyMarketScreen())),
             child: Container(
@@ -336,7 +335,6 @@ class _SellerDashboardState extends State<_SellerDashboard> {
             crossAxisSpacing: 12,
             mainAxisSpacing: 12,
             children: [
-              // ✅ बदल: "प्रोफाइल व्ह्यूज" → "Amole Ecosystem Network"
               _kpiCard('Amole Ecosystem', '1,248', 'नेटवर्क बघा', Icons.hub_outlined, Colors.indigo, onTap: () => _showAmoleEcosystem(context)),
               _kpiCard('विक्री झालेल्या वस्तू', '37', '3 प्रतीक्षेत', Icons.shopping_bag_outlined, Colors.orange, onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const SellerOrdersScreen()))),
               _kpiCard('महसूल', '₹18,450', 'या महिन्यात', Icons.currency_rupee_outlined, Colors.green, onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const SellerRevenueDetailScreen()))),
@@ -377,15 +375,13 @@ class _SellerDashboardState extends State<_SellerDashboard> {
     );
   }
 
-  // ✅ नवीन: Amole Ecosystem Network dialog — ४ stats चार्ट स्वरूपात
   void _showAmoleEcosystem(BuildContext context) {
-    // Demo data — Stage 3 मध्ये Firestore वरून रोज update होईल
     const int totalBuyers = 8250;
     const int totalSellers = 1420;
     const int totalFranchise = 85;
     const int totalPromoters = 320;
     const int totalProducts = 5680;
-    const int totalCustomers = totalBuyers + totalSellers + totalFranchise; // 9755
+    const int totalCustomers = totalBuyers + totalSellers + totalFranchise; 
 
     final stats = [
       {
@@ -435,7 +431,6 @@ class _SellerDashboardState extends State<_SellerDashboard> {
         expand: false,
         builder: (ctx, scrollCtrl) => Column(
           children: [
-            // Header
             Container(
               padding: const EdgeInsets.all(16),
               decoration: const BoxDecoration(
@@ -483,7 +478,6 @@ class _SellerDashboardState extends State<_SellerDashboard> {
                 controller: scrollCtrl,
                 padding: const EdgeInsets.all(16),
                 children: [
-                  // Highlighted total
                   Container(
                     padding: const EdgeInsets.all(18),
                     decoration: BoxDecoration(
@@ -527,7 +521,6 @@ class _SellerDashboardState extends State<_SellerDashboard> {
                     style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: AppColors.textDark),
                   ),
                   const SizedBox(height: 12),
-                  // Stats चार्ट स्वरूपात
                   ...stats.map((s) => _buildStatChartCard(
                         label: s['label'] as String,
                         sublabel: s['sublabel'] as String,
@@ -626,7 +619,6 @@ class _SellerDashboardState extends State<_SellerDashboard> {
             ],
           ),
           const SizedBox(height: 10),
-          // Progress bar (chart स्वरूप)
           ClipRRect(
             borderRadius: BorderRadius.circular(6),
             child: LinearProgressIndicator(
