@@ -2,148 +2,128 @@
 import 'package:flutter/material.dart';
 import '../../constants/app_colors.dart';
 
-class FranchiseEcosystemScreen extends StatefulWidget {
+class FranchiseEcosystemScreen extends StatelessWidget {
   const FranchiseEcosystemScreen({super.key});
 
+  static const List<Map<String, dynamic>> _topSellers = [
+    {
+      'name': 'Ganesh Kirana Mart',
+      'location': 'हडपसर, पुणे',
+      'sales': '₹1,85,000',
+      'orders': '186 Orders',
+    },
+    {
+      'name': 'Raj Electronics',
+      'location': 'पुणे',
+      'sales': '₹1,42,000',
+      'orders': '142 Orders',
+    },
+    {
+      'name': 'Shri Medical',
+      'location': 'पुणे',
+      'sales': '₹98,000',
+      'orders': '98 Orders',
+    },
+  ];
+
+  static const List<Map<String, dynamic>> _topFranchises = [
+    {
+      'name': 'हडपसर फ्रँचायझी',
+      'location': 'पुणे',
+      'sales': '₹4,85,000',
+      'members': '24 Sellers',
+    },
+    {
+      'name': 'कोथरूड फ्रँचायझी',
+      'location': 'पुणे',
+      'sales': '₹3,92,000',
+      'members': '20 Sellers',
+    },
+    {
+      'name': 'पिंपरी फ्रँचायझी',
+      'location': 'पुणे',
+      'sales': '₹3,45,000',
+      'members': '17 Sellers',
+    },
+  ];
+
+  static const List<Map<String, dynamic>> _topChannelPartners = [
+    {
+      'name': 'Pune Channel Partner',
+      'location': 'पुणे विभाग',
+      'sales': '₹12,85,000',
+      'members': '18 Franchises',
+    },
+    {
+      'name': 'Nashik Channel Partner',
+      'location': 'नाशिक विभाग',
+      'sales': '₹9,45,000',
+      'members': '14 Franchises',
+    },
+    {
+      'name': 'Mumbai Channel Partner',
+      'location': 'मुंबई विभाग',
+      'sales': '₹8,25,000',
+      'members': '12 Franchises',
+    },
+  ];
+
   @override
-  State<FranchiseEcosystemScreen> createState() =>
-      _FranchiseEcosystemScreenState();
-}
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: AppColors.lightGrey,
+      appBar: AppBar(
+        title: const Text(
+          'Amole Ecosystem',
+          style: TextStyle(
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        backgroundColor: AppColors.primaryBlue,
+        foregroundColor: AppColors.white,
+        elevation: 0,
+      ),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 30),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _buildEcosystemHierarchy(),
+            const SizedBox(height: 24),
 
-class _FranchiseEcosystemScreenState
-    extends State<FranchiseEcosystemScreen> {
-  String _selectedFilter = 'सर्व';
+            _buildPerformanceReport(),
+            const SizedBox(height: 24),
 
-  final List<String> _filters = [
-    'सर्व',
-    'जिल्हा',
-    'तालुका',
-    'Buyer',
-    'Seller',
-    'Promoter',
-  ];
+            _buildTopList(
+              title: 'TOP SELLER',
+              subtitle: 'Amole मधील उत्कृष्ट कामगिरी करणारे Sellers',
+              icon: Icons.storefront_outlined,
+              color: AppColors.successGreen,
+              items: _topSellers,
+            ),
+            const SizedBox(height: 24),
 
-  final List<Map<String, dynamic>> _globalStats = [
-    {
-      'title': 'Total Buyers',
-      'value': '48,650',
-      'subtitle': 'संपूर्ण Amole Platform',
-      'icon': Icons.people_alt_outlined,
-    },
-    {
-      'title': 'Total Sellers',
-      'value': '2,840',
-      'subtitle': 'संपूर्ण Amole Platform',
-      'icon': Icons.storefront_outlined,
-    },
-    {
-      'title': 'Total Promoters',
-      'value': '12,480',
-      'subtitle': 'संपूर्ण Amole Platform',
-      'icon': Icons.campaign_outlined,
-    },
-    {
-      'title': 'Total Franchises',
-      'value': '86',
-      'subtitle': 'संपूर्ण Amole Platform',
-      'icon': Icons.account_tree_outlined,
-    },
-    {
-      'title': 'Channel Partners',
-      'value': '24',
-      'subtitle': 'संपूर्ण Amole Platform',
-      'icon': Icons.hub_outlined,
-    },
-    {
-      'title': 'Products',
-      'value': '18,920',
-      'subtitle': 'संपूर्ण Amole Platform',
-      'icon': Icons.inventory_2_outlined,
-    },
-  ];
+            _buildTopList(
+              title: 'TOP FRANCHISE',
+              subtitle: 'उत्कृष्ट कामगिरी करणाऱ्या Franchises',
+              icon: Icons.business_outlined,
+              color: Colors.teal,
+              items: _topFranchises,
+            ),
+            const SizedBox(height: 24),
 
-  final List<Map<String, dynamic>> _networkStats = [
-    {
-      'title': 'My Buyers',
-      'value': '850',
-      'subtitle': 'माझ्या Franchise Network मध्ये',
-      'icon': Icons.people_outline,
-    },
-    {
-      'title': 'My Sellers',
-      'value': '24',
-      'subtitle': 'माझ्या Franchise Network मध्ये',
-      'icon': Icons.store_outlined,
-    },
-    {
-      'title': 'My Promoters',
-      'value': '118',
-      'subtitle': 'माझ्या Franchise Network मध्ये',
-      'icon': Icons.person_add_alt_1_outlined,
-    },
-    {
-      'title': 'My Products',
-      'value': '1,240',
-      'subtitle': 'माझ्या Network मधील',
-      'icon': Icons.shopping_bag_outlined,
-    },
-  ];
+            _buildTopList(
+              title: 'TOP CHANNEL PARTNER',
+              subtitle: 'उत्कृष्ट कामगिरी करणारे Channel Partners',
+              icon: Icons.hub_outlined,
+              color: Colors.deepPurple,
+              items: _topChannelPartners,
+            ),
+            const SizedBox(height: 16),
 
-  final List<Map<String, dynamic>> _districtData = [
-    {
-      'district': 'Pune',
-      'buyers': '420',
-      'sellers': '12',
-      'promoters': '58',
-      'products': '620',
-    },
-    {
-      'district': 'Nashik',
-      'buyers': '250',
-      'sellers': '7',
-      'promoters': '34',
-      'products': '390',
-    },
-    {
-      'district': 'Ahmednagar',
-      'buyers': '180',
-      'sellers': '5',
-      'promoters': '26',
-      'products': '230',
-    },
-  ];
-
-  final List<Map<String, dynamic>> _topProducts = [
-    {
-      'name': 'Daily Grocery Combo',
-      'seller': 'Ganesh Kirana Mart',
-      'sales': '186',
-      'amount': '₹18,600',
-    },
-    {
-      'name': 'Mobile Accessories',
-      'seller': 'Raj Electronics',
-      'sales': '142',
-      'amount': '₹14,200',
-    },
-    {
-      'name': 'Health & Wellness Pack',
-      'seller': 'Shri Medical',
-      'sales': '98',
-      'amount': '₹9,800',
-    },
-    {
-      'name': 'Home Utility Kit',
-      'seller': 'Pune Home Store',
-      'sales': '76',
-      'amount': '₹7,600',
-    },
-  ];
-
-  void _showComingSoon(String title) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('$title — Stage 3 मध्ये पूर्ण केले जाईल.'),
+            _buildDemoNote(),
+          ],
+        ),
       ),
     );
   }
@@ -159,6 +139,7 @@ class _FranchiseEcosystemScreenState
         _buildSectionHeader(
           title: 'ECOSYSTEM HIERARCHY',
           subtitle: 'Amole App ची संपूर्ण रचना',
+          icon: Icons.account_tree_outlined,
         ),
         const SizedBox(height: 12),
         Container(
@@ -314,339 +295,164 @@ class _FranchiseEcosystemScreenState
     );
   }
 
-  Widget _buildStatCard(Map<String, dynamic> item) {
-    return Container(
-      width: 175,
-      margin: const EdgeInsets.only(right: 12),
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppColors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: AppColors.primaryBlue.withValues(alpha: 0.12),
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
-            blurRadius: 8,
-            offset: const Offset(0, 3),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            height: 42,
-            width: 42,
-            decoration: BoxDecoration(
-              color: AppColors.primaryBlue.withValues(alpha: 0.10),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Icon(
-              item['icon'],
-              color: AppColors.primaryBlue,
-              size: 23,
-            ),
-          ),
-          const SizedBox(height: 12),
-          Text(
-            item['title'],
-            style: const TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
-              color: AppColors.textLight,
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            item['value'],
-            style: const TextStyle(
-              fontSize: 22,
-              fontWeight: FontWeight.bold,
-              color: AppColors.textDark,
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            item['subtitle'],
-            style: const TextStyle(
-              fontSize: 10,
-              color: AppColors.textLight,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
+  // =========================================================
+  // PERFORMANCE REPORT
+  // =========================================================
 
-  Widget _buildSectionHeader({
-    required String title,
-    required String subtitle,
-    Widget? trailing,
-  }) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                title,
-                style: const TextStyle(
-                  fontSize: 19,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.textDark,
-                ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                subtitle,
-                style: const TextStyle(
-                  fontSize: 12,
-                  color: AppColors.textLight,
-                ),
-              ),
-            ],
-          ),
-        ),
-        ?trailing,
-      ],
-    );
-  }
-
-  Widget _buildNetworkSummaryCard() {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [
-            AppColors.primaryBlue,
-            AppColors.royalBlue,
-          ],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(18),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Row(
-            children: [
-              Icon(
-                Icons.account_tree_outlined,
-                color: AppColors.white,
-                size: 28,
-              ),
-              SizedBox(width: 10),
-              Expanded(
-                child: Text(
-                  'माझे Franchise Network',
-                  style: TextStyle(
-                    color: AppColors.white,
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          const Text(
-            'तुमच्या Franchise अंतर्गत असलेल्या network ची एकूण व्याप्ती',
-            style: TextStyle(
-              color: AppColors.white,
-              fontSize: 12,
-            ),
-          ),
-          const SizedBox(height: 18),
-          Row(
-            children: [
-              Expanded(
-                child: _networkMiniStat('850', 'Buyers'),
-              ),
-              Expanded(
-                child: _networkMiniStat('24', 'Sellers'),
-              ),
-              Expanded(
-                child: _networkMiniStat('118', 'Promoters'),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _networkMiniStat(String value, String title) {
+  Widget _buildPerformanceReport() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          value,
-          style: const TextStyle(
-            color: AppColors.white,
-            fontSize: 21,
-            fontWeight: FontWeight.bold,
-          ),
+        _buildSectionHeader(
+          title: 'PERFORMANCE REPORT',
+          subtitle: 'Franchise Network ची कामगिरी',
+          icon: Icons.analytics_outlined,
         ),
-        const SizedBox(height: 2),
-        Text(
-          title,
-          style: const TextStyle(
+        const SizedBox(height: 12),
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
             color: AppColors.white,
-            fontSize: 11,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(
+              color: AppColors.primaryBlue.withValues(alpha: 0.12),
+            ),
+          ),
+          child: Column(
+            children: [
+              _buildPerformanceRow(
+                icon: Icons.shopping_bag_outlined,
+                title: 'एकूण Orders',
+                value: '1,248',
+                color: AppColors.primaryBlue,
+              ),
+              const Divider(height: 22),
+              _buildPerformanceRow(
+                icon: Icons.currency_rupee,
+                title: 'एकूण Sales',
+                value: '₹4,82,600',
+                color: AppColors.successGreen,
+              ),
+              const Divider(height: 22),
+              _buildPerformanceRow(
+                icon: Icons.trending_up,
+                title: 'Target Achievement',
+                value: '82%',
+                color: AppColors.primaryOrange,
+              ),
+              const SizedBox(height: 14),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(10),
+                child: const LinearProgressIndicator(
+                  value: 0.82,
+                  minHeight: 9,
+                  backgroundColor: Color(0xFFE8EDF3),
+                  valueColor: AlwaysStoppedAnimation<Color>(
+                    AppColors.successGreen,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 8),
+              const Align(
+                alignment: Alignment.centerRight,
+                child: Text(
+                  '82% Target पूर्ण',
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.successGreen,
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
       ],
     );
   }
 
-  Widget _buildDistrictTable() {
-    return Container(
-      width: double.infinity,
-      decoration: BoxDecoration(
-        color: AppColors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: AppColors.primaryBlue.withValues(alpha: 0.10),
+  Widget _buildPerformanceRow({
+    required IconData icon,
+    required String title,
+    required String value,
+    required Color color,
+  }) {
+    return Row(
+      children: [
+        Container(
+          height: 38,
+          width: 38,
+          decoration: BoxDecoration(
+            color: color.withValues(alpha: 0.10),
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: Icon(
+            icon,
+            color: color,
+            size: 21,
+          ),
         ),
-      ),
-      child: Column(
-        children: [
-          Container(
-            padding: const EdgeInsets.symmetric(
-              horizontal: 14,
-              vertical: 12,
-            ),
-            decoration: BoxDecoration(
-              color: AppColors.lightGrey.withValues(alpha: 0.55),
-              borderRadius: const BorderRadius.vertical(
-                top: Radius.circular(16),
-              ),
-            ),
-            child: const Row(
-              children: [
-                Expanded(
-                  flex: 2,
-                  child: Text(
-                    'जिल्हा',
-                    style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 12,
-                    ),
-                  ),
-                ),
-                Expanded(
-                  child: Text(
-                    'Buyer',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 11,
-                    ),
-                  ),
-                ),
-                Expanded(
-                  child: Text(
-                    'Seller',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 11,
-                    ),
-                  ),
-                ),
-                Expanded(
-                  child: Text(
-                    'Promoter',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 11,
-                    ),
-                  ),
-                ),
-                Expanded(
-                  child: Text(
-                    'Products',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 11,
-                    ),
-                  ),
-                ),
-              ],
+        const SizedBox(width: 12),
+        Expanded(
+          child: Text(
+            title,
+            style: const TextStyle(
+              fontSize: 13,
+              color: AppColors.textDark,
+              fontWeight: FontWeight.w600,
             ),
           ),
-          ..._districtData.map(
-            (item) => Container(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 14,
-                vertical: 13,
-              ),
-              decoration: BoxDecoration(
-                border: Border(
-                  top: BorderSide(
-                    color: AppColors.lightGrey.withValues(alpha: 0.7),
-                  ),
-                ),
-              ),
-              child: Row(
-                children: [
-                  Expanded(
-                    flex: 2,
-                    child: Text(
-                      item['district'],
-                      style: const TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.textDark,
-                      ),
-                    ),
-                  ),
-                  Expanded(
-                    child: Text(
-                      item['buyers'],
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(fontSize: 11),
-                    ),
-                  ),
-                  Expanded(
-                    child: Text(
-                      item['sellers'],
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(fontSize: 11),
-                    ),
-                  ),
-                  Expanded(
-                    child: Text(
-                      item['promoters'],
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(fontSize: 11),
-                    ),
-                  ),
-                  Expanded(
-                    child: Text(
-                      item['products'],
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(fontSize: 11),
-                    ),
-                  ),
-                ],
-              ),
-            ),
+        ),
+        Text(
+          value,
+          style: TextStyle(
+            fontSize: 15,
+            fontWeight: FontWeight.bold,
+            color: color,
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 
-  Widget _buildProductCard(Map<String, dynamic> item) {
+  // =========================================================
+  // TOP SELLER / FRANCHISE / CHANNEL PARTNER
+  // =========================================================
+
+  Widget _buildTopList({
+    required String title,
+    required String subtitle,
+    required IconData icon,
+    required Color color,
+    required List<Map<String, dynamic>> items,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _buildSectionHeader(
+          title: title,
+          subtitle: subtitle,
+          icon: icon,
+        ),
+        const SizedBox(height: 12),
+        ...List.generate(
+          items.length,
+          (index) => _buildRankCard(
+            item: items[index],
+            rank: index + 1,
+            color: color,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildRankCard({
+    required Map<String, dynamic> item,
+    required int rank,
+    required Color color,
+  }) {
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.all(14),
@@ -654,21 +460,26 @@ class _FranchiseEcosystemScreenState
         color: AppColors.white,
         borderRadius: BorderRadius.circular(14),
         border: Border.all(
-          color: AppColors.lightGrey,
+          color: color.withValues(alpha: 0.15),
         ),
       ),
       child: Row(
         children: [
           Container(
-            height: 44,
-            width: 44,
+            height: 38,
+            width: 38,
+            alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: AppColors.primaryOrange.withValues(alpha: 0.10),
-              borderRadius: BorderRadius.circular(12),
+              color: color.withValues(alpha: 0.10),
+              borderRadius: BorderRadius.circular(11),
             ),
-            child: const Icon(
-              Icons.inventory_2_outlined,
-              color: AppColors.primaryOrange,
+            child: Text(
+              '#$rank',
+              style: TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.bold,
+                color: color,
+              ),
             ),
           ),
           const SizedBox(width: 12),
@@ -677,24 +488,24 @@ class _FranchiseEcosystemScreenState
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  item['name'],
+                  item['name'] as String,
                   style: const TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.bold,
                     color: AppColors.textDark,
                   ),
                 ),
-                const SizedBox(height: 3),
+                const SizedBox(height: 4),
                 Text(
-                  item['seller'],
+                  item['location'] as String,
                   style: const TextStyle(
                     fontSize: 11,
                     color: AppColors.textLight,
                   ),
                 ),
-                const SizedBox(height: 5),
+                const SizedBox(height: 4),
                 Text(
-                  '${item['sales']} sales',
+                  item['orders'] ?? item['members'] ?? '',
                   style: const TextStyle(
                     fontSize: 10,
                     color: AppColors.textLight,
@@ -703,12 +514,13 @@ class _FranchiseEcosystemScreenState
               ],
             ),
           ),
+          const SizedBox(width: 8),
           Text(
-            item['amount'],
-            style: const TextStyle(
+            item['sales'] as String,
+            style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.bold,
-              color: AppColors.successGreen,
+              color: color,
             ),
           ),
         ],
@@ -716,273 +528,85 @@ class _FranchiseEcosystemScreenState
     );
   }
 
-  Widget _buildFilterChip(String filter) {
-    final bool selected = _selectedFilter == filter;
+  // =========================================================
+  // REUSABLE SECTION HEADER
+  // =========================================================
 
-    return GestureDetector(
-      onTap: () {
-        setState(() {
-          _selectedFilter = filter;
-        });
-      },
-      child: Container(
-        margin: const EdgeInsets.only(right: 8),
-        padding: const EdgeInsets.symmetric(
-          horizontal: 14,
-          vertical: 8,
+  Widget _buildSectionHeader({
+    required String title,
+    required String subtitle,
+    required IconData icon,
+  }) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(
+          icon,
+          color: AppColors.primaryBlue,
+          size: 24,
         ),
-        decoration: BoxDecoration(
-          color: selected ? AppColors.primaryBlue : AppColors.white,
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(
-            color: selected ? AppColors.primaryBlue : AppColors.lightGrey,
-          ),
-        ),
-        child: Text(
-          filter,
-          style: TextStyle(
-            color: selected ? AppColors.white : AppColors.textDark,
-            fontSize: 11,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildIncomeCard() {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppColors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: AppColors.successGreen.withValues(alpha: 0.18),
-        ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Row(
+        const SizedBox(width: 10),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(
-                Icons.trending_up,
-                color: AppColors.successGreen,
-                size: 22,
-              ),
-              SizedBox(width: 8),
               Text(
-                'Network Business Overview',
-                style: TextStyle(
-                  fontSize: 16,
+                title,
+                style: const TextStyle(
+                  fontSize: 17,
                   fontWeight: FontWeight.bold,
                   color: AppColors.textDark,
                 ),
               ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          Row(
-            children: [
-              Expanded(
-                child: _incomeItem(
-                  'This Month',
-                  '₹3,84,500',
-                ),
-              ),
-              Expanded(
-                child: _incomeItem(
-                  'This Week',
-                  '₹92,450',
-                ),
-              ),
-              Expanded(
-                child: _incomeItem(
-                  'Today',
-                  '₹14,280',
+              const SizedBox(height: 4),
+              Text(
+                subtitle,
+                style: const TextStyle(
+                  fontSize: 11,
+                  color: AppColors.textLight,
                 ),
               ),
             ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _incomeItem(String title, String amount) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          title,
-          style: const TextStyle(
-            fontSize: 10,
-            color: AppColors.textLight,
-          ),
-        ),
-        const SizedBox(height: 4),
-        Text(
-          amount,
-          style: const TextStyle(
-            fontSize: 15,
-            fontWeight: FontWeight.bold,
-            color: AppColors.successGreen,
           ),
         ),
       ],
     );
   }
 
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.lightGrey,
-      appBar: AppBar(
-        title: const Text(
-          'Amole Ecosystem',
-          style: TextStyle(
-            fontWeight: FontWeight.bold,
-          ),
+  // =========================================================
+  // DEMO NOTE
+  // =========================================================
+
+  Widget _buildDemoNote() {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: Colors.orange.shade50,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(
+          color: Colors.orange.shade100,
         ),
-        backgroundColor: AppColors.primaryBlue,
-        foregroundColor: AppColors.white,
-        elevation: 0,
-        actions: [
-          IconButton(
-            tooltip: 'Excel',
-            onPressed: () {
-              _showComingSoon('Excel Download');
-            },
-            icon: const Icon(Icons.file_download_outlined),
+      ),
+      child: const Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(
+            Icons.info_outline,
+            color: AppColors.primaryOrange,
+            size: 19,
+          ),
+          SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              'Demo Data: ही आकडेवारी केवळ स्क्रीन तपासण्यासाठी आहे. Stage 3 मध्ये Firebase मधून वास्तविक माहिती जोडली जाईल.',
+              style: TextStyle(
+                fontSize: 11,
+                color: AppColors.textDark,
+                height: 1.4,
+              ),
+            ),
           ),
         ],
-      ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 30),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _buildEcosystemHierarchy(),
-            const SizedBox(height: 24),
-
-            _buildSectionHeader(
-              title: 'AMOLE PLATFORM OVERVIEW',
-              subtitle: 'संपूर्ण Amole Platform ची एकूण व्याप्ती',
-            ),
-            const SizedBox(height: 12),
-
-            SizedBox(
-              height: 205,
-              child: ListView.builder(
-                scrollDirection: Axis.horizontal,
-                itemCount: _globalStats.length,
-                itemBuilder: (context, index) {
-                  return _buildStatCard(_globalStats[index]);
-                },
-              ),
-            ),
-
-            const SizedBox(height: 24),
-
-            _buildSectionHeader(
-              title: 'माझे Franchise Network',
-              subtitle:
-                  'तुमच्या Franchise अंतर्गत असलेल्या network ची माहिती',
-            ),
-            const SizedBox(height: 12),
-
-            _buildNetworkSummaryCard(),
-
-            const SizedBox(height: 14),
-
-            SizedBox(
-              height: 205,
-              child: ListView.builder(
-                scrollDirection: Axis.horizontal,
-                itemCount: _networkStats.length,
-                itemBuilder: (context, index) {
-                  return _buildStatCard(_networkStats[index]);
-                },
-              ),
-            ),
-
-            const SizedBox(height: 24),
-
-            _buildSectionHeader(
-              title: 'Network Filters',
-              subtitle: 'तुमच्या network ची माहिती फिल्टर करा',
-            ),
-            const SizedBox(height: 10),
-
-            SizedBox(
-              height: 40,
-              child: ListView.builder(
-                scrollDirection: Axis.horizontal,
-                itemCount: _filters.length,
-                itemBuilder: (context, index) {
-                  return _buildFilterChip(_filters[index]);
-                },
-              ),
-            ),
-
-            const SizedBox(height: 24),
-
-            _buildSectionHeader(
-              title: 'District-wise Network',
-              subtitle:
-                  'तुमच्या Franchise network ची जिल्हानुसार व्याप्ती',
-            ),
-            const SizedBox(height: 12),
-
-            _buildDistrictTable(),
-
-            const SizedBox(height: 24),
-
-            _buildSectionHeader(
-              title: 'Business Overview',
-              subtitle: 'तुमच्या network मधील Demo business summary',
-            ),
-            const SizedBox(height: 12),
-
-            _buildIncomeCard(),
-
-            const SizedBox(height: 24),
-
-            _buildSectionHeader(
-              title: 'Top Selling Products',
-              subtitle: 'तुमच्या network मधील प्रमुख products',
-            ),
-            const SizedBox(height: 12),
-
-            ..._topProducts.map(_buildProductCard),
-
-            const SizedBox(height: 12),
-
-            SizedBox(
-              width: double.infinity,
-              child: OutlinedButton.icon(
-                onPressed: () {
-                  _showComingSoon('Excel Download');
-                },
-                icon: const Icon(Icons.table_chart_outlined),
-                label: const Text('Download Excel'),
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: AppColors.primaryBlue,
-                  side: const BorderSide(
-                    color: AppColors.primaryBlue,
-                  ),
-                  padding: const EdgeInsets.symmetric(
-                    vertical: 13,
-                  ),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
       ),
     );
   }
