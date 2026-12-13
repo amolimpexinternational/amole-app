@@ -10,7 +10,6 @@ class SellerViewProfileScreen extends StatefulWidget {
 }
 
 class _SellerViewProfileScreenState extends State<SellerViewProfileScreen> {
-  // डेमो डेटा (पुढे हा डेटा रजिस्ट्रेशन फॉर्ममधून येईल)
   final String _shopName = 'AMOLE Farmer Store';
   final String _ownerName = 'राजेश पाटील';
   final String _mobile = '9876543210';
@@ -33,12 +32,7 @@ class _SellerViewProfileScreenState extends State<SellerViewProfileScreen> {
             icon: const Icon(Icons.edit_outlined),
             tooltip: 'प्रोफाइल एडिट करा',
             onPressed: () async {
-              // एडिट स्क्रीनवर जा
-              await Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const SellerProfileDetailScreen()),
-              );
-              // एडिट झाल्यावर परत आल्यावर स्क्रीन रिफ्रेश करा (Stage 3 मध्ये डेटा अपडेट होईल)
+              await Navigator.push(context, MaterialPageRoute(builder: (_) => const SellerProfileDetailScreen()));
               setState(() {});
             },
           ),
@@ -47,7 +41,6 @@ class _SellerViewProfileScreenState extends State<SellerViewProfileScreen> {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          // === दुकानाचा फोटो आणि नाव ===
           Center(
             child: Column(
               children: [
@@ -69,7 +62,6 @@ class _SellerViewProfileScreenState extends State<SellerViewProfileScreen> {
           ),
           const SizedBox(height: 24),
 
-          // === मूलभूत माहिती ===
           _buildSectionCard('मूलभूत माहिती', [
             _buildInfoRow(Icons.person, 'मालकाचे नाव', _ownerName),
             _buildInfoRow(Icons.phone, 'मोबाईल', _mobile),
@@ -77,7 +69,6 @@ class _SellerViewProfileScreenState extends State<SellerViewProfileScreen> {
             _buildInfoRow(Icons.verified, 'KYC स्थिती', 'Verified (Green Tick)', color: Colors.green),
           ]),
 
-          // === हिशोब आणि वॉलेट (Accounting) ===
           _buildSectionCard('हिशोब आणि वॉलेट', [
             ListTile(
               leading: const CircleAvatar(backgroundColor: Colors.green, child: Icon(Icons.currency_rupee, color: Colors.white, size: 18)),
@@ -90,14 +81,12 @@ class _SellerViewProfileScreenState extends State<SellerViewProfileScreen> {
             ),
           ]),
 
-          // === संपर्क (Contacts) ===
           _buildSectionCard('माझे संपर्क', [
             _buildInfoRow(Icons.business, 'माझी फ्रँचायझी', _franchiseName),
             _buildInfoRow(Icons.hub, 'माझा चॅनल पार्टनर', _cpName),
             _buildInfoRow(Icons.support_agent, 'Amole कंपनी हेल्पलाइन', '+91 1800 123 4567', color: AppColors.primaryBlue),
           ]),
 
-          // === ॲप सेटिंग्ज ===
           _buildSectionCard('ॲप सेटिंग्ज', [
             ListTile(
               leading: const Icon(Icons.language, color: Colors.indigo),
@@ -122,7 +111,6 @@ class _SellerViewProfileScreenState extends State<SellerViewProfileScreen> {
           ]),
 
           const SizedBox(height: 20),
-          // एडिट बटन खाली पण देऊ
           SizedBox(
             width: double.infinity,
             height: 50,
