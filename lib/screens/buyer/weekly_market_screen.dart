@@ -1,308 +1,342 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 import '../../constants/app_colors.dart';
-import '../../data/buyer_shopping_data.dart';
-import '../../models/product_model.dart';
-import '../../widgets/offers_slider_widget.dart';
-import 'product_detail_screen.dart';
-import 'cart_screen.dart';
-import 'buyer_favourite_screen.dart';
+import '../../data/product_database.dart'; // ✅ ऑटो-फिल साठी
 
-class WeeklyMarketScreen extends StatefulWidget {
-  const WeeklyMarketScreen({super.key});
+class WeeklyMarketCatalogScreen extends StatefulWidget {
+  const WeeklyMarketCatalogScreen({super.key});
 
   @override
-  State<WeeklyMarketScreen> createState() => _WeeklyMarketScreenState();
+  State<WeeklyMarketCatalogScreen> createState() => _WeeklyMarketCatalogScreenState();
 }
 
-class _WeeklyMarketScreenState extends State<WeeklyMarketScreen> {
-  final List<ProductModel> _weeklyProducts = [
-    ProductModel(id: 'wm-1', name: 'हातमाग साडी', mrp: 1200, discount: 0, stock: 10, category: 'कपडे', description: 'हातमागावर विणलेली पारंपरिक साडी.', keywords: 'saree, साडी, handloom', sellerId: 'wm-seller-1', sellerName: 'सुनीता जाधव', image: ''),
-    ProductModel(id: 'wm-2', name: 'मातीची भांडी', mrp: 350, discount: 0, stock: 20, category: 'घर', description: 'मातीची हाताने बनवलेली भांडी.', keywords: 'pottery, भांडी, माती', sellerId: 'wm-seller-2', sellerName: 'रमेश कुंभार', image: ''),
-    ProductModel(id: 'wm-3', name: 'घरगुती पापड', mrp: 150, discount: 0, stock: 50, category: 'खाद्यपदार्थ', description: 'घरगुती पद्धतीने बनवलेले पापड.', keywords: 'papad, पापड, homemade', sellerId: 'wm-seller-3', sellerName: 'संगीता राणे', image: ''),
-    ProductModel(id: 'wm-4', name: 'हस्तकला खेळणी', mrp: 500, discount: 0, stock: 15, category: 'खेळणी', description: 'हाताने बनवलेली लाकडी खेळणी.', keywords: 'toys, खेळणी, handicraft', sellerId: 'wm-seller-4', sellerName: 'विकास पाटील', image: ''),
-    ProductModel(id: 'wm-5', name: 'सेंद्रिय मध', mrp: 450, discount: 0, stock: 25, category: 'खाद्यपदार्थ', description: 'शेतकऱ्यांकडून थेट सेंद्रिय मध.', keywords: 'honey, मध, organic', sellerId: 'wm-seller-5', sellerName: 'शेतकरी गट', image: ''),
-    ProductModel(id: 'wm-6', name: 'भरतकामाची पिशवी', mrp: 800, discount: 0, stock: 8, category: 'कपडे', description: 'हाताने भरतकाम केलेली पिशवी.', keywords: 'bag, पिशवी, embroidery', sellerId: 'wm-seller-6', sellerName: 'प्रिया देशमुख', image: ''),
-  ];
+class _WeeklyMarketCatalogScreenState extends State<WeeklyMarketCatalogScreen> {
+  final List<Map<String, dynamic>> _catalogItems = [];
+  bool _isCatalogOn = false;
 
-  int _cartQty(ProductModel p) {
-    for (final item in BuyerShoppingData.cartItems) {
-      if (item['id'] == p.id) return (item['qty'] as int?) ?? 0;
-    }
-    return 0;
-  }
-
-  void _addToCart(ProductModel p, {int qty = 1}) {
-    BuyerShoppingData.addToCart(
-      id: p.id, name: p.name, price: p.sellingPrice, qty: qty,
-      seller: p.sellerName, description: p.description, image: p.image,
-      mrp: p.mrp, discount: p.discount, stock: p.stock,
-      deliveryAvailable: p.deliveryAvailable, isReturnable: p.isReturnable,
-    );
-    setState(() {});
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('${p.name} Cart मध्ये जोडले'), duration: const Duration(seconds: 1)),
-    );
-  }
-
-  void _changeQty(ProductModel p, int delta) {
-    final current = _cartQty(p);
-    final next = current + delta;
-    if (next <= 0) {
-      BuyerShoppingData.removeFromCart(p.id);
-      setState(() {});
+  Future<void> _addProduct() async {
+    if (_catalogItems.length >= 5) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('कमाल ५ प्रॉडक्ट्सच जोडू शकता!'), backgroundColor: Colors.red),
+      );
       return;
     }
-    if (current == 0) {
-      _addToCart(p, qty: next);
-      return;
-    }
-    final index = BuyerShoppingData.cartItems.indexWhere((item) => item['id'] == p.id);
-    if (index == -1) return;
-    BuyerShoppingData.cartItems[index]['qty'] = next.clamp(1, p.stock);
-    setState(() {});
-  }
 
-  // ✅ आकर्षक हेडर — Back button + Favourite + Cart
-  Widget _buildHeader() {
-    final cartCount = BuyerShoppingData.cartCount;
+    final productIdCtrl = TextEditingController();
+    final nameCtrl = TextEditingController();
+    final priceCtrl = TextEditingController();
+    final descCtrl = TextEditingController();
+    final colorCtrl = TextEditingController();
+    final weightCtrl = TextEditingController();
+    final sizeCtrl = TextEditingController();
+    final materialCtrl = TextEditingController();
+    final brandCtrl = TextEditingController();
+    final quantityCtrl = TextEditingController();
+    String selectedCategory = 'किराणा';
+    String selectedUnit = 'kg';
+    File? pickedImage;
 
-    return Container(
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          colors: [Color(0xFF00695C), Color(0xFF00897B), Color(0xFF26C6DA)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-      ),
-      child: Stack(
-        children: [
-          // === सजावट — shopping icons ===
-          Positioned(
-            right: -30,
-            top: -20,
-            child: Icon(Icons.shopping_bag_rounded,
-                size: 140, color: Colors.white.withValues(alpha: 0.07)),
-          ),
-          Positioned(
-            left: -25,
-            bottom: -30,
-            child: Icon(Icons.local_offer_rounded,
-                size: 110, color: Colors.white.withValues(alpha: 0.06)),
-          ),
-          Positioned(
-            right: 80,
-            bottom: 20,
-            child: Icon(Icons.stars_rounded,
-                size: 40, color: Colors.white.withValues(alpha: 0.12)),
-          ),
-          Positioned(
-            left: 70,
-            top: 30,
-            child: Icon(Icons.shopping_cart_rounded,
-                size: 35, color: Colors.white.withValues(alpha: 0.1)),
-          ),
-          Positioned(
-            right: 130,
-            top: 15,
-            child: Icon(Icons.celebration_rounded,
-                size: 25, color: Colors.white.withValues(alpha: 0.15)),
-          ),
+    const List<String> categories = ['किराणा', 'भाजीपाला', 'मेडिकल', 'खाद्यपदार्थ', 'कपडे', 'इलेक्ट्रॉनिक', 'घर', 'सौंदर्य', 'खेळणी', 'हस्तकला', 'दागिने', 'इतर'];
+    const List<String> units = ['kg', 'g', 'L', 'ml', 'नग', 'डझन', 'मीटर'];
 
-          // === Back button (डाव्या कोपऱ्यात) ===
-          Positioned(
-            top: 8,
-            left: 4,
-            child: Material(
-              color: Colors.transparent,
-              child: IconButton(
-                icon: const Icon(Icons.arrow_back, color: Colors.white, size: 24),
-                onPressed: () => Navigator.pop(context),
-                padding: EdgeInsets.zero,
-                constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
-                tooltip: 'मागे',
-              ),
-            ),
-          ),
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setSheetState) {
+          
+          // ✅ हे फंक्शन लिंक वरून डेटा भरायला मदत करेल
+          void fetchProductData() {
+            final input = productIdCtrl.text.trim();
+            if (input.isEmpty) {
+              ScaffoldMessenger.of(ctx).showSnackBar(const SnackBar(content: Text('कृपया आधी लिंक किंवा आयडी टाका'), backgroundColor: Colors.orange));
+              return;
+            }
 
-          // === मजकूर + Favourite + Cart ===
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 56, 8, 18),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Row(
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.all(6),
-                            decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.2),
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                            child: const Icon(Icons.celebration,
-                                color: Colors.amber, size: 18),
-                          ),
-                          const SizedBox(width: 8),
-                          const Text(
-                            'आठवडी बाजार',
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 22,
-                              fontWeight: FontWeight.bold,
-                              letterSpacing: 0.5,
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 6),
-                      const Text(
-                        '🎉 दर शनिवारी दुपारी ३ ते रात्री १२',
-                        style: TextStyle(
-                            color: Colors.white70, fontSize: 12),
-                      ),
-                      const SizedBox(height: 2),
-                      const Text(
-                        'स्थानिक विक्रेत्यांची खास ऑफर',
-                        style: TextStyle(
-                            color: Colors.white60,
-                            fontSize: 11,
-                            fontStyle: FontStyle.italic),
-                      ),
-                    ],
-                  ),
-                ),
-                // ✅ Favourite icon — BuyerFavouriteScreen उघडेल
-                IconButton(
-                  icon: const Icon(Icons.favorite_border,
-                      color: Colors.white, size: 22),
-                  onPressed: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                          builder: (_) => const BuyerFavouriteScreen()),
-                    ).then((_) {
-                      if (mounted) setState(() {});
-                    });
-                  },
-                  padding: EdgeInsets.zero,
-                  constraints: const BoxConstraints(
-                      minWidth: 40, minHeight: 40),
-                  tooltip: 'आवडते',
-                ),
-                const SizedBox(width: 2),
-                // ✅ Cart icon
-                Padding(
-                  padding: const EdgeInsets.only(right: 8),
-                  child: Badge(
-                    isLabelVisible: cartCount > 0,
-                    label: Text(
-                      cartCount > 99 ? '99+' : '$cartCount',
-                      style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 9,
-                          fontWeight: FontWeight.bold),
-                    ),
-                    backgroundColor: AppColors.successGreen,
-                    child: IconButton(
-                      padding: EdgeInsets.zero,
-                      constraints: const BoxConstraints(
-                          minWidth: 40, minHeight: 40),
-                      onPressed: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                              builder: (_) => const CartScreen()),
-                        ).then((_) => setState(() {}));
-                      },
-                      icon: const Icon(
-                        Icons.shopping_cart_outlined,
-                        color: Colors.white,
-                        size: 24,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
+            // लिंक मधून शेवटचा ID काढणे (उदा. https://amole.in/product/p1?ref=xyz -> p1)
+            String searchId = input;
+            if (input.contains('/')) {
+              final uri = Uri.tryParse(input);
+              if (uri != null && uri.pathSegments.isNotEmpty) {
+                searchId = uri.pathSegments.last; 
+              } else {
+                searchId = input.split('/').last; // फॉलबॅक
+              }
+            }
+            searchId = searchId.toLowerCase();
 
-  Widget _productCard(ProductModel p) {
-    final qty = _cartQty(p);
-    return GestureDetector(
-      onTap: () {
-        Navigator.push(context, MaterialPageRoute(builder: (_) => ProductDetailScreen(product: p))).then((_) {
-          if (mounted) setState(() {});
-        });
-      },
-      child: Container(
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(12),
-          boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.05), blurRadius: 6)],
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Container(
-              height: 110,
-              width: double.infinity,
-              decoration: BoxDecoration(
-                  color: Colors.teal.shade50,
-                  borderRadius: const BorderRadius.vertical(top: Radius.circular(12))),
-              child: const Icon(Icons.shopping_bag, size: 45, color: Colors.teal),
-            ),
-            Padding(
-              padding: const EdgeInsets.all(10),
+            try {
+              // डेमो डेटाबेसमधून प्रॉडक्ट शोधणे (आयडी किंवा नावाने)
+              final product = ProductDatabase.products.firstWhere(
+                (p) => p.id.toLowerCase() == searchId || p.name.toLowerCase().contains(searchId)
+              );
+              
+              // माहिती आपोआप भरणे
+              nameCtrl.text = product.name;
+              priceCtrl.text = product.sellingPrice.toStringAsFixed(0);
+              descCtrl.text = product.description;
+              quantityCtrl.text = product.stock.toString();
+              
+              if (categories.contains(product.category)) {
+                selectedCategory = product.category;
+              }
+
+              setSheetState(() {});
+              ScaffoldMessenger.of(ctx).showSnackBar(
+                const SnackBar(content: Text('✅ प्रॉडक्टची माहिती आपोआप भरली गेली!'), backgroundColor: Colors.green),
+              );
+            } catch (e) {
+              // जर प्रॉडक्ट सापडलं नाही तर युजरला डेमो आयडी सांगणे
+              ScaffoldMessenger.of(ctx).showSnackBar(
+                const SnackBar(content: Text('❌ प्रॉडक्ट सापडलं नाही. डेमो साठी "p1" किंवा "p2" टाकून बघा.'), backgroundColor: Colors.red),
+              );
+            }
+          }
+
+          return Padding(
+            // ✅ कीबोर्ड आल्यावर स्क्रीन वर सरकवण्यासाठी
+            padding: EdgeInsets.only(bottom: MediaQuery.of(ctx).viewInsets.bottom, top: 20, left: 20, right: 20),
+            child: SingleChildScrollView(
               child: Column(
+                mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(p.name, maxLines: 1, overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
-                  const SizedBox(height: 2),
-                  Text(p.sellerName, maxLines: 1, overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontSize: 10, color: AppColors.textLight)),
-                  const SizedBox(height: 6),
+                  Row(children: [
+                    const Expanded(child: Text('आठवडी बाजारात प्रॉडक्ट जोडा', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold))),
+                    IconButton(icon: const Icon(Icons.close), onPressed: () => Navigator.pop(ctx)),
+                  ]),
+                  const SizedBox(height: 8),
+
+                  // ✅ नवीन: फक्त लिंक टाकण्याचा मोठा बॉक्स आणि बटन
+                  _sectionLabel('प्रॉडक्ट आयडी किंवा लिंक टाका'),
                   Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('₹${p.sellingPrice.toStringAsFixed(0)}',
-                          style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.teal, fontSize: 14)),
-                      if (qty == 0)
-                        GestureDetector(
-                          onTap: () => _addToCart(p),
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                            decoration: BoxDecoration(color: Colors.teal, borderRadius: BorderRadius.circular(6)),
-                            child: const Text('ADD', style: TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold)),
-                          ),
-                        )
-                      else
-                        Container(
-                          decoration: BoxDecoration(border: Border.all(color: Colors.teal), borderRadius: BorderRadius.circular(6)),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              GestureDetector(onTap: () => _changeQty(p, -1), child: const Padding(padding: EdgeInsets.symmetric(horizontal: 5, vertical: 2), child: Icon(Icons.remove, size: 14, color: Colors.teal))),
-                              Text('$qty', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Colors.teal)),
-                              GestureDetector(onTap: () => _changeQty(p, 1), child: const Padding(padding: EdgeInsets.symmetric(horizontal: 5, vertical: 2), child: Icon(Icons.add, size: 14, color: Colors.teal))),
-                            ],
+                      Expanded(
+                        child: TextFormField(
+                          controller: productIdCtrl,
+                          keyboardType: TextInputType.text,
+                          decoration: InputDecoration(
+                            hintText: 'उदा. p1, p2 किंवा https://...',
+                            helperText: 'डेमो साठी: p1, p2, p3, p4 वापरा',
+                            helperStyle: const TextStyle(fontSize: 10, color: Colors.grey),
+                            border: const OutlineInputBorder(),
+                            contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+                            isDense: true,
                           ),
                         ),
+                      ),
+                      const SizedBox(width: 8),
+                      SizedBox(
+                        height: 50, // टेक्स्ट फिल्डच्या उंचीशी मॅच होण्यासाठी
+                        child: ElevatedButton(
+                          onPressed: fetchProductData,
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: AppColors.primaryBlue,
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                          ),
+                          child: const Text('लिंक जोडा', style: TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold)),
+                        ),
+                      ),
                     ],
                   ),
+                  const SizedBox(height: 16),
+
+                  Center(
+                    child: GestureDetector(
+                      onTap: () async {
+                        final img = await ImagePicker().pickImage(source: ImageSource.gallery, imageQuality: 80);
+                        if (img != null) setSheetState(() => pickedImage = File(img.path));
+                      },
+                      child: Container(
+                        height: 110, width: 110,
+                        decoration: BoxDecoration(
+                          color: AppColors.lightGrey,
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(color: pickedImage != null ? AppColors.successGreen : Colors.grey.shade400, width: 2),
+                        ),
+                        child: pickedImage != null
+                            ? ClipRRect(borderRadius: BorderRadius.circular(9), child: Image.file(pickedImage!, fit: BoxFit.cover))
+                            : const Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                                Icon(Icons.add_a_photo, color: AppColors.primaryBlue, size: 28),
+                                SizedBox(height: 4),
+                                Text('फोटो जोडा', style: TextStyle(fontSize: 11, color: AppColors.textLight)),
+                              ]),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+
+                  _sectionLabel('मूलभूत माहिती'),
+                  _inputField(nameCtrl, 'प्रॉडक्टचे नाव *'),
+                  const SizedBox(height: 10),
+                  Row(children: [
+                    Expanded(child: DropdownButtonFormField<String>(
+                      value: selectedCategory,
+                      decoration: const InputDecoration(labelText: 'श्रेणी *', border: OutlineInputBorder(), contentPadding: EdgeInsets.symmetric(horizontal: 10, vertical: 12), isDense: true),
+                      items: categories.map((c) => DropdownMenuItem(value: c, child: Text(c, style: const TextStyle(fontSize: 13)))).toList(),
+                      onChanged: (v) => setSheetState(() => selectedCategory = v!),
+                    )),
+                    const SizedBox(width: 10),
+                    Expanded(child: _inputField(brandCtrl, 'ब्रँड (ऐच्छिक)')),
+                  ]),
+                  const SizedBox(height: 10),
+                  _sectionLabel('किंमत आणि संख्या'),
+                  Row(children: [
+                    Expanded(child: _inputField(priceCtrl, 'किंमत (₹) *', keyboardType: TextInputType.number)),
+                    const SizedBox(width: 10),
+                    Expanded(child: _inputField(quantityCtrl, 'उपलब्ध संख्या', keyboardType: TextInputType.number)),
+                  ]),
+                  const SizedBox(height: 10),
+                  Row(children: [
+                    Expanded(flex: 2, child: _inputField(weightCtrl, 'वजन / प्रमाण', keyboardType: TextInputType.number)),
+                    const SizedBox(width: 10),
+                    Expanded(child: DropdownButtonFormField<String>(
+                      value: selectedUnit,
+                      decoration: const InputDecoration(labelText: 'युनिट', border: OutlineInputBorder(), contentPadding: EdgeInsets.symmetric(horizontal: 10, vertical: 12), isDense: true),
+                      items: units.map((u) => DropdownMenuItem(value: u, child: Text(u, style: const TextStyle(fontSize: 13)))).toList(),
+                      onChanged: (v) => setSheetState(() => selectedUnit = v!),
+                    )),
+                  ]),
+                  const SizedBox(height: 10),
+                  _sectionLabel('रंग, साईज आणि मटेरियल'),
+                  _inputField(colorCtrl, 'रंग (उदा. लाल, निळा)'),
+                  const SizedBox(height: 10),
+                  _inputField(sizeCtrl, 'साईज (उदा. M, L, XL, 5 inch)'),
+                  const SizedBox(height: 10),
+                  _inputField(materialCtrl, 'मटेरियल (उदा. कॉटन, स्टील)'),
+                  const SizedBox(height: 10),
+                  _sectionLabel('सखोल वर्णन'),
+                  TextField(
+                    controller: descCtrl, maxLines: 4, maxLength: 500,
+                    decoration: const InputDecoration(hintText: 'उत्पादनाची संपूर्ण माहिती — वापर, फायदे, खासियत, इत्यादी...', border: OutlineInputBorder(), contentPadding: EdgeInsets.all(12)),
+                  ),
+                  const SizedBox(height: 12),
+                  SizedBox(width: double.infinity, child: ElevatedButton.icon(
+                    onPressed: () {
+                      if (nameCtrl.text.trim().isEmpty || priceCtrl.text.trim().isEmpty) {
+                        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('नाव आणि किंमत आवश्यक!'), backgroundColor: Colors.red));
+                        return;
+                      }
+                      Navigator.pop(ctx);
+                      setState(() {
+                        _catalogItems.add({
+                          'id': DateTime.now().millisecondsSinceEpoch.toString(),
+                          'productId': productIdCtrl.text.trim(),
+                          'name': nameCtrl.text.trim(),
+                          'price': double.tryParse(priceCtrl.text) ?? 0,
+                          'image': pickedImage,
+                          'isActive': true,
+                          'category': selectedCategory,
+                          'brand': brandCtrl.text.trim(),
+                          'description': descCtrl.text.trim(),
+                          'color': colorCtrl.text.trim(),
+                          'weight': weightCtrl.text.trim(),
+                          'unit': selectedUnit,
+                          'size': sizeCtrl.text.trim(),
+                          'material': materialCtrl.text.trim(),
+                          'quantity': quantityCtrl.text.trim(),
+                        });
+                      });
+                      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('प्रॉडक्ट जोडले!'), backgroundColor: AppColors.successGreen));
+                    },
+                    icon: const Icon(Icons.check, color: Colors.white),
+                    label: const Text('कॅटलॉग मध्ये जोडा', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15)),
+                    style: ElevatedButton.styleFrom(backgroundColor: Colors.teal, padding: const EdgeInsets.symmetric(vertical: 14)),
+                  )),
+                  const SizedBox(height: 20),
                 ],
               ),
             ),
-          ],
-        ),
+          );
+        },
       ),
+    );
+  }
+
+  Widget _sectionLabel(String text) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Text(text, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: AppColors.primaryBlue)),
+    );
+  }
+
+  Widget _inputField(TextEditingController ctrl, String label, {TextInputType? keyboardType}) {
+    return TextField(
+      controller: ctrl, keyboardType: keyboardType,
+      decoration: InputDecoration(
+        labelText: label, border: const OutlineInputBorder(),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
+        isDense: true, labelStyle: const TextStyle(fontSize: 12),
+      ),
+      style: const TextStyle(fontSize: 13),
+    );
+  }
+
+  void _showProductDetail(Map<String, dynamic> item) {
+    showModalBottomSheet(
+      context: context, isScrollControlled: true,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+      builder: (_) => DraggableScrollableSheet(
+        initialChildSize: 0.7, minChildSize: 0.4, maxChildSize: 0.9, expand: false,
+        builder: (ctx, scrollCtrl) => Column(children: [
+          Padding(
+            padding: const EdgeInsets.all(16),
+            child: Row(children: [
+              const Icon(Icons.info_outline, color: Colors.teal),
+              const SizedBox(width: 8),
+              const Expanded(child: Text('प्रॉडक्ट माहिती', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold))),
+              IconButton(icon: const Icon(Icons.close), onPressed: () => Navigator.pop(ctx)),
+            ]),
+          ),
+          const Divider(height: 1),
+          Expanded(child: ListView(controller: scrollCtrl, padding: const EdgeInsets.all(16), children: [
+            if (item['image'] != null)
+              ClipRRect(borderRadius: BorderRadius.circular(12), child: Image.file(item['image'], height: 180, width: double.infinity, fit: BoxFit.cover)),
+            const SizedBox(height: 12),
+            Text(item['name'], style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+            const SizedBox(height: 4),
+            Text('₹${(item['price'] as double).toStringAsFixed(0)}', style: const TextStyle(fontSize: 22, color: Colors.teal, fontWeight: FontWeight.bold)),
+            const Divider(height: 24),
+            _detailRow(Icons.category_outlined, 'श्रेणी', item['category'] ?? '—'),
+            if ((item['productId'] ?? '').toString().isNotEmpty)
+              _detailRow(Icons.qr_code, 'प्रॉडक्ट आयडी / लिंक', item['productId']),
+            if ((item['brand'] ?? '').toString().isNotEmpty)
+              _detailRow(Icons.branding_watermark_outlined, 'ब्रँड', item['brand']),
+            if ((item['color'] ?? '').toString().isNotEmpty)
+              _detailRow(Icons.palette_outlined, 'रंग', item['color']),
+            if ((item['weight'] ?? '').toString().isNotEmpty)
+              _detailRow(Icons.scale_outlined, 'वजन / प्रमाण', '${item['weight']} ${item['unit'] ?? ''}'),
+            if ((item['size'] ?? '').toString().isNotEmpty)
+              _detailRow(Icons.straighten_outlined, 'साईज', item['size']),
+            if ((item['material'] ?? '').toString().isNotEmpty)
+              _detailRow(Icons.texture_outlined, 'मटेरियल', item['material']),
+            if ((item['quantity'] ?? '').toString().isNotEmpty)
+              _detailRow(Icons.inventory_2_outlined, 'उपलब्ध संख्या', item['quantity']),
+            if ((item['description'] ?? '').toString().isNotEmpty) ...[
+              const SizedBox(height: 12),
+              const Text('सखोल वर्णन', style: TextStyle(fontWeight: FontWeight.bold, color: AppColors.primaryBlue)),
+              const SizedBox(height: 4),
+              Text(item['description'], style: const TextStyle(fontSize: 13, height: 1.5)),
+            ],
+            const SizedBox(height: 20),
+          ])),
+        ]),
+      ),
+    );
+  }
+
+  Widget _detailRow(IconData icon, String label, String value) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Icon(icon, size: 16, color: AppColors.textLight),
+        const SizedBox(width: 8),
+        Text('$label: ', style: const TextStyle(fontSize: 13, color: AppColors.textLight)),
+        Expanded(child: Text(value, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600))),
+      ]),
     );
   }
 
@@ -310,33 +344,96 @@ class _WeeklyMarketScreenState extends State<WeeklyMarketScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xFFF5F7FA),
-      body: CustomScrollView(
-        slivers: [
-          SliverToBoxAdapter(child: _buildHeader()),
-          const SliverToBoxAdapter(
-            child: Padding(
-              padding: EdgeInsets.only(top: 8),
-              child: OffersSliderWidget(),
-            ),
-          ),
-          const SliverToBoxAdapter(child: SizedBox(height: 8)),
-          SliverPadding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            sliver: SliverGrid(
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 2,
-                mainAxisExtent: 210,
-                crossAxisSpacing: 12,
-                mainAxisSpacing: 12,
-              ),
-              delegate: SliverChildBuilderDelegate(
-                (context, index) => _productCard(_weeklyProducts[index]),
-                childCount: _weeklyProducts.length,
-              ),
-            ),
+      appBar: AppBar(
+        title: const Text('आठवडी बाजार कॅटलॉग'),
+        backgroundColor: Colors.teal, foregroundColor: Colors.white,
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 8),
+            child: Row(children: [
+              Text(_isCatalogOn ? 'सहभागी: ON' : 'सहभागी: OFF', style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold)),
+              Switch(value: _isCatalogOn, onChanged: (v) => setState(() => _isCatalogOn = v), activeThumbColor: Colors.greenAccent),
+            ]),
           ),
         ],
       ),
+      floatingActionButton: _catalogItems.length >= 5 ? null : FloatingActionButton.extended(
+        onPressed: _addProduct, backgroundColor: Colors.teal,
+        icon: const Icon(Icons.add, color: Colors.white),
+        label: const Text('प्रॉडक्ट जोडा', style: TextStyle(color: Colors.white)),
+      ),
+      body: Column(children: [
+        Container(
+          width: double.infinity, padding: const EdgeInsets.all(16), color: Colors.teal.shade50,
+          child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+            const Text('एकूण प्रॉडक्ट्स', style: TextStyle(fontWeight: FontWeight.bold)),
+            Text('${_catalogItems.length} / 5', style: TextStyle(fontWeight: FontWeight.bold, color: Colors.teal.shade700)),
+          ]),
+        ),
+        Container(
+          margin: const EdgeInsets.all(16), padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: _isCatalogOn ? Colors.green.shade50 : Colors.orange.shade50,
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(color: _isCatalogOn ? Colors.green.shade300 : Colors.orange.shade300),
+          ),
+          child: Row(children: [
+            Icon(_isCatalogOn ? Icons.check_circle : Icons.info_outline, color: _isCatalogOn ? Colors.green : Colors.orange),
+            const SizedBox(width: 8),
+            Expanded(child: Text(
+              _isCatalogOn ? 'आठवडी बाजारात सहभागी — आठवडी बाजार भरल्यावर हा कॅटलॉग सार्वजनिक होईल.' : 'आठवडी बाजारात सहभागी नाही — सहभागी होण्यासाठी ON करा.',
+              style: const TextStyle(fontSize: 12),
+            )),
+          ]),
+        ),
+        Expanded(child: _catalogItems.isEmpty
+          ? const Center(child: Padding(padding: EdgeInsets.all(32), child: Text(
+              'कॅटलॉग रिकामा आहे.\n\n"प्रॉडक्ट जोडा" वर क्लिक करून आठवडी बाजारासाठी प्रॉडक्ट्स जोडा.',
+              textAlign: TextAlign.center, style: TextStyle(color: AppColors.textLight))))
+          : ListView.builder(
+              padding: const EdgeInsets.all(16),
+              itemCount: _catalogItems.length,
+              itemBuilder: (context, index) {
+                final item = _catalogItems[index];
+                return GestureDetector(
+                  onTap: () => _showProductDetail(item),
+                  child: Container(
+                    margin: const EdgeInsets.only(bottom: 12), padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: Colors.white, borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: Colors.teal.shade200),
+                      boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.04), blurRadius: 4)],
+                    ),
+                    child: Row(children: [
+                      Container(
+                        width: 60, height: 60,
+                        decoration: BoxDecoration(color: AppColors.lightGrey, borderRadius: BorderRadius.circular(8)),
+                        child: item['image'] != null
+                            ? ClipRRect(borderRadius: BorderRadius.circular(8), child: Image.file(item['image'], fit: BoxFit.cover))
+                            : const Icon(Icons.image_not_supported, color: AppColors.textLight),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Text(item['name'], style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
+                        const SizedBox(height: 2),
+                        Row(children: [
+                          Text('₹${(item['price'] as double).toStringAsFixed(0)}', style: const TextStyle(color: Colors.teal, fontWeight: FontWeight.bold)),
+                          if ((item['category'] ?? '').toString().isNotEmpty) ...[
+                            const SizedBox(width: 8),
+                            Text('• ${item['category']}', style: const TextStyle(fontSize: 11, color: AppColors.textLight)),
+                          ],
+                        ]),
+                        if ((item['weight'] ?? '').toString().isNotEmpty)
+                          Text('वजन: ${item['weight']} ${item['unit'] ?? ''}', style: const TextStyle(fontSize: 11, color: AppColors.textLight)),
+                      ])),
+                      IconButton(icon: const Icon(Icons.delete_outline, color: Colors.red, size: 20),
+                        onPressed: () => setState(() => _catalogItems.removeAt(index))),
+                    ]),
+                  ),
+                );
+              },
+            )),
+      ]),
     );
   }
 }
