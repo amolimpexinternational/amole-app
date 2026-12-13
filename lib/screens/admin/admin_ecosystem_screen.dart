@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import '../../constants/app_colors.dart';
 
 class AdminEcosystemScreen extends StatefulWidget {
-  // ✅ नवीन: CP आणि Franchise साठी फक्त हायरार्की दाखवण्यासाठी
   final bool showFullDetails;
   const AdminEcosystemScreen({super.key, this.showFullDetails = true});
 
@@ -224,7 +223,7 @@ class _AdminEcosystemScreenState extends State<AdminEcosystemScreen> {
                 child: ListView.separated(
                   padding: const EdgeInsets.all(16),
                   itemCount: details.length,
-                  separatorBuilder: (_, _) => const Divider(),
+                  separatorBuilder: (_, __) => const Divider(),
                   itemBuilder: (context, index) {
                     final item = details[index];
                     return ListTile(
@@ -270,7 +269,7 @@ class _AdminEcosystemScreenState extends State<AdminEcosystemScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // ✅ showFullDetails TRUE असेल तरच हे सगळं दिसेल (Admin साठी)
+            // ✅ Admin साठीच (showFullDetails = true): वरचा भाग दिसेल
             if (widget.showFullDetails) ...[
               _buildPeriodFilter(),
               const SizedBox(height: 18),
@@ -300,49 +299,44 @@ class _AdminEcosystemScreenState extends State<AdminEcosystemScreen> {
               const SizedBox(height: 22),
             ],
 
-            // ✅ हे फक्त हायरार्की नेहमी दिसेल
+            // ✅ नेहमी दिसणारा भाग (CP आणि Franchise साठी पण)
             _buildSectionTitle('Ecosystem Hierarchy'),
             const SizedBox(height: 12),
             _buildHierarchy(),
 
-            // ✅ showFullDetails TRUE असेल तरच रिपोर्ट्स दिसतील (Admin साठी)
-            if (widget.showFullDetails) ...[
-              const SizedBox(height: 22),
-              _buildSectionTitle('📊 Performance Reports'),
-              const SizedBox(height: 8),
-              _buildReportDateFilter(),
+            const SizedBox(height: 22),
+            _buildSectionTitle('📊 Performance Reports'),
+            const SizedBox(height: 8),
+            _buildReportDateFilter(),
 
-              const SizedBox(height: 20),
-              _buildSectionTitle('🏆 Top Products'),
-              const SizedBox(height: 10),
-              _buildTopProductsTabs(),
+            const SizedBox(height: 20),
+            _buildSectionTitle('🏆 Top Products'),
+            const SizedBox(height: 10),
+            _buildTopProductsTabs(),
 
-              const SizedBox(height: 22),
-              _buildSectionTitle('🥇 Top Sellers'),
-              const SizedBox(height: 10),
-              _buildTopSellersList(),
+            const SizedBox(height: 22),
+            _buildSectionTitle('🥇 Top Sellers'),
+            const SizedBox(height: 10),
+            _buildTopSellersList(),
 
-              const SizedBox(height: 22),
-              _buildSectionTitle('🏢 Top Franchise'),
-              const SizedBox(height: 10),
-              _buildTopFranchiseList(),
+            const SizedBox(height: 22),
+            _buildSectionTitle('🏢 Top Franchise'),
+            const SizedBox(height: 10),
+            _buildTopFranchiseList(),
 
-              const SizedBox(height: 22),
-              _buildSectionTitle('🤝 Top Channel Partners'),
-              const SizedBox(height: 10),
-              _buildTopCPList(),
+            const SizedBox(height: 22),
+            _buildSectionTitle('🤝 Top Channel Partners'),
+            const SizedBox(height: 10),
+            _buildTopCPList(),
 
-              const SizedBox(height: 22),
-              _buildExcelButton(),
-            ],
+            const SizedBox(height: 22),
+            _buildExcelButton(),
             const SizedBox(height: 30),
           ],
         ),
       ),
     );
   }
-
-  // ... (खालील सर्व _build... फंक्शन्स पूर्वीप्रमाणेच राहतील) ...
 
   Widget _buildPeriodFilter() {
     final periods = ['आज', 'Week', 'Month', 'Calendar'];
@@ -465,7 +459,7 @@ class _AdminEcosystemScreenState extends State<AdminEcosystemScreen> {
   Widget _buildProductList(List<Map<String, dynamic>> products, {required bool showQtyFirst}) {
     return ListView.separated(
       itemCount: products.length,
-      separatorBuilder: (_, _) => const SizedBox(height: 8),
+      separatorBuilder: (_, __) => const SizedBox(height: 8),
       itemBuilder: (context, index) {
         final p = products[index];
         return _rankCard(
