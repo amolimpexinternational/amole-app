@@ -1,9 +1,10 @@
+
 import '../shared/top_offer_create_screen.dart';
 import '../shared/weekly_market_catalog_screen.dart';
 import 'package:flutter/material.dart';
 import '../../constants/app_colors.dart';
 import '../../widgets/offers_slider_widget.dart';
-import '../admin/admin_ecosystem_screen.dart';
+import 'franchise_ecosystem_screen.dart';
 import 'franchise_notification_screen.dart';
 import 'franchise_send_notification_screen.dart';
 import 'franchise_profile_screen.dart';
@@ -131,7 +132,7 @@ class FranchiseHomeScreen extends StatelessWidget {
                       _kpi(
                         context, 'Amole Ecosystem', '∞', 'संपूर्ण नेटवर्क',
                         Icons.all_inclusive, AppColors.primaryBlue,
-                        () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AdminEcosystemScreen())),
+                        () => Navigator.push(context, MaterialPageRoute(builder: (_) => const FranchiseEcosystemScreen())),
                       ),
                       // 2. Total Sellers
                       _kpi(
