@@ -40,6 +40,14 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
   // 7. Parcel दर — सर्व ८ वाहने, प्रत्येकी ४ slab
   final Map<String, List<TextEditingController>> _parcelControllers = {};
 
+  // ✅ 8. Subscription Plans (नवीन)
+  final List<Map<String, dynamic>> _subscriptionPlans = [
+    {'name': 'Free Plan', 'price': '0', 'duration': 'कायम', 'freeAds': '1', 'maxProducts': '5'},
+    {'name': 'Plan 2', 'price': '499', 'duration': '5 महिने', 'freeAds': '5', 'maxProducts': '10'},
+    {'name': 'Plan 3', 'price': '999', 'duration': '1 वर्ष', 'freeAds': '10', 'maxProducts': '20'},
+    {'name': 'Plan 4', 'price': '1500', 'duration': '1 वर्ष', 'freeAds': '20', 'maxProducts': '100'},
+  ];
+
   final List<Map<String, dynamic>> _rideVehicles = [
     {'key': 'bike', 'label': 'बाईक (Bike)', 'hasData': true},
     {'key': 'rickshaw', 'label': 'रिक्षा (Rickshaw)', 'hasData': true},
@@ -62,25 +70,13 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
     {'key': 'container', 'label': 'कंटेनर'},
   ];
 
-  final List<String> _rideSlabLabels = [
-    '0 ते 2 km (फिक्स)',
-    '2 ते 5 km (प्रति km)',
-    '5 ते 10 km (प्रति km)',
-    '10 km नंतर (प्रति km)',
-  ];
-
-  final List<String> _parcelSlabLabels = [
-    'पहिले 5 km (फिक्स)',
-    '5 ते 25 km (प्रति km)',
-    '25 ते 100 km (प्रति km)',
-    '100 km नंतर (प्रति km)',
-  ];
+  final List<String> _rideSlabLabels = ['0 ते 2 km (फिक्स)', '2 ते 5 km (प्रति km)', '5 ते 10 km (प्रति km)', '10 km नंतर (प्रति km)'];
+  final List<String> _parcelSlabLabels = ['पहिले 5 km (फिक्स)', '5 ते 25 km (प्रति km)', '25 ते 100 km (प्रति km)', '100 km नंतर (प्रति km)'];
 
   @override
   void initState() {
     super.initState();
 
-    // Ride defaults
     final rideDefaults = {
       'bike': ['25', '15', '12', '10'],
       'rickshaw': ['35', '20', '17', '15'],
@@ -97,7 +93,6 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
       _rideControllers[key] = vals.map((e) => TextEditingController(text: e)).toList();
     }
 
-    // Parcel defaults
     final parcelDefaults = {
       'bike': ['45', '10', '8', '7'],
       'three': ['100', '15', '13', '10'],
@@ -116,12 +111,8 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
   }
 
   void _saveSettings() {
-    // TODO: Stage 3 - Save to Supabase
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('✅ सर्व सेटिंग्ज यशस्वीरित्या सेव्ह झाल्या!'),
-        backgroundColor: Colors.green,
-      ),
+      const SnackBar(content: Text('✅ सर्व सेटिंग्ज यशस्वीरित्या सेव्ह झाल्या!'), backgroundColor: Colors.green),
     );
   }
 
@@ -143,14 +134,10 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
     _zatpat7kmCtrl.dispose();
     _zatpat10kmCtrl.dispose();
     for (final list in _rideControllers.values) {
-      for (final c in list) {
-        c.dispose();
-      }
+      for (final c in list) { c.dispose(); }
     }
     for (final list in _parcelControllers.values) {
-      for (final c in list) {
-        c.dispose();
-      }
+      for (final c in list) { c.dispose(); }
     }
     super.dispose();
   }
@@ -192,40 +179,36 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
           _buildRateRow('7 km पर्यंत', _zatpat7kmCtrl),
           _buildRateRow('10 km पर्यंत', _zatpat10kmCtrl),
 
-          _buildSectionTitle('६. राईड दर — सर्व वाहने (₹)'),
+          // ✅ 8. Subscription Plans Section
+          _buildSectionTitle('८. सबस्क्रिप्शन प्लॅन्स (Subscription Plans)'),
           const Padding(
             padding: EdgeInsets.only(bottom: 10),
-            child: Text(
-              'प्रत्येक वाहनावर क्लिक करून ४ slab दर बदला',
-              style: TextStyle(fontSize: 11, color: AppColors.textLight),
+            child: Text('प्लॅनवर क्लिक करून किंमत, कालावधी आणि फ्री जाहिराती बदला.', style: TextStyle(fontSize: 11, color: AppColors.textLight)),
+          ),
+          ..._subscriptionPlans.asMap().entries.map((entry) {
+            return _buildPlanCard(entry.key, entry.value);
+          }),
+          const SizedBox(height: 10),
+          OutlinedButton.icon(
+            onPressed: () => _editPlan(-1, {}), // -1 म्हणजे नवीन प्लॅन
+            icon: const Icon(Icons.add, color: AppColors.primaryBlue),
+            label: const Text('नवीन प्लॅन जोडा', style: TextStyle(color: AppColors.primaryBlue, fontWeight: FontWeight.bold)),
+            style: OutlinedButton.styleFrom(
+              minimumSize: const Size(double.infinity, 44),
+              side: const BorderSide(color: AppColors.primaryBlue),
             ),
           ),
+
+          _buildSectionTitle('६. राईड दर — सर्व वाहने (₹)'),
           ..._rideVehicles.map((v) {
             final key = v['key'] as String;
-            return _buildVehicleExpansionTile(
-              label: v['label'] as String,
-              controllers: _rideControllers[key]!,
-              slabLabels: _rideSlabLabels,
-              hasData: v['hasData'] as bool? ?? true,
-            );
+            return _buildVehicleExpansionTile(label: v['label'] as String, controllers: _rideControllers[key]!, slabLabels: _rideSlabLabels, hasData: v['hasData'] as bool? ?? true);
           }),
 
           _buildSectionTitle('७. पार्सल दर — सर्व वाहने (₹)'),
-          const Padding(
-            padding: EdgeInsets.only(bottom: 10),
-            child: Text(
-              'प्रत्येक वाहनावर क्लिक करून ४ slab दर बदला',
-              style: TextStyle(fontSize: 11, color: AppColors.textLight),
-            ),
-          ),
           ..._parcelVehicles.map((v) {
             final key = v['key'] as String;
-            return _buildVehicleExpansionTile(
-              label: v['label'] as String,
-              controllers: _parcelControllers[key]!,
-              slabLabels: _parcelSlabLabels,
-              hasData: true,
-            );
+            return _buildVehicleExpansionTile(label: v['label'] as String, controllers: _parcelControllers[key]!, slabLabels: _parcelSlabLabels, hasData: true);
           }),
 
           const SizedBox(height: 30),
@@ -248,13 +231,12 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
     );
   }
 
+  // === Helpers ===
+
   Widget _buildSectionTitle(String title) {
     return Padding(
       padding: const EdgeInsets.only(top: 20, bottom: 10),
-      child: Text(
-        title,
-        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AppColors.primaryBlue),
-      ),
+      child: Text(title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AppColors.primaryBlue)),
     );
   }
 
@@ -263,20 +245,16 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
       padding: const EdgeInsets.only(bottom: 12),
       child: Row(
         children: [
-          Expanded(
-            child: Text(label, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
-          ),
+          Expanded(child: Text(label, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500))),
           SizedBox(
-            width: 100,
-            height: 40,
+            width: 100, height: 40,
             child: TextField(
               controller: controller,
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
               textAlign: TextAlign.center,
               decoration: InputDecoration(
                 contentPadding: const EdgeInsets.symmetric(vertical: 8),
-                filled: true,
-                fillColor: Colors.white,
+                filled: true, fillColor: Colors.white,
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
               ),
             ),
@@ -286,46 +264,112 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
     );
   }
 
-  Widget _buildVehicleExpansionTile({
-    required String label,
-    required List<TextEditingController> controllers,
-    required List<String> slabLabels,
-    required bool hasData,
-  }) {
+  // ✅ Plan Card UI
+  Widget _buildPlanCard(int index, Map<String, dynamic> plan) {
     return Card(
       margin: const EdgeInsets.only(bottom: 8),
       elevation: 0,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(10),
-        side: BorderSide(color: Colors.grey.shade300),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10), side: BorderSide(color: Colors.grey.shade300)),
+      child: ListTile(
+        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+        title: Text('${plan['name']} — ₹${plan['price']}', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+        subtitle: Text('कालावधी: ${plan['duration']} | फ्री जाहिराती: ${plan['freeAds']} | कमाल प्रॉडक्ट्स: ${plan['maxProducts']}', style: const TextStyle(fontSize: 11)),
+        trailing: const Icon(Icons.edit, size: 18, color: AppColors.primaryBlue),
+        onTap: () => _editPlan(index, plan),
       ),
+    );
+  }
+
+  // ✅ Plan Edit Bottom Sheet
+  void _editPlan(int index, Map<String, dynamic> plan) {
+    final nameCtrl = TextEditingController(text: plan['name']?.toString() ?? '');
+    final priceCtrl = TextEditingController(text: plan['price']?.toString() ?? '');
+    final durationCtrl = TextEditingController(text: plan['duration']?.toString() ?? '');
+    final freeAdsCtrl = TextEditingController(text: plan['freeAds']?.toString() ?? '');
+    final maxProdCtrl = TextEditingController(text: plan['maxProducts']?.toString() ?? '');
+
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+      builder: (ctx) => Padding(
+        padding: EdgeInsets.only(bottom: MediaQuery.of(ctx).viewInsets.bottom, top: 20, left: 20, right: 20),
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(index == -1 ? 'नवीन प्लॅन जोडा' : 'प्लॅन एडिट करा', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+              const SizedBox(height: 16),
+              TextField(controller: nameCtrl, decoration: const InputDecoration(labelText: 'प्लॅनचे नाव (उदा. Gold Plan)', border: OutlineInputBorder(), isDense: true)),
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  Expanded(child: TextField(controller: priceCtrl, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'किंमत (₹)', border: OutlineInputBorder(), isDense: true))),
+                  const SizedBox(width: 10),
+                  Expanded(child: TextField(controller: durationCtrl, decoration: const InputDecoration(labelText: 'कालावधी (उदा. 6 महिने)', border: OutlineInputBorder(), isDense: true))),
+                ],
+              ),
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  Expanded(child: TextField(controller: freeAdsCtrl, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'फ्री जाहिराती', border: OutlineInputBorder(), isDense: true))),
+                  const SizedBox(width: 10),
+                  Expanded(child: TextField(controller: maxProdCtrl, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'कमाल प्रॉडक्ट्स', border: OutlineInputBorder(), isDense: true))),
+                ],
+              ),
+              const SizedBox(height: 20),
+              SizedBox(
+                width: double.infinity,
+                height: 46,
+                child: ElevatedButton(
+                  onPressed: () {
+                    final newPlan = {
+                      'name': nameCtrl.text.trim(),
+                      'price': priceCtrl.text.trim(),
+                      'duration': durationCtrl.text.trim(),
+                      'freeAds': freeAdsCtrl.text.trim(),
+                      'maxProducts': maxProdCtrl.text.trim(),
+                    };
+                    setState(() {
+                      if (index == -1) {
+                        _subscriptionPlans.add(newPlan);
+                      } else {
+                        _subscriptionPlans[index] = newPlan;
+                      }
+                    });
+                    Navigator.pop(ctx);
+                  },
+                  style: ElevatedButton.styleFrom(backgroundColor: AppColors.primaryBlue),
+                  child: const Text('सेव्ह करा', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+                ),
+              ),
+              const SizedBox(height: 20),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildVehicleExpansionTile({required String label, required List<TextEditingController> controllers, required List<String> slabLabels, required bool hasData}) {
+    return Card(
+      margin: const EdgeInsets.only(bottom: 8),
+      elevation: 0,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10), side: BorderSide(color: Colors.grey.shade300)),
       child: ExpansionTile(
         tilePadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 0),
         childrenPadding: const EdgeInsets.fromLTRB(14, 0, 14, 12),
-        title: Text(
-          label,
-          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
-        ),
-        subtitle: hasData
-            ? null
-            : const Text(
-                'दर लवकरच येत आहेत',
-                style: TextStyle(fontSize: 11, color: Colors.orange),
-              ),
+        title: Text(label, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+        subtitle: hasData ? null : const Text('दर लवकरच येत आहेत', style: TextStyle(fontSize: 11, color: Colors.orange)),
         children: List.generate(4, (i) {
           return Padding(
             padding: const EdgeInsets.only(top: 8),
             child: Row(
               children: [
-                Expanded(
-                  child: Text(
-                    slabLabels[i],
-                    style: const TextStyle(fontSize: 12.5, color: AppColors.textDark),
-                  ),
-                ),
+                Expanded(child: Text(slabLabels[i], style: const TextStyle(fontSize: 12.5, color: AppColors.textDark))),
                 SizedBox(
-                  width: 90,
-                  height: 38,
+                  width: 90, height: 38,
                   child: TextField(
                     controller: controllers[i],
                     enabled: hasData,
@@ -333,11 +377,9 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
                     textAlign: TextAlign.center,
                     style: const TextStyle(fontSize: 13),
                     decoration: InputDecoration(
-                      prefixText: '₹',
-                      isDense: true,
+                      prefixText: '₹', isDense: true,
                       contentPadding: const EdgeInsets.symmetric(vertical: 8, horizontal: 6),
-                      filled: true,
-                      fillColor: hasData ? Colors.white : Colors.grey.shade100,
+                      filled: true, fillColor: hasData ? Colors.white : Colors.grey.shade100,
                       border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
                     ),
                   ),
