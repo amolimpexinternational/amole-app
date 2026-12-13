@@ -314,14 +314,14 @@ class ChannelPartnerHomeScreen extends StatelessWidget {
                       crossAxisSpacing: 12,
                       childAspectRatio: 1.4,
                       children: [
-                        // 1. ✅ नवीन - Amole Ecosystem (Master Screen)
+                        // 1. ✅ बदल: showFullDetails: false केलं
                         _buildKpiCard(
                           context,
                           'Amole Ecosystem',
                           '∞',
                           Icons.all_inclusive,
                           AppColors.primaryBlue,
-                          const AdminEcosystemScreen(),
+                          const AdminEcosystemScreen(showFullDetails: false),
                         ),
                         // 2. Franchise
                         _buildKpiCard(
@@ -561,10 +561,11 @@ class ChannelPartnerHomeScreen extends StatelessWidget {
               ),
             );
           } else if (index == 3) {
+            // ✅ बदल: showFullDetails: false केलं
             Navigator.push(
               context,
               MaterialPageRoute(
-                builder: (_) => const AdminEcosystemScreen(), // ✅ Master Screen
+                builder: (_) => const AdminEcosystemScreen(showFullDetails: false), 
               ),
             );
           } else if (index == 4) {
