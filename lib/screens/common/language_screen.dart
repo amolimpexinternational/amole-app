@@ -3,7 +3,7 @@ import 'package:provider/provider.dart';
 import '../../constants/app_colors.dart';
 import '../../constants/app_strings.dart';
 import '../../constants/language_provider.dart';
-import 'role_selection_screen.dart'; // तुझी पुढची स्क्रीन (उदा. RoleSelection किंवा Welcome)
+import 'mobile_number_screen.dart'; // ✅ इथे बदल केला (आधी role_selection होतं)
 
 class LanguageScreen extends StatelessWidget {
   const LanguageScreen({super.key});
@@ -38,7 +38,7 @@ class LanguageScreen extends StatelessWidget {
                 style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: AppColors.textDark),
               ),
               const SizedBox(height: 20),
-              
+
               // ८ भाषांची यादी
               Expanded(
                 child: ListView.separated(
@@ -71,15 +71,16 @@ class LanguageScreen extends StatelessWidget {
                 ),
               ),
 
-              // पुढे जाण्याचे बटण
+              // पुढे जाण्याचे बटन
               SizedBox(
                 width: double.infinity,
                 height: 50,
                 child: ElevatedButton(
                   onPressed: () {
+                    // ✅ इथे बदल केला (आता मोबाईल नंबर स्क्रीन उघडेल)
                     Navigator.pushReplacement(
                       context,
-                      MaterialPageRoute(builder: (_) => const RoleSelectionScreen()), // तुझी पुढची स्क्रीन
+                      MaterialPageRoute(builder: (_) => const MobileNumberScreen()),
                     );
                   },
                   style: ElevatedButton.styleFrom(
