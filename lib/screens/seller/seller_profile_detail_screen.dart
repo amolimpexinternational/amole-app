@@ -60,7 +60,6 @@ class _SellerProfileDetailScreenState extends State<SellerProfileDetailScreen> {
   }
 
   void _getGpsLocation() {
-    // Stage 3: Geolocator वापरून खरे लोकेशन घ्यावे लागेल. सध्या फक्त डेमो.
     setState(() {
       _gpsLocation = '18.5204° N, 73.8567° E (हवेली, पुणे)';
     });
@@ -69,13 +68,57 @@ class _SellerProfileDetailScreenState extends State<SellerProfileDetailScreen> {
     );
   }
 
+  // ✅ पेमेंट डायलॉग (पेड प्लॅन निवडल्यास)
+  void _showPaymentDialog() {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        title: const Text('पेमेंट करा (Payment)'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(Icons.qr_code_scanner, size: 80, color: AppColors.primaryBlue),
+            const SizedBox(height: 16),
+            Text('तुम्ही "$_selectedPlan" निवडला आहे. हा प्लॅन सुरू करण्यासाठी कृपया पेमेंट करा.', textAlign: TextAlign.center),
+            const SizedBox(height: 10),
+            const Text('(Stage 3: Cashfree Payment Gateway)', style: TextStyle(fontSize: 10, color: Colors.grey)),
+          ],
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('रद्द करा')),
+          ElevatedButton(
+            onPressed: () {
+              Navigator.pop(ctx);
+              _saveProfile(); // पेमेंट यशस्वी झाल्यावर सेव्ह करा
+            },
+            style: ElevatedButton.styleFrom(backgroundColor: AppColors.successGreen),
+            child: const Text('पेमेंट झाले (Demo)', style: TextStyle(color: Colors.white)),
+          ),
+        ],
+      ),
+    );
+  }
+
   void _saveProfile() {
     if (!_formKey.currentState!.validate()) return;
+
+    // जर Free Plan नाही निवडला असेल तर आधी पेमेंट विचारा
+    if (_selectedPlan != 'Free Plan' && _selectedPlan != 'Plan 2 (₹499 / 5 months)' && _selectedPlan != 'Plan 3 (₹999 / 1 year)' && _selectedPlan != 'Plan 4 (₹1500 / 1 year)') {
+       // हा भाग फक्त लॉजिक स्पष्ट करण्यासाठी आहे
+    }
+
+    if (_selectedPlan != 'Free Plan') {
+      // TODO: Stage 3 - Open Payment Gateway
+      _showPaymentDialog();
+      return;
+    }
 
     // TODO: Stage 3 - Save to Supabase
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
-        content: Text('✅ सेलरची प्रोफाइल यशस्वीरित्या अपडेट झाली! (Demo)'),
+        content: Text('✅ प्रोफाइल यशस्वीरित्या अपडेट झाली! (Demo)'),
         backgroundColor: Colors.green,
       ),
     );
@@ -105,7 +148,7 @@ class _SellerProfileDetailScreenState extends State<SellerProfileDetailScreen> {
     return Scaffold(
       backgroundColor: AppColors.lightGrey,
       appBar: AppBar(
-        title: const Text('Seller Registration', style: TextStyle(fontWeight: FontWeight.bold)),
+        title: const Text('प्रोफाइल एडिट करा', style: TextStyle(fontWeight: FontWeight.bold)),
         backgroundColor: AppColors.primaryBlue,
         foregroundColor: Colors.white,
       ),
@@ -114,12 +157,46 @@ class _SellerProfileDetailScreenState extends State<SellerProfileDetailScreen> {
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
+            // ✅ दुकानाचा फोटो अपलोड (नवीन)
+            Center(
+              child: GestureDetector(
+                onTap: () => _pickImage('shop'),
+                child: Stack(
+                  children: [
+                    Container(
+                      width: 110,
+                      height: 110,
+                      decoration: BoxDecoration(
+                        color: AppColors.white,
+                        shape: BoxShape.circle,
+                        border: Border.all(color: AppColors.primaryBlue, width: 2),
+                        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.1), blurRadius: 8)],
+                      ),
+                      child: _shopPhoto != null
+                          ? ClipOval(child: Image.file(_shopPhoto!, fit: BoxFit.cover))
+                          : const Icon(Icons.storefront, size: 50, color: AppColors.primaryBlue),
+                    ),
+                    Positioned(
+                      bottom: 0,
+                      right: 0,
+                      child: Container(
+                        padding: const EdgeInsets.all(6),
+                        decoration: const BoxDecoration(color: AppColors.primaryBlue, shape: BoxShape.circle),
+                        child: const Icon(Icons.camera_alt, size: 18, color: Colors.white),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 20),
+
             // === १. मूलभूत माहिती ===
             _sectionTitle('१. मूलभूत माहिती'),
             _buildField('दुकानाचे नाव *', _shopNameController, 'उदा. पाटील किराणा स्टोअर', isRequired: true),
             _buildField('मालकाचे नाव *', _ownerNameController, 'उदा. राजेश पाटील', isRequired: true),
             _buildField('मोबाईल नंबर *', _mobileController, '10 अंकी नंबर', keyboard: TextInputType.phone, isRequired: true),
-            
+
             _label('श्रेणी (Category) *'),
             DropdownButtonFormField<String>(
               initialValue: _selectedCategory,
@@ -136,6 +213,17 @@ class _SellerProfileDetailScreenState extends State<SellerProfileDetailScreen> {
               items: _plans.map((p) => DropdownMenuItem(value: p, child: Text(p))).toList(),
               onChanged: (v) => setState(() => _selectedPlan = v!),
             ),
+            if (_selectedPlan != 'Free Plan')
+              Padding(
+                padding: const EdgeInsets.only(top: 8, left: 4),
+                child: Row(
+                  children: [
+                    const Icon(Icons.info_outline, size: 14, color: Colors.orange),
+                    const SizedBox(width: 4),
+                    Text('सेव्ह करताना पेमेंट विचारले जाईल.', style: TextStyle(fontSize: 12, color: Colors.orange.shade800, fontWeight: FontWeight.bold)),
+                  ],
+                ),
+              ),
 
             // === २. पत्ता व लोकेशन ===
             _sectionTitle('२. पत्ता व लोकेशन'),
@@ -170,8 +258,7 @@ class _SellerProfileDetailScreenState extends State<SellerProfileDetailScreen> {
             _buildField('IFSC कोड *', _ifscController, 'SBIN0001234', isRequired: true),
 
             // === ४. फोटो अपलोड ===
-            _sectionTitle('४. फोटो अपलोड'),
-            _buildUploadButton('दुकानाचा फोटो *', _shopPhoto, () => _pickImage('shop')),
+            _sectionTitle('४. KYC फोटो अपलोड'),
             _buildUploadButton('आधार कार्ड फोटो *', _aadhaarPhoto, () => _pickImage('aadhaar')),
             _buildUploadButton('पॅन कार्ड फोटो *', _panPhoto, () => _pickImage('pan')),
             _buildUploadButton('कॅन्सल चेक (Cancel Cheque) अपलोड करा', _chequePhoto, () => _pickImage('cheque')),
@@ -195,7 +282,7 @@ class _SellerProfileDetailScreenState extends State<SellerProfileDetailScreen> {
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                 ),
                 child: const Text(
-                  'Continue',
+                  'बदल सेव्ह करा',
                   style: TextStyle(fontSize: 16, color: Colors.white, fontWeight: FontWeight.bold),
                 ),
               ),
