@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import '../../constants/app_colors.dart';
 
 class AdminEcosystemScreen extends StatefulWidget {
-  const AdminEcosystemScreen({super.key});
+  // ✅ नवीन: CP आणि Franchise साठी फक्त हायरार्की दाखवण्यासाठी
+  final bool showFullDetails;
+  const AdminEcosystemScreen({super.key, this.showFullDetails = true});
 
   @override
   State<AdminEcosystemScreen> createState() => _AdminEcosystemScreenState();
@@ -268,68 +270,71 @@ class _AdminEcosystemScreenState extends State<AdminEcosystemScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _buildPeriodFilter(),
-            const SizedBox(height: 18),
-            GridView.builder(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              itemCount: _kpis.length,
-              gridDelegate:
-                  const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 2,
-                crossAxisSpacing: 12,
-                mainAxisSpacing: 12,
-                childAspectRatio: 1.35,
+            // ✅ showFullDetails TRUE असेल तरच हे सगळं दिसेल (Admin साठी)
+            if (widget.showFullDetails) ...[
+              _buildPeriodFilter(),
+              const SizedBox(height: 18),
+              GridView.builder(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                itemCount: _kpis.length,
+                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 2,
+                  crossAxisSpacing: 12,
+                  mainAxisSpacing: 12,
+                  childAspectRatio: 1.35,
+                ),
+                itemBuilder: (context, index) {
+                  final kpi = _kpis[index];
+                  return _buildKpiCard(kpi);
+                },
               ),
-              itemBuilder: (context, index) {
-                final kpi = _kpis[index];
-                return _buildKpiCard(kpi);
-              },
-            ),
-            const SizedBox(height: 22),
-            _buildSectionTitle('Total Income'),
-            const SizedBox(height: 12),
-            _buildTotalIncomeCard(),
-            const SizedBox(height: 22),
-            _buildSectionTitle('Income Sources'),
-            const SizedBox(height: 12),
-            _buildIncomeSources(),
-            const SizedBox(height: 22),
+              const SizedBox(height: 22),
+              _buildSectionTitle('Total Income'),
+              const SizedBox(height: 12),
+              _buildTotalIncomeCard(),
+              const SizedBox(height: 22),
+              _buildSectionTitle('Income Sources'),
+              const SizedBox(height: 12),
+              _buildIncomeSources(),
+              const SizedBox(height: 22),
+            ],
+
+            // ✅ हे फक्त हायरार्की नेहमी दिसेल
             _buildSectionTitle('Ecosystem Hierarchy'),
             const SizedBox(height: 12),
             _buildHierarchy(),
 
-            const SizedBox(height: 22),
-            _buildSectionTitle('📊 Performance Reports'),
-            const SizedBox(height: 8),
-            _buildReportDateFilter(),
+            // ✅ showFullDetails TRUE असेल तरच रिपोर्ट्स दिसतील (Admin साठी)
+            if (widget.showFullDetails) ...[
+              const SizedBox(height: 22),
+              _buildSectionTitle('📊 Performance Reports'),
+              const SizedBox(height: 8),
+              _buildReportDateFilter(),
 
-            // Top Products
-            const SizedBox(height: 20),
-            _buildSectionTitle('🏆 Top Products'),
-            const SizedBox(height: 10),
-            _buildTopProductsTabs(),
+              const SizedBox(height: 20),
+              _buildSectionTitle('🏆 Top Products'),
+              const SizedBox(height: 10),
+              _buildTopProductsTabs(),
 
-            // Top Sellers
-            const SizedBox(height: 22),
-            _buildSectionTitle('🥇 Top Sellers'),
-            const SizedBox(height: 10),
-            _buildTopSellersList(),
+              const SizedBox(height: 22),
+              _buildSectionTitle('🥇 Top Sellers'),
+              const SizedBox(height: 10),
+              _buildTopSellersList(),
 
-            // Top Franchise
-            const SizedBox(height: 22),
-            _buildSectionTitle('🏢 Top Franchise'),
-            const SizedBox(height: 10),
-            _buildTopFranchiseList(),
+              const SizedBox(height: 22),
+              _buildSectionTitle('🏢 Top Franchise'),
+              const SizedBox(height: 10),
+              _buildTopFranchiseList(),
 
-            // Top CP
-            const SizedBox(height: 22),
-            _buildSectionTitle('🤝 Top Channel Partners'),
-            const SizedBox(height: 10),
-            _buildTopCPList(),
+              const SizedBox(height: 22),
+              _buildSectionTitle('🤝 Top Channel Partners'),
+              const SizedBox(height: 10),
+              _buildTopCPList(),
 
-            const SizedBox(height: 22),
-            _buildExcelButton(),
+              const SizedBox(height: 22),
+              _buildExcelButton(),
+            ],
             const SizedBox(height: 30),
           ],
         ),
@@ -337,14 +342,14 @@ class _AdminEcosystemScreenState extends State<AdminEcosystemScreen> {
     );
   }
 
+  // ... (खालील सर्व _build... फंक्शन्स पूर्वीप्रमाणेच राहतील) ...
+
   Widget _buildPeriodFilter() {
     final periods = ['आज', 'Week', 'Month', 'Calendar'];
 
     return Card(
       elevation: 0,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(14),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       child: Padding(
         padding: const EdgeInsets.all(10),
         child: Column(
@@ -370,9 +375,7 @@ class _AdminEcosystemScreenState extends State<AdminEcosystemScreen> {
                       child: Container(
                         padding: const EdgeInsets.symmetric(vertical: 10),
                         decoration: BoxDecoration(
-                          color: selected
-                              ? AppColors.primaryBlue
-                              : Colors.transparent,
+                          color: selected ? AppColors.primaryBlue : Colors.transparent,
                           borderRadius: BorderRadius.circular(9),
                         ),
                         child: Text(
@@ -381,9 +384,7 @@ class _AdminEcosystemScreenState extends State<AdminEcosystemScreen> {
                           style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
-                            color: selected
-                                ? Colors.white
-                                : Colors.black87,
+                            color: selected ? Colors.white : Colors.black87,
                           ),
                         ),
                       ),
@@ -397,11 +398,7 @@ class _AdminEcosystemScreenState extends State<AdminEcosystemScreen> {
                 padding: const EdgeInsets.only(top: 8),
                 child: Text(
                   'निवडलेला कालावधी: $_periodLabel',
-                  style: const TextStyle(
-                    color: AppColors.primaryBlue,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 12,
-                  ),
+                  style: const TextStyle(color: AppColors.primaryBlue, fontWeight: FontWeight.bold, fontSize: 12),
                 ),
               ),
           ],
@@ -598,11 +595,7 @@ class _AdminEcosystemScreenState extends State<AdminEcosystemScreen> {
             children: [
               Text(
                 primaryText,
-                style: TextStyle(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 14,
-                  color: primaryColor,
-                ),
+                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: primaryColor),
               ),
               const SizedBox(height: 2),
               Text(
@@ -622,9 +615,7 @@ class _AdminEcosystemScreenState extends State<AdminEcosystemScreen> {
       borderRadius: BorderRadius.circular(15),
       child: Card(
         elevation: 1,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(15),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
         child: Padding(
           padding: const EdgeInsets.all(12),
           child: Column(
@@ -635,13 +626,8 @@ class _AdminEcosystemScreenState extends State<AdminEcosystemScreen> {
                 children: [
                   CircleAvatar(
                     radius: 17,
-                    backgroundColor:
-                        (kpi['color'] as Color).withValues(alpha: 0.12),
-                    child: Icon(
-                      kpi['icon'],
-                      color: kpi['color'],
-                      size: 19,
-                    ),
+                    backgroundColor: (kpi['color'] as Color).withValues(alpha: 0.12),
+                    child: Icon(kpi['icon'], color: kpi['color'], size: 19),
                   ),
                   const Spacer(),
                   const Icon(Icons.open_in_new, size: 15, color: Colors.grey),
@@ -651,28 +637,17 @@ class _AdminEcosystemScreenState extends State<AdminEcosystemScreen> {
                 kpi['title'],
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontSize: 13,
-                  color: Colors.black54,
-                  fontWeight: FontWeight.w600,
-                ),
+                style: const TextStyle(fontSize: 13, color: Colors.black54, fontWeight: FontWeight.w600),
               ),
               Text(
                 kpi['count'],
-                style: const TextStyle(
-                  fontSize: 21,
-                  fontWeight: FontWeight.bold,
-                ),
+                style: const TextStyle(fontSize: 21, fontWeight: FontWeight.bold),
               ),
               Text(
                 'Income: ${kpi['income']}',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontSize: 11,
-                  color: Colors.green,
-                  fontWeight: FontWeight.w600,
-                ),
+                style: const TextStyle(fontSize: 11, color: Colors.green, fontWeight: FontWeight.w600),
               ),
             ],
           ),
@@ -687,34 +662,18 @@ class _AdminEcosystemScreenState extends State<AdminEcosystemScreen> {
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         gradient: LinearGradient(
-          colors: [
-            AppColors.primaryBlue,
-            AppColors.primaryBlue.withValues(alpha: 0.75),
-          ],
+          colors: [AppColors.primaryBlue, AppColors.primaryBlue.withValues(alpha: 0.75)],
         ),
         borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Total Ecosystem Income',
-            style: TextStyle(color: Colors.white70, fontSize: 13),
-          ),
+          const Text('Total Ecosystem Income', style: TextStyle(color: Colors.white70, fontSize: 13)),
           const SizedBox(height: 8),
-          const Text(
-            '₹4,00,000',
-            style: TextStyle(
-              color: Colors.white,
-              fontSize: 29,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
+          const Text('₹4,00,000', style: TextStyle(color: Colors.white, fontSize: 29, fontWeight: FontWeight.bold)),
           const SizedBox(height: 5),
-          Text(
-            'Period: $_periodLabel',
-            style: const TextStyle(color: Colors.white70, fontSize: 12),
-          ),
+          Text('Period: $_periodLabel', style: const TextStyle(color: Colors.white70, fontSize: 12)),
         ],
       ),
     );
@@ -723,34 +682,16 @@ class _AdminEcosystemScreenState extends State<AdminEcosystemScreen> {
   Widget _buildIncomeSources() {
     return Card(
       elevation: 0,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(14),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       child: Column(
         children: _incomeSources.map((source) {
           return ListTile(
             leading: CircleAvatar(
               backgroundColor: AppColors.primaryBlue.withValues(alpha: 0.1),
-              child: Icon(
-                source['icon'],
-                color: AppColors.primaryBlue,
-                size: 20,
-              ),
+              child: Icon(source['icon'], color: AppColors.primaryBlue, size: 20),
             ),
-            title: Text(
-              source['name'],
-              style: const TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            trailing: Text(
-              source['amount'],
-              style: const TextStyle(
-                fontWeight: FontWeight.bold,
-                color: Colors.green,
-              ),
-            ),
+            title: Text(source['name'], style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+            trailing: Text(source['amount'], style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.green)),
           );
         }).toList(),
       ),
@@ -759,67 +700,26 @@ class _AdminEcosystemScreenState extends State<AdminEcosystemScreen> {
 
   Widget _buildHierarchy() {
     final hierarchy = [
-      {
-        'title': 'Admin',
-        'subtitle': 'Amole Company',
-        'icon': Icons.admin_panel_settings,
-        'color': Colors.blue,
-        'indent': 0.0,
-      },
-      {
-        'title': 'Channel Partners',
-        'subtitle': '25 CP',
-        'icon': Icons.handshake,
-        'color': Colors.teal,
-        'indent': 18.0,
-      },
-      {
-        'title': 'Franchise',
-        'subtitle': '85 Franchise',
-        'icon': Icons.business,
-        'color': Colors.purple,
-        'indent': 36.0,
-      },
-      {
-        'title': 'Sellers',
-        'subtitle': '1,250 Sellers',
-        'icon': Icons.store,
-        'color': Colors.orange,
-        'indent': 54.0,
-      },
-      {
-        'title': 'Buyers / Promoters',
-        'subtitle': '12,450 Buyers / 2,450 Promoters',
-        'icon': Icons.people,
-        'color': Colors.green,
-        'indent': 72.0,
-      },
+      {'title': 'Admin', 'subtitle': 'Amole Company', 'icon': Icons.admin_panel_settings, 'color': Colors.blue, 'indent': 0.0},
+      {'title': 'Channel Partners', 'subtitle': '25 CP', 'icon': Icons.handshake, 'color': Colors.teal, 'indent': 18.0},
+      {'title': 'Franchise', 'subtitle': '85 Franchise', 'icon': Icons.business, 'color': Colors.purple, 'indent': 36.0},
+      {'title': 'Sellers', 'subtitle': '1,250 Sellers', 'icon': Icons.store, 'color': Colors.orange, 'indent': 54.0},
+      {'title': 'Buyers / Promoters', 'subtitle': '12,450 Buyers / 2,450 Promoters', 'icon': Icons.people, 'color': Colors.green, 'indent': 72.0},
     ];
 
     return Card(
       elevation: 0,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(14),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 8),
         child: Column(
           children: hierarchy.map((item) {
             return Padding(
-              padding: EdgeInsets.only(
-                left: item['indent'] as double,
-                right: 12,
-              ),
+              padding: EdgeInsets.only(left: item['indent'] as double, right: 12),
               child: ListTile(
                 dense: true,
-                leading: Icon(
-                  item['icon'] as IconData,
-                  color: item['color'] as Color,
-                ),
-                title: Text(
-                  item['title'] as String,
-                  style: const TextStyle(fontWeight: FontWeight.w600),
-                ),
+                leading: Icon(item['icon'] as IconData, color: item['color'] as Color),
+                title: Text(item['title'] as String, style: const TextStyle(fontWeight: FontWeight.w600)),
                 subtitle: Text(item['subtitle'] as String),
               ),
             );
@@ -834,13 +734,7 @@ class _AdminEcosystemScreenState extends State<AdminEcosystemScreen> {
       width: double.infinity,
       child: OutlinedButton.icon(
         onPressed: () {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text(
-                'Excel Download सुविधा Stage 3 मध्ये सुरू होईल.',
-              ),
-            ),
-          );
+          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Excel Download सुविधा Stage 3 मध्ये सुरू होईल.')));
         },
         icon: const Icon(Icons.file_download),
         label: const Text('Download Excel Report'),
@@ -848,22 +742,13 @@ class _AdminEcosystemScreenState extends State<AdminEcosystemScreen> {
           foregroundColor: AppColors.primaryBlue,
           padding: const EdgeInsets.symmetric(vertical: 14),
           side: BorderSide(color: AppColors.primaryBlue),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         ),
       ),
     );
   }
 
   Widget _buildSectionTitle(String title) {
-    return Text(
-      title,
-      style: const TextStyle(
-        fontSize: 17,
-        fontWeight: FontWeight.bold,
-        color: Colors.black87,
-      ),
-    );
+    return Text(title, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: Colors.black87));
   }
 }
