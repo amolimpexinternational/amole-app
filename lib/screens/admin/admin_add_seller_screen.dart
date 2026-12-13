@@ -146,8 +146,56 @@ class _AdminAddSellerScreenState extends State<AdminAddSellerScreen> {
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            // === १. हायरार्की (CP & Franchise) ===
-            _sectionTitle('१. हायरार्की (CP & Franchise)'),
+            // === १. मूलभूत माहिती (आधीचा २) ===
+            _sectionTitle('१. मूलभूत माहिती'),
+            _buildField('दुकानाचे नाव *', _shopNameController, 'उदा. पाटील किराणा स्टोअर', isRequired: true),
+            _buildField('मालकाचे नाव *', _ownerNameController, 'उदा. राजेश पाटील', isRequired: true),
+            _buildField('मोबाईल नंबर *', _mobileController, '10 अंकी नंबर', keyboard: TextInputType.phone, isRequired: true),
+
+            _label('श्रेणी (Category) *'),
+            DropdownButtonFormField<String>(
+              initialValue: _selectedCategory,
+              decoration: _inputDecoration(''),
+              items: _categories.map((c) => DropdownMenuItem(value: c, child: Text(c))).toList(),
+              onChanged: (v) => setState(() => _selectedCategory = v!),
+            ),
+            const SizedBox(height: 14),
+
+            _label('सबस्क्रिप्शन प्लॅन *'),
+            DropdownButtonFormField<String>(
+              initialValue: _selectedPlan,
+              decoration: _inputDecoration(''),
+              items: _plans.map((p) => DropdownMenuItem(value: p, child: Text(p))).toList(),
+              onChanged: (v) => setState(() => _selectedPlan = v!),
+            ),
+
+            // === २. पत्ता व लोकेशन (आधीचा ३) ===
+            _sectionTitle('२. पत्ता व लोकेशन'),
+            _buildField('पूर्ण पत्ता', _addressController, 'घर क्र., गल्ली, परिसर', maxLines: 2),
+            Row(
+              children: [
+                Expanded(child: _buildField('राज्य', _stateController, 'उदा. महाराष्ट्र')),
+                const SizedBox(width: 10),
+                Expanded(child: _buildField('जिल्हा', _districtController, 'उदा. पुणे')),
+              ],
+            ),
+            Row(
+              children: [
+                Expanded(child: _buildField('तालुका', _talukaController, 'उदा. हवेली')),
+                const SizedBox(width: 10),
+                Expanded(child: _buildField('पिनकोड *', _pincodeController, '6 अंकी', keyboard: TextInputType.number, isRequired: true)),
+              ],
+            ),
+            const SizedBox(height: 10),
+            OutlinedButton.icon(
+              onPressed: _getGpsLocation,
+              icon: const Icon(Icons.my_location, color: AppColors.primaryBlue),
+              label: Text(_gpsLocation.isEmpty ? 'GPS लोकेशन घ्या' : _gpsLocation, style: const TextStyle(color: AppColors.primaryBlue)),
+              style: OutlinedButton.styleFrom(minimumSize: const Size(double.infinity, 44)),
+            ),
+
+            // === ३. हायरार्की (CP & Franchise) (आधीचा १) ===
+            _sectionTitle('३. हायरार्की (CP & Franchise)'),
             _label('Channel Partner निवडा *'),
             DropdownButtonFormField<String>(
               initialValue: _selectedChannelPartner,
@@ -176,54 +224,6 @@ class _AdminAddSellerScreenState extends State<AdminAddSellerScreen> {
               )).toList(),
               onChanged: _selectedChannelPartner == null ? null : (v) => setState(() => _selectedFranchise = v),
               validator: (v) => v == null ? 'Franchise निवडा' : null,
-            ),
-
-            // === २. मूलभूत माहिती ===
-            _sectionTitle('२. मूलभूत माहिती'),
-            _buildField('दुकानाचे नाव *', _shopNameController, 'उदा. पाटील किराणा स्टोअर', isRequired: true),
-            _buildField('मालकाचे नाव *', _ownerNameController, 'उदा. राजेश पाटील', isRequired: true),
-            _buildField('मोबाईल नंबर *', _mobileController, '10 अंकी नंबर', keyboard: TextInputType.phone, isRequired: true),
-            
-            _label('श्रेणी (Category) *'),
-            DropdownButtonFormField<String>(
-              initialValue: _selectedCategory,
-              decoration: _inputDecoration(''),
-              items: _categories.map((c) => DropdownMenuItem(value: c, child: Text(c))).toList(),
-              onChanged: (v) => setState(() => _selectedCategory = v!),
-            ),
-            const SizedBox(height: 14),
-
-            _label('सबस्क्रिप्शन प्लॅन *'),
-            DropdownButtonFormField<String>(
-              initialValue: _selectedPlan,
-              decoration: _inputDecoration(''),
-              items: _plans.map((p) => DropdownMenuItem(value: p, child: Text(p))).toList(),
-              onChanged: (v) => setState(() => _selectedPlan = v!),
-            ),
-
-            // === ३. पत्ता व लोकेशन ===
-            _sectionTitle('३. पत्ता व लोकेशन'),
-            _buildField('पूर्ण पत्ता', _addressController, 'घर क्र., गल्ली, परिसर', maxLines: 2),
-            Row(
-              children: [
-                Expanded(child: _buildField('राज्य', _stateController, 'उदा. महाराष्ट्र')),
-                const SizedBox(width: 10),
-                Expanded(child: _buildField('जिल्हा', _districtController, 'उदा. पुणे')),
-              ],
-            ),
-            Row(
-              children: [
-                Expanded(child: _buildField('तालुका', _talukaController, 'उदा. हवेली')),
-                const SizedBox(width: 10),
-                Expanded(child: _buildField('पिनकोड *', _pincodeController, '6 अंकी', keyboard: TextInputType.number, isRequired: true)),
-              ],
-            ),
-            const SizedBox(height: 10),
-            OutlinedButton.icon(
-              onPressed: _getGpsLocation,
-              icon: const Icon(Icons.my_location, color: AppColors.primaryBlue),
-              label: Text(_gpsLocation.isEmpty ? 'GPS लोकेशन घ्या' : _gpsLocation, style: const TextStyle(color: AppColors.primaryBlue)),
-              style: OutlinedButton.styleFrom(minimumSize: const Size(double.infinity, 44)),
             ),
 
             // === ४. KYC माहिती ===
