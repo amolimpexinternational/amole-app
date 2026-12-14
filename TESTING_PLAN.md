@@ -213,3 +213,38 @@
 - [ ] Failed, cancelled किंवा incomplete व्यवहारावर Points credit होत नाहीत.
 - [ ] Return/refund नंतर reward reversal बाबत Amol ची स्वतंत्र policy मिळेपर्यंत test result Blocked/Decision Pending म्हणून नोंदवा.
 
+
+## 18. BUYER GPS AND 10 KM LOCAL DISCOVERY TESTS
+
+### Buyer current GPS
+- [ ] Opening Local Shops / #ZatPat requests/reads current device GPS once.
+- [ ] GPS is not continuously polled/tracked while the screen remains open.
+- [ ] Reopening #ZatPat obtains a fresh GPS location.
+- [ ] Explicit Refresh obtains a fresh GPS location once.
+- [ ] Denied/denied-forever permission shows a clear message and does not silently use an incorrect location.
+- [ ] Location services disabled, timeout, poor GPS accuracy and unavailable location are handled.
+- [ ] No background location permission/tracking is introduced for this feature.
+
+### 10 km nearby shops and products
+- [ ] Shops clearly within 10 km are eligible.
+- [ ] Shops beyond 10 km are excluded.
+- [ ] Boundary/rounding tests verify exact distance calculation at approximately 10 km.
+- [ ] Geohash candidate search does not omit nearby shops at geohash cell boundaries.
+- [ ] Inactive/unavailable sellers and out-of-stock/inactive products are excluded according to approved availability rules.
+- [ ] Nearby product results show the correct Seller and shop details.
+- [ ] Pagination fetches only the next page; no full products/sellers collection read.
+- [ ] Cache reuse avoids repeated reads during ordinary rebuilds/navigation; refresh/re-entry updates location/results as designed.
+- [ ] GPS and distance calculation do not call Google Maps APIs.
+
+### Global Shopping and directions
+- [ ] Global Shopping results are not restricted to 10 km or current Buyer GPS.
+- [ ] Shop directions open a normal external Google Maps Directions link using Seller's actual shop coordinates/address; no Maps API key is required by Amole.
+- [ ] If Google Maps is unavailable, graceful external link/app handling is shown where supported.
+
+### Data and privacy
+- [ ] Seller State, District, Taluka, Pincode, full shop address and actual numeric Latitude/Longitude are saved correctly.
+- [ ] Geohash matches the saved coordinates and is refreshed when shop location changes.
+- [ ] Seller cannot modify another Seller's location/profile.
+- [ ] Buyer location is used for the requested local search only; no continuous location history is stored.
+- [ ] Existing Rider/Delivery/Cargo Stand Location and its radius behavior remain unchanged.
+- [ ] Test result distinguishes implemented behavior from blocked/not-yet-integrated behavior.
