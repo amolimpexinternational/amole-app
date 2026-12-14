@@ -661,3 +661,77 @@ Referral चे दोन स्वतंत्र प्रकार आहे�
 - Reward फक्त पात्र खरेदीवर द्यायचा; cancelled/refunded/returned orders बाबत reward reversal/eligibility चे अचूक timing Finance/Reward implementation आधी Amol कडून निश्चित करायचे.
 - आधीच्या business rule मधील Referral 0.25% दराचा संदर्भ कायम आहे; तो प्रत्येक खरेदीच्या reward calculation मध्ये वापरण्यापूर्वी commission/reward ledger शी जुळवून तपासायचा. दर बदलल्याचे Amol ने सांगितलेले नाही.
 - Referral Code/Link हा Public Unique ID पेक्षा वेगळा secure token असू शकतो; user ID आणि referral attribution वेगळे fields/records म्हणून ठेवायचे.
+
+
+---
+
+# १७. DECEMBER २०२६ — सध्याचे अधिकृत निर्णय व नियम
+
+हा विभाग जुन्या विसंगत तांत्रिक/Referral नोंदींपेक्षा प्राधान्याने लागू होईल. जुने विभाग इतिहास म्हणून ठेवले आहेत.
+
+## १७.१ सध्याचा टप्पा — संपूर्ण App Testing
+- सुमारे २५ लोकांच्या मोबाईलवर संपूर्ण Amole App End-to-End Testing करायचे.
+- फक्त Login किंवा Screens नाहीत; Buyer, Seller, Franchise, CP आणि Admin यांचे संपूर्ण workflows तपासायचे.
+- Seller किमान १० Products List करेल; फोटो, Buyer ला Product दिसणे, Cart, Checkout, Order, Seller Order Handling, status आणि notifications तपासायचे.
+- Payment फक्त Sandbox/Test किंवा simulated mode मध्ये. Amol ची स्वतंत्र परवानगी नसताना खरे पैसे नाहीत.
+- १०–२० मोबाईलवर प्रत्यक्ष OTP; उर्वरितांसाठी Firebase Test Phone Numbers. Test Numbers हे Production OTP नाहीत.
+- सर्व issues नोंदवून दुरुस्त करायचे. Amol च्या प्रत्यक्ष OK शिवाय workflow पूर्ण मानू नये.
+
+## १७.२ Tech Stack आणि खर्च मर्यादा
+| काम | अधिकृत निवड |
+|---|---|
+| Authentication | Firebase Authentication |
+| Database | Cloud Firestore |
+| Images / Files | Cloudflare R2 only |
+| Notifications | Firebase Cloud Messaging |
+| Payments | Cashfree |
+| Maps | Mapbox |
+| Location | Tracelet |
+
+- Firebase Spark Plan वरच राहायचे. Amol ची स्वतंत्र परवानगी नसताना Blaze Upgrade नाही.
+- Firebase Storage वापरायचे किंवा Enable करायचे नाही. Images/Files साठी Cloudflare R2.
+- Firebase Functions deployment ला billing लागू होऊ शकते. Spark वर राहून Cloudflare Workers सारखा सुरक्षित Backend पर्याय तपासता येईल; अंतिम निवड Amol च्या मंजुरीशिवाय नाही.
+- Production OTP provider, SMS खर्च आणि DLT बाबी आधी स्पष्ट करायच्या. १०–२० OTP मोफत असतील असे गृहीत धरू नये.
+- R2 secret/access keys Flutter App मध्ये ठेवायच्या नाहीत. Secure Backend/Worker मधून authenticated upload करावा.
+- Paid plan, SMS credits, Cloud Billing किंवा इतर खर्च सुरू करण्यापूर्वी परवानगी घ्यावी.
+
+## १७.३ User Scale आणि Product Capacity Targets
+- १ CP → १० Franchise.
+- १ Franchise → १,००० Seller आणि ५,००० Buyer.
+- प्रत्येक Seller किमान १० Products List करेल.
+- ६ महिन्यांत १० CP आणि १२ महिन्यांत ३६ CP हे लक्ष्य.
+
+| टप्पा | CP | Franchise | Seller | Buyer | किमान Products |
+|---|---:|---:|---:|---:|---:|
+| १ CP | १ | १० | १०,००० | ५०,००० | १,००,००० |
+| ६ महिने | १० | १०० | १,००,००० | ५,००,००० | १०,००,००० |
+| १२ महिने | ३६ | ३६० | ३,६०,००० | १८,००,००० | ३६,००,००० |
+
+ही capacity-planning targets आहेत; हमी दिलेली संख्या नाही. Database, media, search, pagination, indexes, security आणि खर्च या scale नुसार तपासायचे.
+
+## १७.४ Permanent Unique ID
+- प्रत्येक Buyer, Seller, Franchise, CP आणि Admin ला स्वतंत्र, कायमस्वरूपी Public Unique ID.
+- उदाहरण formats: AM-BYR-000001, AM-SEL-000001, AM-FRN-000001, AM-CP-000001, AM-ADM-000001.
+- Firebase Auth UID हा authentication identity; Public ID हा वेगळा readable identifier.
+- Public ID सुरक्षित Backend मधून atomic/transactional पद्धतीने तयार करावा; Client App ने sequence स्वतः वाढवू नये.
+- Pincode, District, assignedFranchiseId, assignedCpId आणि status हे स्वतंत्र बदलणारे mapping fields; Unique ID मध्ये embed करू नयेत.
+- CP-1 ते CP-5 हे District allocation slots आहेत; permanent User IDs नाहीत.
+- Referral Code/Link हा Public Unique ID पेक्षा वेगळा secure token असू शकतो.
+
+## १७.५ Referral — अंतिम नियम
+Section १७.६ मधील Amol-confirmed नियम अंतिम आहेत. Referrer कोणत्याही भूमिकेतील असू शकतो; पण Referral Reward Points फक्त Buyer Referrer ला. Buyer X ने नवीन Buyer Y ला जोडल्यास Y च्या प्रत्येक पात्र खरेदीवर X ला Points. Seller/Franchise/CP/Admin Referrer ला Points नाहीत. Referral attribution immutable ठेवायचे. Return/refund नंतर reward reversal/timing लागू करण्यापूर्वी Amol ची policy घ्यायची.
+
+## १७.७ Stage 3 कामाचा क्रम
+1. TESTING_PLAN.md नुसार २५ लोकांची पूर्ण App E2E Testing.
+2. Critical issues दुरुस्त करून Amol ची मंजुरी.
+3. Authentication/OTP/Splash Auto-login security.
+4. Registration, Permanent IDs, Pincode/Franchise/CP Mapping आणि Admin fallback.
+5. Firestore schema, Security Rules आणि role access.
+6. Seller Products आणि Buyer discovery.
+7. Cloudflare R2 secure media.
+8. Cart, Checkout, Orders, Returns.
+9. Cashfree Sandbox आणि payment verification.
+10. Wallet, Commission, Referral, Ads, FCM आणि इतर modules.
+11. Performance/security/load testing आणि limited rollout.
+
+प्रत्येक कामापूर्वी विद्यमान code तपासावा. Login किंवा चालू screens विनाकारण बदलू नयेत. Demo आणि Production data वेगळे ठेवावेत.
