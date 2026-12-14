@@ -55,6 +55,7 @@ dependencies:
   url_launcher: ^6.3.3
   provider: ^6.1.5+1
   image_cropper: ^14.0.0
+  flutter_image_compress: ^2.5.1
 
 dev_dependencies:
   flutter_test:
