@@ -2,6 +2,8 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:image_cropper/image_cropper.dart';
+import 'package:flutter_image_compress/flutter_image_compress.dart';
 import '../../constants/app_colors.dart';
 import '../../data/product_database.dart';
 import '../../models/product_model.dart';
@@ -77,13 +79,131 @@ class _AddProductScreenState extends State<AddProductScreen> {
     super.dispose();
   }
 
+  static const int _maxOriginalImageBytes = 5 * 1024 * 1024;
+  static const int _targetImageBytes = 200 * 1024;
+  static const int _maxCompressedImageBytes = 500 * 1024;
+
+  Future<File> _compressProductImage(File imageFile) async {
+    final dimensions = [1600, 1280, 1024];
+    final qualities = [85, 75, 65, 55, 45];
+    List<int>? bestBytes;
+
+    for (final dimension in dimensions) {
+      for (final quality in qualities) {
+        final compressed = await FlutterImageCompress.compressWithFile(
+          imageFile.path,
+          minWidth: dimension,
+          minHeight: dimension,
+          quality: quality,
+          format: CompressFormat.jpeg,
+          keepExif: false,
+        );
+
+        if (compressed == null || compressed.isEmpty) continue;
+
+        if (bestBytes == null || compressed.length < bestBytes.length) {
+          bestBytes = compressed;
+        }
+
+        if (compressed.length <= _targetImageBytes) {
+          final output = File(
+            '${Directory.systemTemp.path}/amole_product_${DateTime.now().microsecondsSinceEpoch}.jpg',
+          );
+          await output.writeAsBytes(compressed, flush: true);
+          return output;
+        }
+      }
+    }
+
+    if (bestBytes == null || bestBytes.isEmpty) {
+      throw Exception('फोटो Compress करता आला नाही. दुसरा फोटो निवडा.');
+    }
+
+    if (bestBytes.length > _maxCompressedImageBytes) {
+      throw Exception(
+        'फोटो 500 KB पेक्षा कमी करता आला नाही. कृपया कमी आकाराचा किंवा वेगळा फोटो निवडा.',
+      );
+    }
+
+    final output = File(
+      '${Directory.systemTemp.path}/amole_product_${DateTime.now().microsecondsSinceEpoch}.jpg',
+    );
+    await output.writeAsBytes(bestBytes, flush: true);
+    return output;
+  }
+
   Future<void> _pickImage(ImageSource source, bool isMain) async {
-    final img = await ImagePicker().pickImage(source: source, imageQuality: 80, maxWidth: 1200);
-    if (img == null) return;
-    setState(() {
-      if (isMain) { _mainImage = File(img.path); }
-      else { if (_extraImages.length < 4) _extraImages.add(File(img.path)); }
-    });
+    if (!isMain && _extraImages.length >= 4) return;
+
+    try {
+      final img = await ImagePicker().pickImage(source: source);
+      if (img == null) return;
+
+      final originalFile = File(img.path);
+      final originalSize = await originalFile.length();
+
+      if (originalSize > _maxOriginalImageBytes) {
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('मूळ फोटो 5 MB पेक्षा मोठा आहे. कृपया 5 MB पेक्षा लहान फोटो निवडा.'),
+            backgroundColor: Colors.red,
+          ),
+        );
+        return;
+      }
+
+      final cropped = await ImageCropper().cropImage(
+        sourcePath: originalFile.path,
+        compressFormat: ImageCompressFormat.jpg,
+        compressQuality: 100,
+        uiSettings: [
+          AndroidUiSettings(
+            toolbarTitle: 'फोटो Crop करा',
+            toolbarColor: AppColors.primaryBlue,
+            toolbarWidgetColor: Colors.white,
+            initAspectRatio: CropAspectRatioPreset.original,
+            lockAspectRatio: false,
+          ),
+          IOSUiSettings(title: 'फोटो Crop करा'),
+        ],
+      );
+
+      if (cropped == null) return;
+
+      final compressedFile = await _compressProductImage(File(cropped.path));
+      final finalSize = await compressedFile.length();
+
+      if (!mounted) return;
+      setState(() {
+        if (isMain) {
+          _mainImage = compressedFile;
+        } else if (_extraImages.length < 4) {
+          _extraImages.add(compressedFile);
+        }
+      });
+
+      final sizeKb = (finalSize / 1024).ceil();
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            sizeKb <= 200
+                ? 'फोटो Crop आणि Compress झाला: $sizeKb KB'
+                : 'फोटो Compress झाला: $sizeKb KB (200 KB लक्ष्य; 500 KB मर्यादा)',
+          ),
+          backgroundColor: Colors.green,
+        ),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('फोटो तयार करता आला नाही: $e'),
+          backgroundColor: Colors.red,
+          duration: const Duration(seconds: 5),
+        ),
+      );
+    }
   }
 
   void _showImageOptions(bool isMain) {
