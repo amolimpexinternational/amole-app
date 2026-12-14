@@ -534,3 +534,117 @@ STAGE_3_FULL_PROMPT.md Stage 3 पूर्ण योजना
 ```
 
 ---
+
+---
+
+## १६. अंतिम व्यवसाय नियम — Unique ID, Pincode Mapping, Hierarchy, Admin Fallback आणि Referral
+
+**महत्त्वाचे:** या विभागातील नियम हे Amole च्या नवीन आणि अंतिम Business Rules आहेत. जुन्या विभागात यांच्याशी विसंगत असा सामान्य Hierarchy उल्लेख असल्यास या विभागातील तपशीलवार नियम प्राधान्याने लागू होतील. कोणताही AI Agent किंवा Developer याच्या विरुद्ध स्वतःहून नियम, Mapping किंवा Reward पद्धत बदलणार नाही. बदल करण्यापूर्वी Amol ची स्पष्ट परवानगी घ्यावी.
+
+### १६.१ Roles आणि मुख्य Hierarchy
+
+मुख्य Roles:
+- Buyer (ग्राहक)
+- Seller (विक्रेता)
+- Franchise
+- Channel Partner (CP)
+- Admin
+- Promoter (Buyer जो products promote करतो)
+
+सामान्य कार्यपद्धती:
+**Admin → Channel Partner → Franchise → Pincode → Buyer / Seller**
+
+Promoter हा Franchise च्या कार्यक्षेत्रातील mini-seller आहे. Promoter ची ही भूमिका Buyer/Seller च्या Pincode आणि Referral नियमांना बदलत नाही.
+
+### १६.२ Pincode आणि Franchise Mapping
+
+1. प्रत्येक Buyer आणि Seller हा स्वतःच्या Pincode शी जोडलेला असेल.
+2. प्रत्येक Pincode ला सामान्य परिस्थितीत एकच Franchise आणि एकच CP जोडलेला असेल.
+3. एका Franchise कडे किमान १ आणि कमाल ५ Pincode असू शकतात.
+4. त्या Pincode मध्ये Registration झालेले Buyer आणि Seller संबंधित Franchise च्या कार्यक्षेत्रात येतील.
+5. Franchise Registration Screen मध्ये Pincode निवडण्याची/जोडण्याची सध्याची सुविधा कायम ठेवावी; ती विनाकारण काढू नये.
+6. Pincode, Franchise आणि CP यांचे संबंध Database मध्ये स्वतंत्रपणे जतन करावेत.
+
+### १६.३ जिल्हा आणि CP मर्यादा
+
+1. एका जिल्ह्यात किमान १ आणि कमाल ५ Channel Partners असू शकतात.
+2. CP साठी CP-1, CP-2, CP-3, CP-4 आणि CP-5 असे जिल्हास्तरीय पर्याय/slots असावेत.
+3. एका CP कडे किमान १ आणि कमाल २०० Franchise असू शकतात. **२०० ही मर्यादा Franchise ची आहे; Pincode ची नाही.**
+4. कोणत्या CP कडे कोणत्या Franchise असतील हे Admin ठरवेल आणि बदलू शकेल.
+5. CP-1 ते CP-5 हे जिल्ह्यातील allocation slots आहेत; त्यांचा वापर कायमस्वरूपी User Unique ID म्हणून करू नये.
+
+### १६.४ Admin Fallback — Franchise किंवा CP नसले तरी कामकाज सुरू राहिले पाहिजे
+
+**मुख्य नियम: कोणत्याही भागात Franchise किंवा CP नसल्यामुळे Buyer/Seller Registration, व्यवहार किंवा इतर उपलब्ध App Operations थांबता कामा नयेत.**
+
+**A. Pincode मध्ये Franchise नियुक्त नाही किंवा Franchise OFF आहे:**
+- त्या Pincode मधील Buyer आणि Seller यांचे कामकाज सुरू राहील.
+- ते थेट Admin च्या व्यवस्थापनाखाली राहतील.
+- CP अस्तित्वात आणि ON असल्यास CP चे स्वतंत्र कामकाज सुरू राहील; Franchise नसल्यामुळे CP किंवा इतर भाग बंद करू नयेत.
+- नवीन Franchise नियुक्त होईपर्यंत किंवा विद्यमान Franchise पुन्हा ON होईपर्यंत Admin Fallback लागू राहील.
+
+**B. जिल्ह्यात CP नियुक्त नाही किंवा CP OFF आहे:**
+- त्या जिल्ह्यातील ON असलेल्या Franchise चे कामकाज सुरू राहील; त्या थेट Admin च्या व्यवस्थापनाखाली राहतील.
+- Buyer आणि Seller यांचे Registration व व्यवहार सुरू राहतील आणि आवश्यकतेनुसार ते Admin च्या व्यवस्थापनाखाली राहतील.
+- नवीन CP नियुक्त होईपर्यंत किंवा विद्यमान CP पुन्हा ON होईपर्यंत Admin Fallback लागू राहील.
+
+**C. Status बदलताना आवश्यक संरक्षण:**
+- CP OFF झाला म्हणून त्याच्या अंतर्गत असलेल्या Franchise आपोआप OFF करू नयेत.
+- Franchise OFF झाला म्हणून त्या Pincode मधील Buyer किंवा Seller OFF करू नयेत.
+- Franchise/CP नसणे किंवा OFF असणे यामुळे Buyer/Seller चे खाते, Login, Products, Orders, Transactions किंवा Rewards बंद/डिलीट करू नयेत.
+- नवीन CP/Franchise नियुक्त झाल्यावर Admin नवीन Mapping लागू करू शकतो. Mapping बदलल्यामुळे User ची जुनी ओळख किंवा व्यवहार बदलू नयेत.
+- Admin Fallback ही प्रत्यक्ष कार्यरत व्यवस्था असावी; फक्त UI मधील label नसावा.
+
+### १६.५ Unique ID — कायमस्वरूपी ओळख
+
+1. प्रत्येक Buyer, Seller, Franchise, CP आणि Admin यांना स्वतंत्र, Unique आणि कायमस्वरूपी ID द्यावा.
+2. उदाहरणार्थ ID formats:
+   - Buyer: AM-BYR-000001
+   - Seller: AM-SEL-000001
+   - Franchise: AM-FRN-000001
+   - CP: AM-CP-000001
+   - Admin: AM-ADM-000001
+3. वरील formats ही उदाहरणे आहेत; प्रत्यक्ष ID तयार करताना Duplicate होणार नाही याची Database/Backend स्तरावर खात्री करावी.
+4. Unique ID एकदा तयार झाल्यावर बदलू नये.
+5. Pincode, Franchise, CP, जिल्हा किंवा Admin Mapping बदलले तरी User चा Unique ID बदलू नये.
+6. Pincode, assignedFranchiseId, assignedCpId, managementType आणि status यांसारखी बदलू शकणारी माहिती Unique ID मध्ये Embed करू नये; ती स्वतंत्र Database Fields मध्ये ठेवावी.
+7. Admin Fallback लागू असल्यास संबंधित व्यवस्थापनाची नोंद स्पष्टपणे ठेवावी.
+
+### १६.६ Referral Link / Code आणि Referral Reward Points
+
+Referral चे दोन स्वतंत्र प्रकार आहेत. त्यांची नोंद आणि Reward Eligibility एकमेकांत मिसळू नये.
+
+**A. Buyer → नवीन Buyer (Reward पात्र Referral):**
+1. फक्त आधीपासून Platform वर असलेला Buyer नवीन Buyer ला स्वतःच्या Referral Code/Link ने जोडू शकतो.
+2. नवीन Buyer चा Mobile Number पहिल्यांदाच Amole Platform शी जोडला गेला पाहिजे.
+3. पात्र Referral झाल्यास Referrer म्हणून त्या जुन्या Buyer चा Unique ID कायम जतन करावा.
+4. या Buyer-to-Buyer Referral नियमांतर्गतच Referral Reward Points मिळू शकतात.
+5. त्याच Mobile Number साठी पुन्हा Registration किंवा Referral करून दुसऱ्यांदा Reward मिळू नये.
+6. Referral Relationship एकदा निश्चित झाल्यावर सामान्य Profile Edit मधून बदलता येऊ नये.
+7. Reward Points ची प्रत्येक पात्र नोंद स्वतंत्र Reward Ledger मध्ये ठेवावी, जेणेकरून पुढील व्यवहार, तपासणी आणि Audit करता येईल.
+
+**B. Seller / Franchise / CP → नवीन Buyer (Admin Referral; Reward नाही):**
+1. Seller, Franchise आणि CP त्यांच्या App मधून कोणत्याही नवीन Buyer ला Join होण्यासाठी Link/Code देऊ शकतात.
+2. या उद्देशासाठी वापरली जाणारी Link/Code ही **Admin ची** असेल.
+3. अशा Link/Code वरून आलेला नवीन Buyer थेट Admin च्या Referral खाली जोडला जाईल.
+4. Link/Code देणाऱ्या Seller, Franchise किंवा CP ला या Join मुळे Referral Reward Points मिळणार नाहीत.
+5. आवश्यक असल्यास Link कोणी Share केली याची माहिती फक्त Reporting/Audit साठी स्वतंत्रपणे ठेवता येईल; पण त्यामुळे Referral Owner किंवा Reward Owner बदलणार नाही. Referral Owner Admin च राहील.
+6. या प्रकाराला Buyer-to-Buyer Reward Referral समजू नये.
+
+**C. Referral Data आणि सुरक्षा:**
+- referredById / referralOwnerId, referralType, rewardEligible, registeredAt आणि आवश्यक inviter/reporting माहिती स्वतंत्रपणे साठवावी.
+- Mobile Number प्रथमच जोडला गेला आहे का हे Backend/Database स्तरावर तपासावे; फक्त UI वर अवलंबून राहू नये.
+- Referral Owner आणि Reward Eligibility बाबत Client App ला स्वतःहून मनमानी बदल करता येऊ नयेत.
+- Referral Reward Points ची पात्रता आणि प्रत्यक्ष Reward Credit या दोन स्वतंत्र नोंदी असाव्यात.
+- आधीपासून असलेल्या Commission Split नियमांमध्ये बदल करायचा असल्यास Amol ची स्वतंत्र परवानगी आवश्यक आहे. या Referral नियमांमुळे Commission Split आपोआप बदलत नाही.
+
+### १६.७ AI Agent / Developer साठी अंमलबजावणीचे नियम
+
+1. कोणताही Unique ID, Pincode Mapping, CP/Franchise Assignment, Admin Fallback किंवा Referral बदल करण्यापूर्वी संबंधित विद्यमान Files आणि Database Structure तपासावी.
+2. आधीपासून तयार असलेल्या Screens, Login, OTP, Registration किंवा इतर काम करणाऱ्या सुविधांना विनाकारण बदलू किंवा बंद करू नये.
+3. Demo/Mock Data आणि प्रत्यक्ष Firebase Data यांत फरक स्पष्ट ठेवावा. Demo Data ला Real Data असल्याचे दाखवू नये.
+4. Firebase/Firestore मध्ये नियम लागू करताना आवश्यक Backend Validation आणि Security Rules लक्षात घ्यावेत.
+5. नवीन नियमांची अंमलबजावणी करण्यापूर्वी Amol ला कोणत्या Files बदलणार आणि का हे मराठीत सांगून स्पष्ट OK घ्यावे.
+6. एका वेळी एकच बदल करावा. Amol ने दिलेली संपूर्ण File तपासूनच पूर्ण Updated File द्यावी.
+7. या विभागातील नियमांबाबत शंका किंवा परस्परविरोध आढळल्यास स्वतःहून निर्णय न घेता Amol ला विचारावे.
+
