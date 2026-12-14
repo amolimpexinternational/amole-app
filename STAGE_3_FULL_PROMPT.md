@@ -122,3 +122,31 @@ Amol-confirmed policy. Backend, order state machine, payment webhooks, delivery 
 
 या अटी Firestore order/payment status model, server-side payment verification, delivery OTP flow, scheduled 7-day Return Period completion आणि referral reward ledger यांच्याशी जोडून implement/test करायच्या. Mom's Miracle ला स्वतंत्र completion policy देऊ नये; Kirana Mart ला स्वतंत्र completion policy देऊ नये.
 
+
+## 13. AMOL-CONFIRMED BUYER GPS / 10 KM LOCAL DISCOVERY / NO MAP API (15 DEC 2026)
+
+Implement this only after inspecting the exact current registration, profile, Product, and Firestore code and obtaining Amol's approval for the files to change.
+
+### Local Shops / #ZatPat
+- On opening the Local Shops / #ZatPat screen, obtain the Buyer's current device GPS location once.
+- Search for eligible nearby shops and their available Products within a 10 km radius from that location.
+- Do not continuously poll or track the Buyer while the screen is open. Obtain a fresh location only on screen re-entry or explicit user refresh.
+- If permission is denied or GPS is unavailable, show a clear message. The Pincode/Taluka fallback UX remains to be decided before implementation. Do not use background location without explicit approval.
+- Seller profile must store actual shop Latitude/Longitude, full shop address, State, District, Taluka and Pincode. Do not use demo/hard-coded coordinates as production location.
+- Geohash may be stored as a derived search field. Use geohash bounds to find candidates, then calculate exact distance and keep only shops <= 10 km.
+- Use minimal fields, cursor pagination, lazy loading and caching. Avoid full collection reads and repeated GPS/Firestore calls during rebuilds.
+
+### Global Shopping
+- Keep Global Shopping all-India/global; do not apply the 10 km local radius.
+
+### Maps and cost
+- Do not build an in-app map UI and do not integrate Google Maps Platform/Maps API or require a Maps API key.
+- If Buyer wants directions, open a normal Google Maps Directions URL using the Seller-provided shop coordinates/address (e.g. through url_launcher). This is an external app/link handoff, not a Maps API integration.
+- Device GPS, Geohash generation and coordinate-distance calculation do not themselves incur a Google Maps API fee. Firestore reads/writes/data transfer remain subject to Firebase Spark free quotas; charges may apply if quotas are exceeded or paid services are later approved. Never promise that all operating costs are permanently zero.
+- Existing Rider/Delivery/Cargo Stand Location and its 3/5/10 km notification-radius workflow are separate and must not be redesigned or modified as part of Buyer local shop discovery.
+
+### Security and implementation notes
+- Validate and authorize Seller location updates; do not trust arbitrary client writes for sensitive profile fields.
+- Store coordinates as numeric fields and derive Geohash consistently. Exact schema/index choices must follow the actual query and current Firestore usage.
+- Treat the previous read-only findings as provisional: re-inspect the latest branch and relevant files before coding.
+- This is an approved architecture decision, not evidence that the feature is already implemented. Confirm the exact files and purpose with Amol before any code edit.
