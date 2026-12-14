@@ -1,12 +1,16 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart'; // ✅ नवीन इम्पोर्ट
+import 'package:provider/provider.dart';
+import 'package:firebase_core/firebase_core.dart'; // ✅ नवीन इम्पोर्ट
 import 'constants/app_colors.dart';
-import 'constants/language_provider.dart'; // ✅ नवीन इम्पोर्ट
+import 'constants/language_provider.dart';
 import 'screens/common/splash_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  
+
+  // ✅ ॲप सुरू होण्यापूर्वी Firebase चालू करा
+  await Firebase.initializeApp();
+
   // ✅ ॲप सुरू होण्यापूर्वी युजरने आधी निवडलेली भाषा लोड करा
   final languageProvider = LanguageProvider();
   await languageProvider.loadLanguage();
