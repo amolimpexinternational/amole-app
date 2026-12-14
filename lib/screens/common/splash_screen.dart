@@ -1,6 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart'; 
 import '../../constants/app_colors.dart';
-import 'onboarding_screen.dart'; // ✅ नवीन इम्पोर्ट जोडला
+import 'onboarding_screen.dart';
+import '../buyer/buyer_home_screen.dart'; 
+import '../seller/seller_home_screen.dart';
+import '../franchise/franchise_home_screen.dart';
+import '../channel_partner/channel_partner_home_screen.dart';
+import '../admin/admin_home_screen.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -29,13 +35,40 @@ class _SplashScreenState extends State<SplashScreen>
       CurvedAnimation(parent: _controller, curve: Curves.easeOutBack),
     );
     _controller.forward();
-    
-    // ✅ इथे ३ सेकंदानंतर नवीन OnboardingScreen ला पाठवले आहे
-    Future.delayed(const Duration(seconds: 3), () {
+
+    // ✅ ३ सेकंदांनंतर ऑटो-लॉगिन तपासा
+    Future.delayed(const Duration(seconds: 3), () async {
+      if (!mounted) return;
+
+      final prefs = await SharedPreferences.getInstance();
+      final role = prefs.getString('selected_role');
+
+      Widget nextScreen;
+
+      switch (role) {
+        case 'buyer':
+          nextScreen = const BuyerHomeScreen();
+          break;
+        case 'seller':
+          nextScreen = const SellerHomeScreen();
+          break;
+        case 'franchise':
+          nextScreen = const FranchiseHomeScreen();
+          break;
+        case 'channel_partner':
+          nextScreen = const ChannelPartnerHomeScreen();
+          break;
+        case 'admin':
+          nextScreen = const AdminHomeScreen();
+          break;
+        default:
+          nextScreen = const OnboardingScreen();
+      }
+
       if (mounted) {
         Navigator.pushReplacement(
           context,
-          MaterialPageRoute(builder: (_) => const OnboardingScreen()), // इथे बदल केला
+          MaterialPageRoute(builder: (_) => nextScreen),
         );
       }
     });
@@ -66,7 +99,6 @@ class _SplashScreenState extends State<SplashScreen>
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  // ✅ लोगो गोलाकार
                   Container(
                     width: 164,
                     height: 164,
