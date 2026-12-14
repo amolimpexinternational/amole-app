@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:firebase_auth/firebase_auth.dart'; // ✅ नवीन इम्पोर्ट
 import '../../constants/app_colors.dart';
 import '../../constants/app_strings.dart';
 import 'otp_screen.dart';
@@ -15,6 +16,10 @@ class _MobileNumberScreenState extends State<MobileNumberScreen> {
   final TextEditingController _phoneController = TextEditingController();
   bool get _isValid => _phoneController.text.trim().length == 10;
 
+  bool _isLoading = false; // ✅ लोडिंगसाठी
+
+  final FirebaseAuth _auth = FirebaseAuth.instance;
+
   @override
   void dispose() {
     _phoneController.dispose();
@@ -22,17 +27,56 @@ class _MobileNumberScreenState extends State<MobileNumberScreen> {
   }
 
   Future<void> _sendOTP() async {
-    if (_isValid) {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setString('phone_number', _phoneController.text.trim());
+    if (!_isValid) return;
+
+    setState(() => _isLoading = true);
+    final phoneNumber = '+91${_phoneController.text.trim()}';
+
+    try {
+      await _auth.verifyPhoneNumber(
+        phoneNumber: phoneNumber,
+        verificationCompleted: (PhoneAuthCredential credential) async {
+          // Android वर स्वतःहून OTP व्हेरिफाय झाला तर
+          await _auth.signInWithCredential(credential);
+          _navigateToOTP('', phoneNumber); // थेट पुढे जा
+        },
+        verificationFailed: (FirebaseAuthException e) {
+          setState(() => _isLoading = false);
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text('Error: ${e.message}'), backgroundColor: Colors.red),
+            );
+          }
+        },
+        codeSent: (String verificationId, int? resendToken) async {
+          setState(() => _isLoading = false);
+          final prefs = await SharedPreferences.getInstance();
+          await prefs.setString('phone_number', _phoneController.text.trim());
+          _navigateToOTP(verificationId, phoneNumber);
+        },
+        codeAutoRetrievalTimeout: (String verificationId) {},
+      );
+    } catch (e) {
+      setState(() => _isLoading = false);
       if (mounted) {
-        Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (_) => OTPScreen(phoneNumber: _phoneController.text.trim()),
-          ),
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Error: $e'), backgroundColor: Colors.red),
         );
       }
+    }
+  }
+
+  void _navigateToOTP(String verificationId, String phoneNumber) {
+    if (mounted) {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => OTPScreen(
+            phoneNumber: phoneNumber,
+            verificationId: verificationId,
+          ),
+        ),
+      );
     }
   }
 
@@ -81,8 +125,10 @@ class _MobileNumberScreenState extends State<MobileNumberScreen> {
               ),
               const Spacer(),
               ElevatedButton(
-                onPressed: _isValid ? _sendOTP : null,
-                child: const Text(AppStrings.sendOTP),
+                onPressed: (_isValid && !_isLoading) ? _sendOTP : null,
+                child: _isLoading
+                    ? const CircularProgressIndicator(color: Colors.white)
+                    : const Text(AppStrings.sendOTP),
               ),
               const SizedBox(height: 16),
             ],
