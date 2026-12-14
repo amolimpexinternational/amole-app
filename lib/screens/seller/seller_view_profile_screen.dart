@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:firebase_auth/firebase_auth.dart'; // ✅ Logout साठी
+import 'package:shared_preferences/shared_preferences.dart'; // ✅ Logout साठी
 import '../../constants/app_colors.dart';
-import 'seller_profile_detail_screen.dart'; // एडिट स्क्रीनसाठी
+import 'seller_profile_detail_screen.dart'; 
+import '../common/splash_screen.dart'; // ✅ Logout नंतर पाठवण्यासाठी
 
 class SellerViewProfileScreen extends StatefulWidget {
   const SellerViewProfileScreen({super.key});
@@ -121,6 +124,32 @@ class _SellerViewProfileScreenState extends State<SellerViewProfileScreen> {
               icon: const Icon(Icons.edit, color: Colors.white),
               label: const Text('प्रोफाइल एडिट करा', style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
               style: ElevatedButton.styleFrom(backgroundColor: AppColors.primaryBlue, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
+            ),
+          ),
+
+          // ✅ Logout बटन
+          const SizedBox(height: 20),
+          SizedBox(
+            width: double.infinity,
+            height: 50,
+            child: ElevatedButton.icon(
+              onPressed: () async {
+                await FirebaseAuth.instance.signOut();
+                
+                final prefs = await SharedPreferences.getInstance();
+                await prefs.remove('selected_role');
+                await prefs.remove('phone_number');
+
+                if (context.mounted) {
+                  Navigator.of(context, rootNavigator: true).pushAndRemoveUntil(
+                    MaterialPageRoute(builder: (_) => const SplashScreen()),
+                    (route) => false,
+                  );
+                }
+              },
+              icon: const Icon(Icons.logout, color: Colors.white),
+              label: const Text('लॉगआउट करा (Logout)', style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
+              style: ElevatedButton.styleFrom(backgroundColor: Colors.redAccent, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
             ),
           ),
           const SizedBox(height: 30),
