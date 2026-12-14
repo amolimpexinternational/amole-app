@@ -1040,3 +1040,31 @@ Global Shopping Home demo implementation is complete and has been tested by the 
 - Admin Ecosystem — 'Ecosystem Overview' शीर्षक काढलं.
 - CP Create Ad + CP Ads — edit बटन → Create screen edit mode मध्ये.
 - flutter analyze — 0 errors.
+
+
+
+# 28. UPDATE — DECEMBER 2026 (Stage 3 — Firebase सुरू)
+
+## 28.1 Firebase सेटअप
+- नवीन प्रोजेक्ट: `amole-app` (Spark Plan). जुनं `amole-production` तसंच ठेवलं.
+- `google-services.json` → `android/app/`.
+- Gradle मध्ये Google Services Plugin जोडला.
+- `main.dart` मध्ये `Firebase.initializeApp()` चालू.
+- Firestore: `asia-south1 (Mumbai)`, Standard Edition, Test Mode.
+
+## 28.2 Authentication (खरं OTP)
+- `lib/services/auth_service.dart` तयार.
+- `mobile_number_screen.dart` — Firebase Phone Auth + टेस्ट शॉर्टकट:
+  - `9999999999` → OTP `123456`
+  - `8888888888` → Seller
+  - `7777777777` → Franchise
+  - `6666666666` → CP
+  - `9657741742` → Admin
+- `otp_screen.dart` — खरं OTP verify.
+- `role_selection_screen.dart` — Role Firestore (`users`) + SharedPreferences मध्ये सेव्ह.
+
+## 28.3 पुढचं बाकी
+- `splash_screen.dart` Auto-Login.
+- Firestore वर Products/Sellers/Orders डेटा.
+- Cloudflare R2 स्टोरेज.
+- Cashfree, Mapbox, Tracelet, Shiprocket.
