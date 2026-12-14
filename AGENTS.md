@@ -762,3 +762,39 @@ Section १७.६ मधील Amol-confirmed नियम अंतिम आ�
 - Order/transaction ID वर idempotency ठेवायची; एकाच व्यवहारावर एकापेक्षा जास्त reward credit होऊ नये.
 - Cancelled, failed किंवा incomplete व्यवहारावर reward देऊ नये. Refund/return नंतर आधी दिलेले reward reverse करायचे का आणि नेमके केव्हा, याची स्वतंत्र अंतिम policy Amol कडून घ्यायची; स्वतःहून नियम गृहीत धरू नये.
 
+
+## 19. BUYER GPS, LOCAL SHOP DISCOVERY AND MAP COST — AMOL CONFIRMED (15 DEC 2026)
+
+हा विभाग Location/Maps बाबतच्या जुन्या generic तंत्रज्ञान नोंदींपेक्षा प्राधान्याने लागू. कोणताही GPS/Maps paid service सुरू करण्यापूर्वी Amol ची स्वतंत्र परवानगी आवश्यक.
+
+### 19.1 Buyer current GPS for Local Shops / #ZatPat
+- Buyer ने Local Shops / #ZatPat screen उघडल्यावर त्या वेळी मोबाईलचे current GPS location एकदा घ्यायचे.
+- त्या current GPS coordinates पासून 10 km radius मधील पात्र दुकानदार आणि त्यांची उपलब्ध Products शोधून दाखवायची.
+- Screen उघडी असताना सतत GPS polling किंवा live tracking करायचे नाही.
+- Buyer पुन्हा #ZatPat उघडेल किंवा स्पष्टपणे Refresh करेल तेव्हा नवीन current GPS घ्यायचे.
+- GPS permission नसेल/Location unavailable असेल तर योग्य सूचना द्यायची; पर्यायी Pincode/Taluka fallback ची अंतिम UX/नीती implementation आधी ठरवायची. परवानगीशिवाय background location वापरू नये.
+- GPS coordinates घेणे, Geohash तयार करणे आणि दोन coordinates मधील अंतर मोजणे हे device वर करता येते; यासाठी Google Maps API लागत नाही.
+
+### 19.2 Seller shop location and geographic profile
+- Seller profile/registration मध्ये State, District, Taluka, Pincode, पूर्ण shop address आणि दुकानाच्या प्रत्यक्ष जागेचे Latitude/Longitude गोळा करून योग्य प्रकारे सेव्ह करायचे.
+- Coordinates Seller च्या दुकानाच्या ठिकाणाचे असावेत; फक्त शहराचा अंदाज किंवा hard-coded/demo coordinates वापरू नयेत.
+- Geohash हे Latitude/Longitude वरून तयार करता येणारे search helper field आहे; final 10 km result साठी exact distance तपासणे आवश्यक.
+- विद्यमान registration/profile code आधी तपासल्याशिवाय नवीन flow किंवा duplicate location capture बनवू नये. विद्यमान Stand Location system वेगळ्या Rider/Delivery/Cargo workflow साठी आहे; त्यात बदल करू नये.
+
+### 19.3 Global Shopping
+- Global Shopping साठी 10 km radius किंवा Buyer current GPS restriction लागू नाही. तो all-India/global discovery flow राहील.
+
+### 19.4 Maps and zero-API approach
+- Amole मध्ये स्वतःचा map UI बनवायचा नाही आणि Google Maps Platform/Maps API key वापरायची नाही.
+- Buyer ला दुकानापर्यंत जायचे असल्यास Seller ने दिलेली shop coordinates/address वापरून सामान्य Google Maps Directions URL/link उघडता येईल (उदा. url_launcher); Maps API integration करू नये.
+- फोनमध्ये Google Maps उपलब्ध नसेल तर device/browser चा supported map handler वापरता येईल; दिशा दाखवण्याची हमी Google Maps app install असल्यावर अवलंबून.
+- GPS access, local distance calculation आणि Geohash calculation यांना स्वतंत्र Maps fee नाही. मात्र Firestore reads/writes व data transfer हे Firebase Spark Free quota च्या अधीन आहेत; quota ओलांडल्यास किंवा भविष्यात paid backend/service निवडल्यास खर्च होऊ शकतो. त्यामुळे पूर्ण platform चा खर्च कायम शून्य असेल अशी हमी देऊ नये.
+
+### 19.5 Read and data efficiency
+- 10 km search साठी Geohash candidate bounds वापरता येतील; candidate records वर exact distance <= 10 km तपासायचे.
+- फक्त आवश्यक Seller/Product fields व page fetch करायचे; cursor pagination, lazy loading आणि cache वापरायचे.
+- प्रत्येक screen rebuild वर GPS किंवा Firestore query पुन्हा चालवू नये. एका screen session मधील location/query reuse करायचे; स्पष्ट refresh/re-entry वरच नवीन location घ्यायचे.
+- Search index/schema आणि Firestore composite indexes implementation आधी प्रत्यक्ष query नुसार ठरवायचे; अनावश्यक पूर्ण collection reads करू नयेत.
+
+### 19.6 Implementation status
+हा निर्णय/architecture rule आहे; याचा अर्थ GPS-to-Firestore persistence किंवा 10 km product discovery आधीच implement झाले आहे असा नाही. संबंधित Seller/Buyer registration, model, Firestore schema, security rules आणि product query प्रत्यक्ष तपासून Amol ची मंजुरी घेतल्यावरच code बदलायचा.
