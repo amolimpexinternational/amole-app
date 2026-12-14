@@ -1068,3 +1068,17 @@ Global Shopping Home demo implementation is complete and has been tested by the 
 - Firestore वर Products/Sellers/Orders डेटा.
 - Cloudflare R2 स्टोरेज.
 - Cashfree, Mapbox, Tracelet, Shiprocket.
+
+# 30. UPDATE — १४ DECEMBER २०२६ (FINAL REFERRAL RULE CLARIFICATION)
+
+Amol ने Referral नियम अंतिम केला:
+- Referrer Buyer, Seller, Franchise, CP किंवा Admin असू शकतो.
+- Referral Reward Points फक्त Buyer Referrer ला मिळतात. Seller, Franchise, CP, Admin यांना Referral Reward Points मिळत नाहीत.
+- उदाहरण: X Buyer ने Y नवीन Buyer ला Referral Link/Code ने जोडले; Y च्या प्रत्येक पात्र खरेदीवर X Buyer ला Referral Reward Points मिळतील.
+- Non-Buyer role ने नवीन Buyer refer केला तर attribution नोंदवता येईल; पण त्या referrer ला reward मिळणार नाही.
+- Referral attribution registration वेळी validate करून immutable ठेवायचे; Pincode/Franchise/CP mapping बदलल्याने referral owner बदलणार नाही.
+- Duplicate/pre-existing mobile आणि self-referral वर reward नाही. प्रत्येक पात्र खरेदीचा स्वतंत्र audit ledger entry; duplicate payment/order callbacks मुळे दुहेरी credit नाही.
+- Cancel/return/refund झालेल्या orders च्या reward reversal/timing ची अचूक अंमलबजावणी करण्यापूर्वी Amol कडून policy निश्चित करायची.
+- आधी नोंदलेला Referral 0.25% rate बदललेला नाही; calculation लागू करण्यापूर्वी विद्यमान commission/reward rules शी verify करायचा.
+
+हा नियम AGENTS.md Section १७.६ मध्ये authoritative आहे आणि STAGE_3_FULL_PROMPT.md / TESTING_PLAN.md मध्येही लागू करायचा.
