@@ -1129,3 +1129,20 @@ Firebase Spark वरच राहायचे. Blaze upgrade नाही; Fire
 
 ## 31.6 पुढील कामाचा क्रम
 २५ लोकांची E2E testing → bugs fix व Amol approval → Auth/OTP/session security → Unique IDs/referral/hierarchy mapping → Firestore schema/security → Seller Products/Buyer discovery → R2 → Cart/Orders → Cashfree sandbox → Wallet/Commission/Referral/Ads/FCM → load/security testing.
+
+## #32 — FINAL ORDER COMPLETION AND REFERRAL REWARD TIMING (14 Dec 2026)
+
+Amol ने सेवा-निहाय Order Completion आणि Referral Reward timing निश्चित केले:
+
+- **Global Shopping:** Delivery नंतर 7 दिवसांचा Return Period पूर्ण झाला आणि Return झाले नाही, तेव्हा Order Completed.
+- **Mom's Miracle:** Global Shopping चाच भाग; तोच 7 दिवसांचा Return Period/No-Return नियम.
+- **#ZatPat:** ग्राहकाला वस्तू प्रत्यक्ष मिळालेली असावी, Delivery Boy ने ग्राहकाचा OTP verify/submit केलेला असावा आणि Payment success verify झालेले असावे. मग Order Completed.
+- **Kirana Mart:** #ZatPat चाच भाग; तोच Payment + Delivery OTP नियम.
+- **दुकानातील QR Code Payment:** ग्राहकाने दुकानाचा QR scan करून Amole द्वारे Payment केले आणि Payment यशस्वी verify झाले की व्यवहार Completed. QR scan/payment initiation एकट्याने पुरेसे नाही.
+- **Cargo Service:** Payment success + प्रत्यक्ष delivery/service completion + आवश्यक Delivery OTP verification झाल्यावर Completed.
+- **Rider Service:** Payment success + ride/service प्रत्यक्ष पूर्ण + लागू OTP verification झाल्यावर Completed.
+
+**Referral:** Referral Reward Points फक्त Order/व्यवहार Completed झाल्यानंतर पात्र Buyer Referrer ला द्यायचे. Seller/Franchise/CP/Admin Referrer ला Points नाहीत; attribution/reporting ठेवता येईल. प्रत्येक order/transaction ID साठी एकच reward ledger credit (idempotency). Failed/cancelled/incomplete व्यवहारावर reward नाही. Refund/return नंतर reward reversal ची policy अजून Amol कडून स्वतंत्रपणे निश्चित करायची.
+
+ही नोंद AGENTS.md मधील Section 18, STAGE_3_FULL_PROMPT.md मधील Section 12 आणि TESTING_PLAN.md मधील Section 17 शी सुसंगत आहे. कोणताही App code बदललेला नाही.
+
