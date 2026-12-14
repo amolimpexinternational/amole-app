@@ -735,3 +735,30 @@ Section १७.६ मधील Amol-confirmed नियम अंतिम आ�
 11. Performance/security/load testing आणि limited rollout.
 
 प्रत्येक कामापूर्वी विद्यमान code तपासावा. Login किंवा चालू screens विनाकारण बदलू नयेत. Demo आणि Production data वेगळे ठेवावेत.
+
+## 18. FINAL ORDER COMPLETION AND REFERRAL REWARD TIMING — AMOL CONFIRMED
+
+ही policy Order Completed कधी मानायची आणि Referral Reward Points कधी द्यायचे यासाठी अंतिम आहे. जुन्या generic referral/order wording शी विसंगती असल्यास हा विभाग प्राधान्याने लागू.
+
+### 18.1 मुख्य नियम
+- Referral Reward Points ऑर्डर **Completed** झाल्यानंतरच द्यायचे. Order Booked, Confirmed, Accepted, Packed, Dispatched किंवा फक्त Payment Pending/Initiated असताना Points देऊ नयेत.
+- पात्र Referrer हा Buyer असल्यासच Referral Reward Points मिळतील. Seller, Franchise, CP किंवा Admin Referrer असल्यास attribution/reporting ठेवता येईल; त्यांना Referral Reward Points नाहीत.
+- प्रत्येक पात्र Completed Order/व्यवहारासाठी reward ledger entry एकदाच तयार करायची. Duplicate callback/event मुळे Points पुन्हा मिळू नयेत.
+- Payment success backend/provider कडून verify करायचे; फक्त App मधील client-side success message पुरेसा नाही.
+
+### 18.2 सेवा-निहाय Order Completion
+1. **Global Shopping:** वस्तू ग्राहकाला deliver झाल्यानंतर 7 दिवसांचा Return Period पूर्ण झाला आणि त्या कालावधीत Return झाले नाही, तर Order Completed. त्यानंतर पात्र Buyer Referrer चे Points द्यायचे.
+2. **Mom's Miracle:** Global Shopping चाच भाग; वरील 7 दिवसांचा Return Period आणि No-Return नियम लागू.
+3. **#ZatPat:** ग्राहकाला वस्तू प्रत्यक्ष मिळाल्यानंतर Delivery Boy ने ग्राहकाचा OTP App मध्ये verify/submit करायचा आणि Payment यशस्वी असणे आवश्यक. दोन्ही अटी पूर्ण झाल्यावर Order Completed.
+4. **Kirana Mart:** #ZatPat चाच भाग; Payment success + वस्तू प्रत्यक्ष मिळाल्याचा Delivery OTP verification झाल्यावर Order Completed.
+5. **थेट दुकानातील QR Code Payment:** ग्राहकाने दुकानाचा QR Code scan करून Amole द्वारे Payment केले आणि Payment यशस्वी verify झाले की संबंधित व्यवहार Completed. फक्त QR scan किंवा payment initiation पुरेसे नाही.
+6. **Cargo Service:** Payment यशस्वी verify झालेले असावे आणि सेवा/मालाची delivery पूर्ण झाल्यावर आवश्यक Delivery OTP verify झालेला असावा. दोन्ही पूर्ण झाल्यावर Order Completed.
+7. **Rider Service:** Payment यशस्वी verify झालेले असावे आणि ride/service प्रत्यक्ष पूर्ण झाल्यावर लागू OTP verification पूर्ण झालेले असावे. दोन्ही पूर्ण झाल्यावर Order Completed.
+
+### 18.3 Referral Reward देण्याची अट
+- वरच्या संबंधित सेवा-नियमांनुसार Order/व्यवहार Completed झाल्यानंतरच पात्र Buyer Referrer ला Referral Reward Points द्यायचे.
+- Mom's Miracle साठी Global Shopping चेच नियम; Kirana Mart साठी #ZatPat चेच नियम.
+- QR व्यवहारासाठी Payment verified झाल्यावरच Completion व पात्र Referral Reward विचारात घ्यायचा.
+- Order/transaction ID वर idempotency ठेवायची; एकाच व्यवहारावर एकापेक्षा जास्त reward credit होऊ नये.
+- Cancelled, failed किंवा incomplete व्यवहारावर reward देऊ नये. Refund/return नंतर आधी दिलेले reward reverse करायचे का आणि नेमके केव्हा, याची स्वतंत्र अंतिम policy Amol कडून घ्यायची; स्वतःहून नियम गृहीत धरू नये.
+
