@@ -1,13 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:firebase_auth/firebase_auth.dart'; // ✅ नवीन इम्पोर्ट
 import '../../constants/app_colors.dart';
 import '../../constants/app_strings.dart';
+import '../../services/auth_service.dart'; // ✅ नवीन इम्पोर्ट
 import 'terms_screen.dart';
 import 'contact_screen.dart';
 import '../admin/admin_home_screen.dart';
 import '../channel_partner/channel_partner_home_screen.dart';
 import '../franchise/franchise_home_screen.dart';
-import '../seller/seller_type_selection_screen.dart'; // नवीन स्क्रीनचे इम्पोर्ट
+import '../seller/seller_type_selection_screen.dart';
 
 class RoleSelectionScreen extends StatefulWidget {
   const RoleSelectionScreen({super.key});
@@ -18,6 +20,30 @@ class RoleSelectionScreen extends StatefulWidget {
 
 class _RoleSelectionScreenState extends State<RoleSelectionScreen> {
   String? _selectedRole;
+  bool _isLoading = false; // ✅ लोडिंगसाठी
+
+  // ✅ नवीन: Firestore मध्ये रोल सेव्ह करण्याचं फंक्शन
+  Future<void> _saveRoleToFirebase() async {
+    setState(() => _isLoading = true);
+    try {
+      final user = FirebaseAuth.instance.currentUser;
+      if (user != null) {
+        await AuthService().saveUserToFirestore(
+          uid: user.uid,
+          phoneNumber: user.phoneNumber ?? '',
+          role: _selectedRole!,
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('डेटा सेव्ह करताना अडचण आली: $e'), backgroundColor: Colors.red),
+        );
+      }
+    } finally {
+      setState(() => _isLoading = false);
+    }
+  }
 
   Future<void> _showSellerNoticeAndProceed() async {
     final proceed = await showDialog<bool>(
@@ -27,7 +53,6 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen> {
         title: const Text('सूचना'),
         content: const Text('हे फक्त विक्रेते व दुकानदारांसाठी आहे.'),
         actions: [
-          // 'रद्द करा' हे मोठे आणि मुख्य बटण
           ElevatedButton(
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.primaryBlue,
@@ -37,7 +62,6 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen> {
             onPressed: () => Navigator.pop(context, false),
             child: const Text('रद्द करा', style: TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.bold)),
           ),
-          // 'पुढे चला' हे छोटे आणि दुय्यम बटण
           TextButton(
             onPressed: () => Navigator.pop(context, true),
             child: const Text('पुढे चला', style: TextStyle(color: AppColors.textLight, fontSize: 13)),
@@ -47,9 +71,12 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen> {
     );
 
     if (proceed == true) {
-      // रोल सेव्ह करा आणि नवीन SellerTypeSelectionScreen वर पाठवा
+      // ✅ रोल सेव्ह करा
+      await _saveRoleToFirebase();
+      
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString('selected_role', _selectedRole!);
+      
       if (mounted) {
         Navigator.push(
           context,
@@ -60,8 +87,12 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen> {
   }
 
   Future<void> _confirmRoleAndGoToTerms() async {
+    // ✅ रोल सेव्ह करा
+    await _saveRoleToFirebase();
+
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString('selected_role', _selectedRole!);
+    
     if (mounted) {
       Navigator.push(context, MaterialPageRoute(builder: (_) => const TermsScreen()));
     }
@@ -170,8 +201,10 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen> {
                 ),
               ),
               ElevatedButton(
-                onPressed: _selectedRole == null ? null : _onContinue,
-                child: const Text(AppStrings.continueText),
+                onPressed: (_selectedRole == null || _isLoading) ? null : _onContinue,
+                child: _isLoading 
+                  ? const CircularProgressIndicator(color: Colors.white)
+                  : const Text(AppStrings.continueText),
               ),
               const SizedBox(height: 8),
               const Center(
