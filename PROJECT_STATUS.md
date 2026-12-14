@@ -1082,3 +1082,50 @@ Amol ने Referral नियम अंतिम केला:
 - आधी नोंदलेला Referral 0.25% rate बदललेला नाही; calculation लागू करण्यापूर्वी विद्यमान commission/reward rules शी verify करायचा.
 
 हा नियम AGENTS.md Section १७.६ मध्ये authoritative आहे आणि STAGE_3_FULL_PROMPT.md / TESTING_PLAN.md मध्येही लागू करायचा.
+
+
+---
+
+# 31. UPDATE — १४ DECEMBER २०२६ (AUTHORITATIVE STAGE 3 + TESTING RULES)
+
+## 31.1 Testing target
+सुमारे २५ लोकांच्या मोबाईलवर पूर्ण App End-to-End तपासायचा आहे. Buyer, Seller, Franchise, CP, Admin workflows; Seller किमान १० Products; फोटो upload; Buyer product discovery; Cart/Checkout/Order; Seller order handling; payment status; notifications; wallet/commission; logout/login आणि data persistence समाविष्ट.
+- १०–२० मोबाईलवर प्रत्यक्ष OTP; उर्वरित Firebase Test Phone Numbers.
+- Payment फक्त Sandbox/Test किंवा simulated mode. Amol ची परवानगी नसताना वास्तविक पैसे नाहीत.
+- Pass/Fail प्रत्यक्ष test नंतरच नोंदवायचे. TESTING_PLAN.md checklist अधिकृत.
+
+## 31.2 Tech stack आणि खर्च
+Authentication: Firebase Authentication; Database: Cloud Firestore; Images/Files: Cloudflare R2 only; Notifications: FCM; Payments: Cashfree; Maps: Mapbox; Location: Tracelet.
+Firebase Spark वरच राहायचे. Blaze upgrade नाही; Firebase Storage वापरायचे नाही. Paid services/SMS credits/Cloud Billing साठी आधी Amol ची परवानगी. Firebase Functions production deployment ला billing लागू होऊ शकते; alternative backend निवड अद्याप अंतिम नाही. R2 secrets app मध्ये ठेवायचे नाहीत.
+
+## 31.3 Stage 3 implementation स्थिती
+- Firebase project amole-app Spark plan; Android config आणि Firebase initialization जोडल्याची नोंद.
+- AuthService, Phone Auth, OTP आणि Role Selection मधून users save code उपलब्ध; पूर्ण production security verify करायची.
+- Splash Auto-login/session security/test shortcuts तपासायचे.
+- ProductModel/ProductService उपलब्ध. add_product_screen मध्ये authenticated Firebase user साठी Firestore save आणि demo shortcut साठी local demo save जोडले आहे.
+- seller_products_screen चे पूर्ण Firestore read/list integration verify करायचे.
+- Firestore database अस्तित्व/region पुन्हा Console मधून verify करायचे; जुन्या नोंदी व अलीकडील screenshot मध्ये विसंगती आहे.
+- Firestore Security Rules production-ready असल्याचे समजू नये.
+- Cloudflare R2 bucket/secure upload, Cashfree, Mapbox, Tracelet आणि Shiprocket production integrations बाकी.
+
+## 31.4 Growth targets
+१ CP → १० Franchise; प्रत्येक Franchise → १,००० Seller आणि ५,००० Buyer; प्रत्येक Seller किमान १० Products. ६ महिन्यांत १० CP आणि १२ महिन्यांत ३६ CP लक्ष्य.
+
+| टप्पा | CP | Franchise | Seller | Buyer | किमान Products |
+|---|---:|---:|---:|---:|---:|
+| १ CP | १ | १० | १०,००० | ५०,००० | १,००,००० |
+| ६ महिने | १० | १०० | १,००,००० | ५,००,००० | १०,००,००० |
+| १२ महिने | ३६ | ३६० | ३,६०,००० | १८,००,००० | ३६,००,००० |
+
+## 31.5 Permanent IDs आणि अंतिम Referral नियम
+- Buyer/Seller/Franchise/CP/Admin साठी permanent Public IDs: AM-BYR-000001, AM-SEL-000001, AM-FRN-000001, AM-CP-000001, AM-ADM-000001 हे उदाहरण formats.
+- Firebase Auth UID आणि Public ID वेगळे. Public ID secure backend मधून atomic पद्धतीने तयार करायचा; mapping बदलल्याने ID बदलत नाही.
+- Referrer Buyer, Seller, Franchise, CP किंवा Admin असू शकतो; पण Referral Reward Points फक्त Buyer Referrer ला.
+- X Buyer ने नवीन Buyer Y ला Link/Code ने जोडल्यास Y च्या प्रत्येक पात्र खरेदीवर X ला Referral Reward Points.
+- Seller/Franchise/CP/Admin ने refer केलेल्या Buyer चे attribution ठेवता येईल; non-Buyer referrer ला Referral Reward Points नाहीत.
+- Referral attribution immutable; Pincode/Franchise/CP reassignment ने referrer बदलत नाही.
+- Duplicate/pre-existing mobile आणि self-referral वर reward नाही; प्रत्येक eligible purchase साठी एकच audit ledger entry.
+- Cancel/return/refund reward reversal/timing ची अंमलबजावणी करण्यापूर्वी Amol ची अंतिम policy घ्यायची.
+
+## 31.6 पुढील कामाचा क्रम
+२५ लोकांची E2E testing → bugs fix व Amol approval → Auth/OTP/session security → Unique IDs/referral/hierarchy mapping → Firestore schema/security → Seller Products/Buyer discovery → R2 → Cart/Orders → Cashfree sandbox → Wallet/Commission/Referral/Ads/FCM → load/security testing.
