@@ -1,9 +1,11 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:image_picker/image_picker.dart';
 import '../../constants/app_colors.dart';
 import '../../data/product_database.dart';
 import '../../models/product_model.dart';
+import '../../services/product_service.dart';
 
 class AddProductScreen extends StatefulWidget {
   const AddProductScreen({super.key});
@@ -21,6 +23,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
 
   String _category = 'GR';
   bool _promoterAdd = false;
+  bool _isSaving = false;
 
   File? _mainImage;
   final List<File> _extraImages = [];
@@ -96,7 +99,9 @@ class _AddProductScreenState extends State<AddProductScreen> {
     );
   }
 
-  void _save() {
+  Future<void> _save() async {
+    if (_isSaving) return;
+
     if (_nameCtrl.text.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Product नाव आवश्यक आहे'), backgroundColor: Colors.red));
       return;
@@ -106,33 +111,76 @@ class _AddProductScreenState extends State<AddProductScreen> {
       return;
     }
 
-    // ✅ Specs description मध्ये जोड
-    String finalDesc = _descCtrl.text.trim();
-    final specs = _specValues[_category] ?? {};
-    if (specs.isNotEmpty) {
-      final specLines = specs.entries.where((e) => e.value.trim().isNotEmpty).map((e) => '${e.key}: ${e.value}').join('\n');
-      if (specLines.isNotEmpty) {
-        finalDesc = finalDesc.isEmpty ? specLines : '$finalDesc\n\n$specLines';
+    setState(() => _isSaving = true);
+
+    try {
+      // ✅ Specs description मध्ये जोड
+      String finalDesc = _descCtrl.text.trim();
+      final specs = _specValues[_category] ?? {};
+      if (specs.isNotEmpty) {
+        final specLines = specs.entries
+            .where((e) => e.value.trim().isNotEmpty)
+            .map((e) => '${e.key}: ${e.value}')
+            .join('\n');
+        if (specLines.isNotEmpty) {
+          finalDesc = finalDesc.isEmpty ? specLines : '$finalDesc\n\n$specLines';
+        }
+      }
+
+      final currentUser = FirebaseAuth.instance.currentUser;
+
+      final p = ProductModel(
+        id: DateTime.now().millisecondsSinceEpoch.toString(),
+        sellerId: currentUser?.uid ?? '',
+        name: _nameCtrl.text.trim(),
+        mrp: mrp,
+        discount: discount,
+        stock: int.tryParse(_stockCtrl.text) ?? 0,
+        category: _category,
+        description: finalDesc,
+        keywords: _keywordsCtrl.text.trim(),
+        isActive: true,
+        isReturnable: true,
+        deliveryAvailable: false,
+        isPromoterAdd: _promoterAdd,
+      );
+
+      if (currentUser != null) {
+        // Firebase Login असल्यास Product प्रत्यक्ष Firestore मध्ये सेव्ह होईल.
+        await ProductService().addProduct(p.toMap());
+      }
+
+      // जुनी Local Demo सुविधा कायम ठेवली आहे.
+      ProductDatabase.addProduct(p);
+
+      if (!mounted) return;
+
+      final message = currentUser != null
+          ? 'Product Firestore मध्ये सेव्ह झाला! ✅'
+          : 'Demo Product जोडला! Firebase Login नसल्यामुळे Firestore मध्ये सेव्ह झाला नाही.';
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(message),
+          backgroundColor: currentUser != null ? Colors.green : Colors.orange,
+          duration: const Duration(seconds: 4),
+        ),
+      );
+      Navigator.pop(context);
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Product Firestore मध्ये सेव्ह झाला नाही: $e'),
+          backgroundColor: Colors.red,
+          duration: const Duration(seconds: 5),
+        ),
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _isSaving = false);
       }
     }
-
-    final p = ProductModel(
-      id: DateTime.now().millisecondsSinceEpoch.toString(),
-      name: _nameCtrl.text.trim(),
-      mrp: mrp,
-      discount: discount,
-      stock: int.tryParse(_stockCtrl.text) ?? 0,
-      category: _category,
-      description: finalDesc,
-      keywords: _keywordsCtrl.text.trim(),
-      isActive: true,
-      isReturnable: true,
-      deliveryAvailable: false,
-      isPromoterAdd: _promoterAdd,
-    );
-    ProductDatabase.addProduct(p);
-    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Product जोडला! ✅'), backgroundColor: Colors.green));
-    Navigator.pop(context);
   }
 
   Widget _field(String label, TextEditingController ctrl, {TextInputType kb = TextInputType.text, int maxLines = 1, String? hint, ValueChanged<String>? onChanged}) =>
@@ -220,7 +268,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
         backgroundColor: AppColors.primaryBlue,
         foregroundColor: Colors.white,
         actions: [
-          TextButton(onPressed: _save, child: const Text('Save', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16))),
+          TextButton(onPressed: _isSaving ? null : _save, child: const Text('Save', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16))),
         ],
       ),
       body: ListView(
@@ -353,9 +401,9 @@ class _AddProductScreenState extends State<AddProductScreen> {
           SizedBox(
             width: double.infinity, height: 52,
             child: ElevatedButton(
-              onPressed: _save,
+              onPressed: _isSaving ? null : _save,
               style: ElevatedButton.styleFrom(backgroundColor: AppColors.primaryBlue, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
-              child: const Text('Product जोडा', style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
+              child: Text(_isSaving ? 'सेव्ह होत आहे...' : 'Product जोडा', style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
             ),
           ),
           const SizedBox(height: 24),
