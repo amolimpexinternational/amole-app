@@ -99,3 +99,26 @@ Production OTP provider/DLT; Spark-compatible secure backend; Cloudflare Worker 
 - प्रत्येक पात्र खरेदीचा स्वतंत्र audit ledger entry.
 - Cancel/return/refund नंतर reward reverse करायचा का आणि केव्हा, याची अंतिम policy implementation आधी Amol कडून घ्यायची.
 - आधीच्या business rules मधील Referral 0.25% दराचा संदर्भ बदललेला नाही; actual calculation/qualifying purchase state implementation पूर्वी verify करायचा.
+
+## 12. FINAL ORDER COMPLETION AND REFERRAL REWARD TIMING
+
+Amol-confirmed policy. Backend, order state machine, payment webhooks, delivery OTP and reward ledger यांची रचना करताना हे नियम लागू करायचे.
+
+### Service completion conditions
+- **Global Shopping:** Delivered timestamp नंतर 7 दिवसांचा Return Period संपला आणि Return नोंदले गेले नाही, तेव्हा Completed.
+- **Mom's Miracle:** Global Shopping चा भाग; हाच 7 दिवसांचा Return Period/No-Return नियम.
+- **#ZatPat:** Payment server-side/provider कडून success verify + ग्राहकाला वस्तू प्रत्यक्ष मिळाल्याचा Delivery Boy OTP verify; दोन्ही अटी पूर्ण झाल्यावर Completed.
+- **Kirana Mart:** #ZatPat चा भाग; हाच Payment + Delivery OTP नियम.
+- **Direct in-store QR payment:** दुकानाचा QR scan करून Amole मधून केलेला Payment success verify झाला की संबंधित transaction/order Completed. QR scan किंवा payment initiation alone म्हणजे Completed नाही.
+- **Cargo Service:** Payment success verify + प्रत्यक्ष cargo delivery/service completion + आवश्यक Delivery OTP verification झाल्यावर Completed.
+- **Rider Service:** Payment success verify + ride/service प्रत्यक्ष पूर्ण + लागू OTP verification झाल्यावर Completed.
+
+### Reward ledger conditions
+- Referral Reward Points फक्त संबंधित Order/transaction वरील Completion condition पूर्ण झाल्यावरच credit करायचे.
+- फक्त Buyer Referrer ला Referral Reward Points; Seller/Franchise/CP/Admin referrer साठी attribution/reporting मात्र ठेवता येईल.
+- प्रत्येक Order/transaction ID साठी एकदाच reward credit; webhook/event retry साठी idempotency व audit ledger आवश्यक.
+- Payment failed, cancelled किंवा incomplete असल्यास reward नाही.
+- Return/refund झाल्यावर आधी credit केलेले points reverse करायचे का/केव्हा, याची policy implementation पूर्वी Amol कडून घ्यायची; स्वतःहून गृहीत धरू नये.
+
+या अटी Firestore order/payment status model, server-side payment verification, delivery OTP flow, scheduled 7-day Return Period completion आणि referral reward ledger यांच्याशी जोडून implement/test करायच्या. Mom's Miracle ला स्वतंत्र completion policy देऊ नये; Kirana Mart ला स्वतंत्र completion policy देऊ नये.
+
