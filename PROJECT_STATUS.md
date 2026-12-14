@@ -1146,3 +1146,25 @@ Amol ने सेवा-निहाय Order Completion आणि Referral Rew
 
 ही नोंद AGENTS.md मधील Section 18, STAGE_3_FULL_PROMPT.md मधील Section 12 आणि TESTING_PLAN.md मधील Section 17 शी सुसंगत आहे. कोणताही App code बदललेला नाही.
 
+
+## 33. BUYER CURRENT GPS, 10 KM LOCAL DISCOVERY AND MAP COST (15 Dec 2026)
+
+### Amol-confirmed decisions
+- Local Shops / #ZatPat उघडल्यावर Buyer चे त्या क्षणाचे current GPS एकदा घ्यायचे.
+- Buyer च्या current GPS पासून 10 km मधील पात्र दुकानदार आणि Products दाखवायचे.
+- सतत GPS tracking/polling नाही. नवीन GPS फक्त screen पुन्हा उघडल्यावर किंवा user ने Refresh केल्यावर.
+- GPS permission denied किंवा location unavailable असल्यास स्पष्ट सूचना द्यायची; Pincode/Taluka fallback ची UX अजून implementation आधी निश्चित करायची.
+- Seller च्या दुकानाचे प्रत्यक्ष Latitude/Longitude, पूर्ण address, State, District, Taluka आणि Pincode profile मध्ये साठवायचे. Geohash search helper म्हणून वापरता येईल; अंतिम निकालात exact distance तपासायचे.
+- Global Shopping all-India/global राहील; 10 km filter लागू नाही.
+- Amole मध्ये map UI/Google Maps Platform API key/Maps API वापरायची नाही. गरज असल्यास Seller च्या दिलेल्या coordinates/address वरून सामान्य Google Maps Directions link बाहेर उघडायची.
+- GPS, Geohash आणि device-side distance calculation यांना स्वतंत्र Maps API खर्च नाही. Firestore reads/writes मात्र Spark Free quota च्या अधीन; quota ओलांडल्यास शुल्क शक्य. कायम शून्य platform cost ची हमी नाही.
+- कमी reads साठी Geohash candidate search, exact distance filter, cursor pagination, lazy loading आणि caching वापरायचे.
+
+### Implementation status — NOT IMPLEMENTED / VERIFY FIRST
+ही निर्णय नोंद आहे; feature complete झाल्याचा दावा नाही. मागील read-only audit मध्ये Seller Registration मधील GPS coordinates स्थानिक variables मध्ये होते; Firestore persistence सिद्ध झालेले नव्हते. Seller Profile मधील GPS demo असल्याचे आढळले. Buyer Profile GPS माहिती demo स्वरूपाची होती. त्यामुळे code बदलण्यापूर्वी current branch मधील संबंधित files/models/services पुन्हा तपासणे आवश्यक.
+- Seller: actual shop GPS capture + Firestore persistence बाकी/verify.
+- Buyer: #ZatPat entry-time current GPS capture and reuse बाकी/verify.
+- 10 km Geohash-based Seller/Product discovery बाकी.
+- Global Shopping unrestricted discovery कायम ठेवणे.
+- Google Maps Directions external link only; Maps API integration नाही.
+- Existing Rider/Delivery/Cargo Stand Location and radius workflow मध्ये बदल करू नये.
