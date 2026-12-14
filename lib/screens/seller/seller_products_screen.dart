@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import '../../constants/app_colors.dart';
 import '../../data/product_database.dart';
 import '../../models/product_model.dart';
+import '../../services/product_service.dart';
 import 'add_product_screen.dart';
 import 'edit_product_screen.dart';
 import 'stock_management_screen.dart';
@@ -16,8 +19,8 @@ class _SellerProductsScreenState extends State<SellerProductsScreen> {
   String _search = '';
   String _filter = 'सर्व';
 
-  List<ProductModel> get _filtered {
-    return ProductDatabase.products.where((p) {
+  List<ProductModel> _filteredFrom(List<ProductModel> sourceProducts) {
+    return sourceProducts.where((p) {
       final matchSearch = _search.isEmpty ||
           p.name.toLowerCase().contains(_search.toLowerCase()) ||
           p.keywords.toLowerCase().contains(_search.toLowerCase());
@@ -70,9 +73,62 @@ class _SellerProductsScreenState extends State<SellerProductsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final products = _filtered;
-    final activeCount = ProductDatabase.products.where((p) => p.isActive).length;
-    final totalCount = ProductDatabase.products.length;
+    final currentUser = FirebaseAuth.instance.currentUser;
+
+    // Firebase Login असल्यास फक्त त्या Seller चे Firestore Products दाखवा.
+    if (currentUser != null) {
+      return StreamBuilder<QuerySnapshot>(
+        stream: ProductService().getSellerProducts(currentUser.uid),
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting &&
+              !snapshot.hasData) {
+            return const Scaffold(
+              body: Center(child: CircularProgressIndicator()),
+            );
+          }
+
+          if (snapshot.hasError) {
+            return Scaffold(
+              appBar: AppBar(
+                backgroundColor: AppColors.primaryBlue,
+                title: const Text(
+                  'माझे Products',
+                  style: TextStyle(color: Colors.white),
+                ),
+              ),
+              body: Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(20),
+                  child: Text(
+                    'Products लोड झाले नाहीत. कृपया पुन्हा प्रयत्न करा.\\n${snapshot.error}',
+                    textAlign: TextAlign.center,
+                  ),
+                ),
+              ),
+            );
+          }
+
+          final firestoreProducts = snapshot.data?.docs.map((doc) {
+                return ProductModel.fromMap(
+                  doc.data() as Map<String, dynamic>,
+                  doc.id,
+                );
+              }).toList() ??
+              <ProductModel>[];
+
+          return _buildProductsScreen(firestoreProducts);
+        },
+      );
+    }
+
+    // Demo Login असल्यास जुनी Local Demo List वापरा.
+    return _buildProductsScreen(ProductDatabase.products);
+  }
+
+  Widget _buildProductsScreen(List<ProductModel> sourceProducts) {
+    final products = _filteredFrom(sourceProducts);
+    final activeCount = sourceProducts.where((p) => p.isActive).length;
+    final totalCount = sourceProducts.length;
 
     return Scaffold(
       backgroundColor: const Color(0xFFF5F7FA),
@@ -108,7 +164,7 @@ class _SellerProductsScreenState extends State<SellerProductsScreen> {
               const SizedBox(width: 12),
               _statChip(Icons.check_circle_outline, '$activeCount Active', Colors.greenAccent),
               const SizedBox(width: 12),
-              _statChip(Icons.warning_amber_outlined, '${ProductDatabase.products.where((p) => p.stock <= 0).length} संपले', Colors.orangeAccent),
+              _statChip(Icons.warning_amber_outlined, '${sourceProducts.where((p) => p.stock <= 0).length} संपले', Colors.orangeAccent),
             ]),
           ),
 
