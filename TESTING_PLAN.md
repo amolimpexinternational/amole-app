@@ -179,3 +179,37 @@
 
 ## १६. Testing पूर्ण होण्याची अट
 सर्व Critical flows Pass; data leak/account mix-up/wrong order amount/unauthorized action नाही; Fail/Blocked issues नोंदवलेले व retest केलेले; Amol ने पूर्ण workflow प्रत्यक्ष तपासून अंतिम OK दिलेला. त्यानंतरच Production readiness/rollout चा निर्णय.
+
+## 17. FINAL ORDER COMPLETION AND REFERRAL REWARD TESTS
+
+### Global Shopping / Mom's Miracle
+- [ ] Delivery झाल्याची तारीख/time नोंदवली जाते.
+- [ ] Delivery नंतर 7 दिवस पूर्ण होण्यापूर्वी Order Completed होत नाही आणि Referral Points credit होत नाहीत.
+- [ ] 7 दिवस पूर्ण झाले व Return नाही, तर Order Completed होते.
+- [ ] Mom's Miracle मध्ये हाच Global Shopping नियम लागू होतो.
+- [ ] Return नोंदल्यास Order Completed/Reward credit होत नाही.
+
+### #ZatPat / Kirana Mart
+- [ ] Payment success verify नसल्यास Order Completed होत नाही.
+- [ ] वस्तू प्रत्यक्ष मिळाल्याचा Delivery Boy OTP verify होईपर्यंत Order Completed होत नाही.
+- [ ] Payment success + Delivery OTP verification दोन्ही झाल्यावर Order Completed होते.
+- [ ] Kirana Mart मध्ये हाच #ZatPat नियम लागू होतो.
+- [ ] चुकीचा OTP, duplicate OTP submission किंवा failed payment मुळे completion/reward duplicate किंवा चुकीने होत नाही.
+
+### Direct in-store QR Code Payment
+- [ ] दुकानाचा QR scan करून Amole मधून Payment initiation केल्यानेच व्यवहार Completed होत नाही.
+- [ ] Payment success server/provider कडून verify झाल्यावरच व्यवहार Completed होतो.
+- [ ] Failed/pending payment वर Referral Reward Points नाहीत.
+
+### Cargo Service / Rider Service
+- [ ] Payment success verify नसल्यास completion/reward नाही.
+- [ ] प्रत्यक्ष service/delivery पूर्ण होऊन लागू OTP verification होईपर्यंत Order Completed होत नाही.
+- [ ] Payment success + आवश्यक OTP verification पूर्ण झाल्यावरच Order Completed होते.
+
+### Referral Reward ledger — सर्व सेवा
+- [ ] प्रत्येक सेवा-नियमांनुसार Order/transaction Completed झाल्यानंतरच पात्र Buyer Referrer ला Points credit होतात.
+- [ ] Seller/Franchise/CP/Admin Referrer साठी attribution असले तरी Referral Reward Points credit होत नाहीत.
+- [ ] एकाच Order/transaction ID साठी reward एकदाच credit होतो; duplicate webhook/event retry तपासा.
+- [ ] Failed, cancelled किंवा incomplete व्यवहारावर Points credit होत नाहीत.
+- [ ] Return/refund नंतर reward reversal बाबत Amol ची स्वतंत्र policy मिळेपर्यंत test result Blocked/Decision Pending म्हणून नोंदवा.
+
