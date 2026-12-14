@@ -1,0 +1,88 @@
+# AMOLE APP — STAGE 3 MASTER IMPLEMENTATION PLAN
+
+Repository: amolimpexinternational/amole-app | Branch: main
+
+हा implementation plan आहे; यातील कोणतेही काम पूर्ण/production-ready असल्याचा दावा नाही. प्रत्येक बदलापूर्वी existing code तपासा, Amol ला मराठीत समजवा आणि स्पष्ट OK नंतरच बदल करा.
+
+## 1. Business hierarchy
+- Roles: Buyer, Seller, Franchise, Channel Partner (CP), Admin. Promoter हा Buyer चा mini-seller/promoter प्रकार.
+- Hierarchy: Admin → CP → Franchise → Pincode → Buyer/Seller.
+- प्रत्येक Buyer आणि Seller स्वतःच्या Pincode शी जोडलेला.
+- प्रत्येक Pincode ला सामान्य स्थितीत एक Franchise आणि एक CP mapping.
+- एका Franchise कडे किमान १ व कमाल ५ Pincode.
+- एका District मध्ये CP-1 ते CP-5 असे १ ते ५ CP allocation slots.
+- प्रत्येक CP कडे किमान १ व कमाल २०० Franchise. CP कोणत्या Franchise सांभाळेल हे Admin ठरवतो.
+- Pincode ला Franchise नसेल/Franchise OFF असेल तर Buyer/Seller operations Admin अंतर्गत सुरू राहतात. District ला CP नसेल/CP OFF असेल तर active Franchise Admin अंतर्गत चालतात. CP OFF मुळे Franchise OFF होत नाही; Franchise OFF मुळे Buyer/Seller बंद होत नाहीत.
+- Mapping बदलल्याने permanent IDs, referral attribution, orders, transactions किंवा reward history बदलत नाही.
+
+## 2. Permanent IDs and referral
+- Buyer, Seller, Franchise, CP आणि Admin यांना स्वतंत्र permanent Public Unique ID. उदाहरण: AM-BYR-000001, AM-SEL-000001, AM-FRN-000001, AM-CP-000001, AM-ADM-000001.
+- Firebase Auth UID हा authentication identity; Public ID हा user-facing identifier. दोन्ही वेगळे.
+- ID secure backend मधून atomic/transactional पद्धतीने generate करायचा; client counter वापरायचा नाही. Pincode/District/CP slot हे ID मध्ये embed करू नयेत.
+- Referral देणारा Buyer, Seller, Franchise, CP किंवा Admin असू शकतो; परंतु Referral Reward Points फक्त Buyer referrer ला.
+- X Buyer ने Y नवीन Buyer ला referral link/code ने जोडल्यास Y च्या प्रत्येक पात्र खरेदीवर X ला Referral Reward Points.
+- Seller/Franchise/CP/Admin ने refer केलेल्या नवीन Buyer चे attribution ठेवता येईल, पण त्या non-Buyer referrer ला Referral Reward Points नाहीत.
+- Referral attribution registration वेळी validate करून immutable ठेवायचे. नंतर Pincode/Franchise/CP mapping बदलल्याने referral owner बदलू नये.
+- Duplicate/pre-existing mobile आणि self-referral reward पात्र नाहीत. प्रत्येक पात्र खरेदीचा स्वतंत्र audit ledger; duplicate callbacks मुळे दुहेरी credit नको.
+- Cancel/return/refund झालेल्या orders च्या reward reversal/timing ची policy implementation पूर्वी Amol कडून निश्चित करायची. Existing Referral 0.25% rate बदललेला नाही; लागू करण्यापूर्वी calculation verify करायचे.
+
+## 3. Growth targets
+१ CP → १० Franchise. प्रत्येक Franchise → १,००० Seller + ५,००० Buyer. प्रत्येक Seller किमान १० Products.
+
+| Target | CP | Franchise | Seller | Buyer | Minimum products |
+|---|---:|---:|---:|---:|---:|
+| 1 CP | 1 | 10 | 10,000 | 50,000 | 100,000 |
+| 6 months | 10 | 100 | 100,000 | 500,000 | 1,000,000 |
+| 12 months | 36 | 360 | 360,000 | 1,800,000 | 3,600,000 |
+
+हे planning targets आहेत; load/performance testing आवश्यक.
+
+## 4. Confirmed technology and cost limits
+- Authentication: Firebase Authentication.
+- Database: Cloud Firestore.
+- Images/files: Cloudflare R2 only. Firebase Storage वापरायचे/Enable करायचे नाही.
+- Notifications: Firebase Cloud Messaging.
+- Payments: Cashfree.
+- Maps: Mapbox. Location: Tracelet.
+- Firebase Spark plan वरच राहायचे; Amol ची स्वतंत्र परवानगी नसताना Blaze upgrade किंवा paid service सुरू करू नये.
+- Firebase Functions production deployment ला billing लागू होऊ शकते. Cloudflare Workers किंवा अन्य backend पर्याय तपासता येतील; अंतिम निवड Amol च्या मंजुरीनंतर.
+- R2 secret/access keys Flutter app मध्ये कधीही ठेवू नयेत; secure backend मधून authenticated upload.
+- Production OTP provider, SMS rates, DLT registration आणि recurring costs आधी स्पष्ट करून मंजुरी घ्यावी.
+
+## 5. Existing implementation — verify before building on it
+- Firebase project amole-app Spark plan; Android Firebase config आणि Firebase.initializeApp यांची नोंद आहे.
+- AuthService, Phone Auth, OTP आणि role save code उपलब्ध; production security/complete flow verify करणे बाकी.
+- Splash auto-login/session handling आणि test shortcuts production मध्ये निष्क्रिय करण्याची तपासणी बाकी.
+- ProductModel/ProductService उपलब्ध. add_product_screen मध्ये authenticated user असल्यास Firestore save, demo shortcut असल्यास local demo save जोडले आहे.
+- seller_products_screen Firestore read/list पूर्ण आहे असे गृहीत धरू नये.
+- Firestore database अस्तित्व/region Console मधून पुन्हा verify करायचे; जुन्या नोंदी आणि अलीकडील screenshot मध्ये विसंगती आहे.
+- Firestore Security Rules production-ready समजू नयेत.
+- Cloudflare R2 bucket/upload, Cashfree, Mapbox, Tracelet, Shiprocket production integrations बाकी.
+
+## 6. Implementation order and approval gates
+1. TESTING_PLAN.md नुसार सुमारे २५ लोकांसह पूर्ण Demo/Test E2E testing; १०–२० real OTP devices, उर्वरित Firebase test numbers. Payments sandbox/simulated only.
+2. Critical bugs दुरुस्त करून Amol ची मंजुरी.
+3. Authentication, OTP, session, logout, auto-login, role access आणि duplicate registration.
+4. Permanent Public IDs, referral attribution/reward ledger, Pincode–Franchise–CP assignment आणि Admin fallback.
+5. Firestore schema review, indexes, ownership आणि default-deny Security Rules.
+6. Seller product create/edit/list आणि Buyer discovery; pagination व stock/price validation.
+7. Secure Cloudflare R2 image/file upload.
+8. Cart, checkout, order groups, order status, cancel/return/refund.
+9. Cashfree sandbox, server-side payment verification आणि idempotent webhook.
+10. Wallet, commission, settlement, referral rewards, ads, FCM आणि other modules.
+11. Security, performance, backup, load testing आणि limited rollout.
+
+## 7. Suggested Firestore domains (design first; do not blindly create)
+users, buyers, sellers, franchises, channel_partners, districts, pincodes, assignments, products, inventory, carts, orders, order_items, payment_attempts, wallets, transactions, commissions, settlements, referrals, reward_ledger, ads, offers, notifications, audit_logs, counters/configuration. Existing collections/schema तपासून मगच final करायचे. Sensitive writes server-side; role/ownership Security Rules मध्ये enforce.
+
+## 8. Referral testing and backend requirements
+- Buyer referrer → new Buyer: each eligible purchase creates one reward entry to referring Buyer.
+- Seller/Franchise/CP/Admin referrer → new Buyer: attribution may be stored, but no Referral Reward Points to non-Buyer.
+- Referral owner immutable; duplicate mobile/self-referral blocked; duplicate event idempotent.
+- Reward calculation rate, qualifying order state and return/refund reversal finalized with Amol before implementation.
+
+## 9. Working protocol
+Existing file/code तपासा; बदलापूर्वी file व कारण मराठीत सांगा; OK मिळाल्यावरच बदल; unrelated code/login flow disturb करू नका; flutter analyze errors 0; user test/OK नंतरच task पूर्ण. प्रत्येक milestone नंतर PROJECT_STATUS.md update.
+
+## 10. Decisions still requiring Amol
+Production OTP provider/DLT; Spark-compatible secure backend; Cloudflare Worker hosting; Firestore final schema/database status; reward timing on returns/refunds; R2 bucket/domain/cost; Cashfree production settings; paid service and production rollout approvals.
