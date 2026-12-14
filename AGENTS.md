@@ -648,3 +648,16 @@ Referral चे दोन स्वतंत्र प्रकार आहे�
 6. एका वेळी एकच बदल करावा. Amol ने दिलेली संपूर्ण File तपासूनच पूर्ण Updated File द्यावी.
 7. या विभागातील नियमांबाबत शंका किंवा परस्परविरोध आढळल्यास स्वतःहून निर्णय न घेता Amol ला विचारावे.
 
+
+
+## १७.६ FINAL REFERRAL RULE — AMOL CONFIRMED (१४ DECEMBER २०२६)
+हा नियम Section १६.६ मधील Referral नियमांवर प्राधान्याने लागू होईल:
+- Referral देणारा (Referrer) Buyer, Seller, Franchise, CP किंवा Admin असू शकतो.
+- मात्र Referral Reward Points मिळण्याचा अधिकार फक्त Referrer म्हणून असलेल्या Buyer ला आहे. Seller, Franchise, CP आणि Admin यांना Referral Reward Points कधीही मिळणार नाहीत.
+- उदाहरण: X हा Buyer स्वतःची Referral Link/Code Y या नवीन Buyer ला देतो. Y ने केलेल्या प्रत्येक पात्र खरेदीवर X Buyer ला Referral Reward Points मिळतील.
+- Seller/Franchise/CP/Admin ने Link/Code share करून नवीन Buyer जोडला तरी attribution नोंदवता येईल; पण त्या non-Buyer referrer ला कोणतेही Referral Reward Points मिळणार नाहीत.
+- Referral attribution नवीन Buyer च्या registration वेळी validate करून कायमचा/immutable ठेवायचा. पुढे Buyer/Seller चा Pincode, Franchise किंवा CP mapping बदलला तरी referral owner बदलणार नाही.
+- Duplicate/pre-existing mobile किंवा self-referral ला नवीन referral reward देऊ नये. Reward ledger मध्ये प्रत्येक पात्र खरेदीचा स्वतंत्र, auditable entry ठेवावा; duplicate order/payment callbacks मुळे दुहेरी reward नको.
+- Reward फक्त पात्र खरेदीवर द्यायचा; cancelled/refunded/returned orders बाबत reward reversal/eligibility चे अचूक timing Finance/Reward implementation आधी Amol कडून निश्चित करायचे.
+- आधीच्या business rule मधील Referral 0.25% दराचा संदर्भ कायम आहे; तो प्रत्येक खरेदीच्या reward calculation मध्ये वापरण्यापूर्वी commission/reward ledger शी जुळवून तपासायचा. दर बदलल्याचे Amol ने सांगितलेले नाही.
+- Referral Code/Link हा Public Unique ID पेक्षा वेगळा secure token असू शकतो; user ID आणि referral attribution वेगळे fields/records म्हणून ठेवायचे.
