@@ -86,3 +86,16 @@ Existing file/code तपासा; बदलापूर्वी file व क�
 
 ## 10. Decisions still requiring Amol
 Production OTP provider/DLT; Spark-compatible secure backend; Cloudflare Worker hosting; Firestore final schema/database status; reward timing on returns/refunds; R2 bucket/domain/cost; Cashfree production settings; paid service and production rollout approvals.
+
+
+## 11. FINAL REFERRAL POLICY — AMOL CONFIRMED
+ही policy इतर जुन्या/सामान्य referral वर्णनांपेक्षा प्राधान्याने लागू:
+- Referrer role Buyer, Seller, Franchise, CP किंवा Admin असू शकतो.
+- Referral Reward Points फक्त Buyer Referrer ला मिळतात. Seller, Franchise, CP आणि Admin यांना Referral Reward Points मिळत नाहीत.
+- उदाहरण: X हा Buyer, Y या नवीन Buyer ला स्वतःच्या Referral Link/Code ने जोडतो. Y ने केलेल्या प्रत्येक पात्र खरेदीवर X Buyer ला Referral Reward Points मिळतात.
+- Non-Buyer referrer ने नवीन Buyer जोडल्यास attribution/reporting ठेवता येईल; पण त्याला reward मिळत नाही.
+- Referral attribution registration वेळी validate करून immutable ठेवायचे. Pincode, Franchise किंवा CP mapping बदलल्याने referral owner बदलत नाही.
+- Duplicate/pre-existing mobile, self-referral आणि duplicate order/payment events वर duplicate reward नाही.
+- प्रत्येक पात्र खरेदीचा स्वतंत्र audit ledger entry.
+- Cancel/return/refund नंतर reward reverse करायचा का आणि केव्हा, याची अंतिम policy implementation आधी Amol कडून घ्यायची.
+- आधीच्या business rules मधील Referral 0.25% दराचा संदर्भ बदललेला नाही; actual calculation/qualifying purchase state implementation पूर्वी verify करायचा.
