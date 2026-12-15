@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../constants/app_colors.dart';
 import '../../data/buyer_shopping_data.dart';
-import '../../data/product_database.dart';
+import '../../services/product_service.dart';
 import '../../models/product_model.dart';
 import '../../widgets/offers_slider_widget.dart';
 import 'cart_screen.dart';
@@ -27,6 +27,7 @@ class _GlobalShoppingHomeScreenState
   final TextEditingController _searchController = TextEditingController();
 
   final String _searchQuery = '';
+  late final _productsStream = ProductService().getProducts();
   String _selectedCategory = 'सर्व';
 
   final List<Map<String, dynamic>> _categories = [
@@ -59,8 +60,8 @@ class _GlobalShoppingHomeScreenState
     super.dispose();
   }
 
-  List<ProductModel> get _products {
-    var list = ProductDatabase.products
+  List<ProductModel> _filterProducts(List<ProductModel> products) {
+    var list = products
         .where((product) => product.isActive && product.stock > 0)
         .toList();
 
@@ -611,7 +612,6 @@ class _GlobalShoppingHomeScreenState
 
   @override
   Widget build(BuildContext context) {
-    final products = _products;
     final media = MediaQuery.of(context);
     final screenH = media.size.height - media.padding.top - media.padding.bottom;
     final cardW = (media.size.width - 32 - 12) / 2;
@@ -620,52 +620,82 @@ class _GlobalShoppingHomeScreenState
 
     return Scaffold(
       body: SafeArea(
-        child: CustomScrollView(
-          slivers: [
-            SliverToBoxAdapter(
-              child: Column(
-                children: [
-                  _buildTopHeader(),
-                  const SizedBox(height: 8),
-                  _buildCategoryBar(),
-                  const SizedBox(height: 8),
-                  const OffersSliderWidget(),
-                  const SizedBox(height: 8),
-                ],
-              ),
-            ),
-            if (products.isEmpty)
-              const SliverToBoxAdapter(
-                child: SizedBox(
-                  height: 250,
-                  child: Center(
-                    child: Text(
-                      'या शोधासाठी कोणतेही उत्पादन सापडले नाही.',
-                      style: TextStyle(color: AppColors.textLight),
+        child: StreamBuilder(
+          stream: _productsStream,
+          builder: (context, snapshot) {
+            if (snapshot.hasError) {
+              return const Center(
+                child: Text(
+                  'उत्पादने आणताना अडचण आली. कृपया पुन्हा प्रयत्न करा.',
+                  style: TextStyle(color: AppColors.textLight),
+                  textAlign: TextAlign.center,
+                ),
+              );
+            }
+
+            if (snapshot.connectionState == ConnectionState.waiting &&
+                !snapshot.hasData) {
+              return const Center(child: CircularProgressIndicator());
+            }
+
+            final firestoreProducts = snapshot.data?.docs
+                    .map(
+                      (doc) => ProductModel.fromMap(
+                        Map<String, dynamic>.from(doc.data() as Map),
+                        doc.id,
+                      ),
+                    )
+                    .toList() ??
+                <ProductModel>[];
+            final products = _filterProducts(firestoreProducts);
+
+            return CustomScrollView(
+              slivers: [
+                SliverToBoxAdapter(
+                  child: Column(
+                    children: [
+                      _buildTopHeader(),
+                      const SizedBox(height: 8),
+                      _buildCategoryBar(),
+                      const SizedBox(height: 8),
+                      const OffersSliderWidget(),
+                      const SizedBox(height: 8),
+                    ],
+                  ),
+                ),
+                if (products.isEmpty)
+                  const SliverToBoxAdapter(
+                    child: SizedBox(
+                      height: 250,
+                      child: Center(
+                        child: Text(
+                          'या शोधासाठी कोणतेही उत्पादन सापडले नाही.',
+                          style: TextStyle(color: AppColors.textLight),
+                        ),
+                      ),
+                    ),
+                  )
+                else
+                  SliverPadding(
+                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 20),
+                    sliver: SliverGrid(
+                      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                        crossAxisCount: 2,
+                        crossAxisSpacing: 12,
+                        mainAxisSpacing: 12,
+                        childAspectRatio: ratio,
+                      ),
+                      delegate: SliverChildBuilderDelegate(
+                        (context, index) {
+                          return _buildProductCard(products[index]);
+                        },
+                        childCount: products.length,
+                      ),
                     ),
                   ),
-                ),
-              )
-            else
-              SliverPadding(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 20),
-                sliver: SliverGrid(
-                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 2,
-                    crossAxisSpacing: 12,
-                    mainAxisSpacing: 12,
-                    childAspectRatio: ratio,
-                  ),
-                  delegate: SliverChildBuilderDelegate(
-                    (context, index) {
-                      return _buildProductCard(
-                        products[index % products.length],
-                      );
-                    },
-                  ),
-                ),
-              ),
-          ],
+              ],
+            );
+          },
         ),
       ),
     );
