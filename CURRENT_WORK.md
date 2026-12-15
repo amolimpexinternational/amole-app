@@ -100,3 +100,55 @@
 - या फाइलच्या जुन्या Next Steps विभागात Mapbox/Tracelet आणि इतर integrations नमूद आहेत. नवीन पुष्टी केलेल्या निर्णयानुसार Buyer local discovery साठी Google Maps Platform / Maps API वापरायचे नाही; directions साठी सामान्य external URL पुरेसा आहे.
 - Cloudflare R2 हेच नियोजित media storage आहे; Firebase Storage वापरायचे नाही.
 - Firebase Spark plan कायम ठेवायचा; Firebase Blaze upgrade वापरकर्त्याच्या स्वतंत्र स्पष्ट परवानगीशिवाय करायचा नाही.
+
+---
+
+## ६. अद्ययावत स्थिती — १६ डिसेंबर २०२६ (सर्वात नवीन नोंद)
+
+ही नोंद या फाइलमधील जुन्या Next Steps पेक्षा नवीन आणि प्राधान्याची आहे.
+
+### A. पूर्ण झालेले / प्रत्यक्ष तपासलेले
+- Android Release APK यशस्वीपणे build झाली.
+- Seller test login वापरून Add Product मधून फोटो निवडणे, Crop, preview आणि Save action फोनवर तपासले; वापरकर्त्याने यशस्वी असल्याचे कळवले.
+- flutter_image_compress 2.5.1 जोडले; crop flow मध्ये आधीपासून असलेले image_cropper वापरले.
+- फोटो मर्यादा: मूळ फोटो max 5 MB; compression target 200 KB; hard max 500 KB; main photo + जास्तीत जास्त 4 अतिरिक्त फोटो.
+- फोटो सध्या device temporary directory मध्येच आहे. R2 upload किंवा permanent CDN URL अजून नाही.
+- flutter analyze 2>&1 | grep "error •" | head -20 याचा output रिकामा होता. पूर्ण analyzer summary/exit code स्वतंत्रपणे तपासलेला नाही.
+- Cloudflare R2 सुरू करून amole-products bucket तयार: APAC, Standard, Private/Public Access Disabled. Public Development URL बंद; Custom Domain आणि CORS अजून configure नाहीत.
+- Cloudflare Workers मध्ये amole-upload-api Hello World template तयार करण्याच्या टप्प्यावर आहे; Worker अजून Deploy नाही. R2 binding/upload code नाही.
+- स्वतंत्र R2 API Token तयार केलेला नाही. Bucket Binding वापरण्याचा मार्ग विचाराधीन.
+- Firestore Console मध्ये वापरकर्त्याने पुष्टी केलेली एकमेव Collection users आहे. एका document मध्ये createdAt, phone, role=buyer, uid fields आहेत. products/sellers/orders collections नाहीत.
+- Seller Save action UI मधून यशस्वी झाला; परंतु Firestore मध्ये Product document तयार/जतन झाला आहे याची खात्री नाही. स्वतंत्र verification बाकी.
+
+### B. Firestore Rules ची सध्याची स्थिती — १६ डिसेंबर
+वापरकर्त्याने Console मधील पूर्ण Rules दिले. सध्याची मुख्य अट:
+
+    match /{document=**} {
+      allow read, write: if request.time < timestamp.date(2027, 1, 13);
+    }
+
+- 13 जानेवारी 2027 पूर्वी सर्व Firestore paths साठी सर्वांना read/write परवानगी आहे; authentication, role किंवा ownership तपासणी नाही.
+- हे Production साठी असुरक्षित temporary test rules आहेत. Rules अजून बदललेले नाहीत.
+- Firestore मधील client-editable users/{uid}.role हा field एकटाच Worker authorization साठी trusted source मानू नये.
+
+### C. सध्या सुरू असलेले काम
+- Firebase Auth ID Token ची server-side verification आणि trusted Seller role/ownership ठरवण्याची रचना तपासणे.
+- Firestore Rules, Users schema आणि Cloudflare Worker upload architecture चे सुरक्षा परीक्षण.
+- Seller ने Save केलेला Product Firestore मध्ये प्रत्यक्ष जातो का आणि Buyer screen ला का दिसत नाही हे तपासणे.
+- R2 bucket Private ठेवणे; सुरक्षित upload आणि CDN/custom domain तयार होईपर्यंत public access सुरू करू नये.
+
+### D. पुढील कामाचा क्रम
+1. Current branch मधील ProductService, ProductModel, Seller Add Product आणि Seller Products screen पुन्हा inspect करून Firestore write/read समजून घ्या.
+2. products collection नसल्याने Seller Save action चा वास्तविक परिणाम शोधा; demo/local save आणि Firestore save वेगळे ओळखा.
+3. आधी मंजूर Global Shopping integration करा: lib/screens/buyer/global_shopping_home_screen.dart आणि आवश्यक असल्यास lib/services/product_service.dart. Cart, Product Detail आणि demo fallback न मोडता Buyer ला Firestore products दाखवा. प्रत्येक code edit आधी Marathi explanation आणि स्पष्ट OK घ्या.
+4. Seller → Firestore Product → Buyer Global Shopping end-to-end test करा.
+5. Firestore schema/ownership आणि default-deny Security Rules design करा; production आधी लागू करा.
+6. Firebase ID Token + trusted Seller authorization नंतरच Worker upload endpoint, R2 Bucket Binding, MIME/size validation आणि CDN domain करा.
+7. त्यानंतर Cart/Orders, payment sandbox व इतर Stage 3 modules.
+
+### E. R2, खर्च आणि AI साठी सूचना
+- Firebase Spark plan कायम ठेवायचा; Blaze किंवा Firebase Storage साठी स्वतंत्र स्पष्ट मंजुरी आवश्यक.
+- Flutter App मध्ये R2 secret/API token ठेवायचा नाही. Bucket Private ठेवायचा. Worker Paid किंवा इतर paid feature साठी मंजुरी आवश्यक.
+- amole.in domain खरेदी झाले आहे; DNS/custom domain/CDN अजून configure नाही. Nameserver/DNS बदलण्यापूर्वी plan समजावून परवानगी घ्या.
+- आधी AGENTS.md, CURRENT_WORK.md, PROJECT_STATUS.md, STAGE_3_FULL_PROMPT.md आणि TESTING_PLAN.md वाचा. १६ डिसेंबरची नोंद जुन्या backend-pending/R2-not-created नोंदींपेक्षा नवीन आहे.
+- Codespaces/GitHub free usage जपा; Codespace फक्त Flutter analyze/build/device testing साठी. Login/OTP/logout flow विनाकारण बदलू नका.
