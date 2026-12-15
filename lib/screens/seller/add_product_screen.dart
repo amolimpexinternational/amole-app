@@ -509,9 +509,6 @@ class _AddProductScreenState extends State<AddProductScreen> {
             ),
           ),
 
-          // ✅ Category नुसार Dynamic Fields
-          _buildCategorySpecs(),
-
           _sectionTitle('फोटो'),
           Center(
             child: GestureDetector(
