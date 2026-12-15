@@ -22,6 +22,16 @@ class _AddProductScreenState extends State<AddProductScreen> {
   final _stockCtrl = TextEditingController();
   final _descCtrl = TextEditingController();
   final _keywordsCtrl = TextEditingController();
+  final _brandCtrl = TextEditingController();
+  final _weightCtrl = TextEditingController();
+  final _shippingWeightCtrl = TextEditingController();
+  final _lengthCtrl = TextEditingController();
+  final _widthCtrl = TextEditingController();
+  final _heightCtrl = TextEditingController();
+  final Map<String, TextEditingController> _attributeControllers = {};
+
+  String _weightUnit = 'g';
+  String _dimensionUnit = 'cm';
 
   String _category = 'GR';
   bool _promoterAdd = false;
@@ -35,31 +45,38 @@ class _AddProductScreenState extends State<AddProductScreen> {
 
   // Category नुसार कोणती fields दाखवायची
   final Map<String, List<String>> _categoryFields = {
-    'GR': ['वजन', 'एक्सपायरी', 'ब्रँड'],
-    'FV': ['वजन', 'ताजेपणा', 'उत्पत्ती'],
-    'DA': ['वजन', 'एक्सपायरी', 'ब्रँड'],
-    'BK': ['वजन', 'एक्सपायरी', 'प्रकार'],
+    'GR': ['पॅकिंग प्रकार', 'पॅकमधील प्रमाण', 'एक्सपायरी तारीख', 'शाकाहारी/मांसाहारी'],
+    'FV': ['ताजेपणा', 'उत्पत्ती ठिकाण', 'ऑर्गेनिक आहे का?'],
+    'DA': ['उत्पादन प्रकार', 'फॅट प्रमाण', 'एक्सपायरी तारीख'],
+    'BK': ['बेकरी प्रकार', 'पॅकमधील प्रमाण', 'एक्सपायरी तारीख'],
     'RS': ['प्रकार', 'व्हेज/नॉनव्हेज', 'प्रमाण'],
-    'MD': ['ब्रँड', 'एक्सपायरी', 'प्रकार'],
-    'EL': ['ब्रँड', 'वॉरंटी', 'मॉडेल', 'रंग'],
-    'CF': ['साईज', 'रंग', 'मटेरियल', 'ब्रँड'],
-    'JW': ['मटेरियल', 'वजन', 'डिझाईन'],
-    'BP': ['ब्रँड', 'प्रकार', 'एक्सपायरी'],
-    'ED': ['प्रकार', 'स्तर'],
-    'AU': ['ब्रँड', 'मॉडेल', 'वर्ष'],
-    'CH': ['प्रकार', 'गुणवत्ता', 'प्रमाण'],
-    'AG': ['प्रकार', 'प्रमाण', 'हंगाम'],
-    'FS': ['प्रकार', 'कालावधी'],
-    'HS': ['प्रकार', 'कालावधी'],
-    'KD': ['वयोगट', 'ब्रँड', 'साईज'],
+    'MD': ['औषध/उत्पादन प्रकार', 'एक्सपायरी तारीख', 'प्रमाण'],
+    'EL': ['मॉडेल नंबर', 'वॉरंटी', 'रंग', 'Power/Capacity', 'Connectivity'],
+    'CF': ['साईज', 'रंग', 'फॅब्रिक/मटेरियल', 'लिंग', 'Fit/Pattern'],
+    'JW': ['मटेरियल', 'डिझाईन', 'धातूचा प्रकार', 'रत्न/स्टोन'],
+    'BP': ['ब्युटी प्रकार', 'त्वचा/केस प्रकार', 'प्रमाण', 'एक्सपायरी तारीख'],
+    'ED': ['प्रकार', 'शिक्षण स्तर', 'भाषा', 'कालावधी'],
+    'AU': ['वाहन प्रकार', 'मॉडेल', 'वर्ष', 'इंधन प्रकार'],
+    'CH': ['प्रकार', 'गुणवत्ता', 'प्रमाण', 'वापर'],
+    'AG': ['प्रकार', 'प्रमाण', 'हंगाम', 'बियाणे/पीक प्रकार'],
+    'FS': ['प्रकार', 'कालावधी', 'सेवेचा तपशील'],
+    'HS': ['सेवेचा प्रकार', 'सेवा क्षेत्र', 'कालावधी'],
+    'KD': ['वयोगट', 'साईज', 'मटेरियल'],
     'OT': ['प्रकार', 'तपशील'],
+    'FW': ['Shoe Size', 'रंग', 'मटेरियल', 'लिंग', 'Sole Type'],
+    'HK': ['उत्पादन प्रकार', 'मटेरियल', 'क्षमता', 'वापरण्याची काळजी'],
+    'FU': ['Furniture प्रकार', 'मटेरियल', 'रंग', 'Assembly आवश्यक आहे का?', 'Room Type'],
+    'TY': ['वयोगट', 'मटेरियल', 'खेळण्याचा प्रकार', 'Safety सूचना'],
+    'AA': ['वाहन कंपनी', 'वाहन मॉडेल', 'Compatible Year', 'Part/Accessory Type'],
   };
 
   final Map<String, String> _catNames = {
     'GR':'किराणा','FV':'फळे व भाजीपाला','DA':'दुग्धजन्य','BK':'बेकरी',
     'RS':'हॉटेल/रेस्टराँ','MD':'मेडिकल','EL':'इलेक्ट्रॉनिक्स','CF':'कपडे',
     'JW':'दागिने','BP':'ब्युटी','ED':'शिक्षण','AU':'वाहन','CH':'बांधकाम',
-    'AG':'शेती','FS':'आर्थिक','HS':'गृहसेवा','KD':'लहान मुले','OT':'इतर'
+    'AG':'शेती','FS':'आर्थिक','HS':'गृहसेवा','KD':'लहान मुले','OT':'इतर',
+    'FW':'फुटवेअर','HK':'होम & किचन','FU':'फर्निचर','TY':'खेळणी',
+    'AA':'ऑटोमोबाईल अॅक्सेसरीज'
   };
 
   // ✅ Photo categories
@@ -104,6 +121,11 @@ class _AddProductScreenState extends State<AddProductScreen> {
   void dispose() {
     _nameCtrl.dispose(); _mrpCtrl.dispose(); _discountCtrl.dispose();
     _stockCtrl.dispose(); _descCtrl.dispose(); _keywordsCtrl.dispose();
+    _brandCtrl.dispose(); _weightCtrl.dispose(); _shippingWeightCtrl.dispose();
+    _lengthCtrl.dispose(); _widthCtrl.dispose(); _heightCtrl.dispose();
+    for (final controller in _attributeControllers.values) {
+      controller.dispose();
+    }
     super.dispose();
   }
 
@@ -305,17 +327,11 @@ class _AddProductScreenState extends State<AddProductScreen> {
     setState(() => _isSaving = true);
 
     try {
-      // ✅ Specs description मध्ये जोड
-      String finalDesc = _descCtrl.text.trim();
-      final specs = _specValues[_category] ?? {};
-      if (specs.isNotEmpty) {
-        final specLines = specs.entries
-            .where((e) => e.value.trim().isNotEmpty)
-            .map((e) => '${e.key}: ${e.value}')
-            .join('\n');
-        if (specLines.isNotEmpty) {
-          finalDesc = finalDesc.isEmpty ? specLines : '$finalDesc\n\n$specLines';
-        }
+      // Category-specific माहिती Description मध्ये न मिसळता स्वतंत्र attributes मध्ये सेव्ह.
+      final Map<String, dynamic> attributes = {};
+      for (final field in _categoryFields[_category] ?? <String>[]) {
+        final value = _attributeController(_category, field).text.trim();
+        if (value.isNotEmpty) attributes[field] = value;
       }
 
       final currentUser = FirebaseAuth.instance.currentUser;
@@ -328,8 +344,17 @@ class _AddProductScreenState extends State<AddProductScreen> {
         discount: discount,
         stock: int.tryParse(_stockCtrl.text) ?? 0,
         category: _category,
-        description: finalDesc,
+        description: _descCtrl.text.trim(),
         keywords: _keywordsCtrl.text.trim(),
+        brand: _brandCtrl.text.trim(),
+        productWeight: double.tryParse(_weightCtrl.text.trim()) ?? 0,
+        weightUnit: _weightUnit,
+        shippingWeight: double.tryParse(_shippingWeightCtrl.text.trim()) ?? 0,
+        packageLength: double.tryParse(_lengthCtrl.text.trim()) ?? 0,
+        packageWidth: double.tryParse(_widthCtrl.text.trim()) ?? 0,
+        packageHeight: double.tryParse(_heightCtrl.text.trim()) ?? 0,
+        dimensionUnit: _dimensionUnit,
+        attributes: attributes,
         isActive: true,
         isReturnable: true,
         deliveryAvailable: false,
@@ -400,6 +425,14 @@ class _AddProductScreenState extends State<AddProductScreen> {
     ]),
   );
 
+  TextEditingController _attributeController(String category, String field) {
+    final key = '$category::$field';
+    return _attributeControllers.putIfAbsent(
+      key,
+      () => TextEditingController(text: _specValues[category]?[field] ?? ''),
+    );
+  }
+
   // ✅ Category नुसार dynamic fields
   Widget _buildCategorySpecs() {
     final fields = _categoryFields[_category] ?? [];
@@ -426,10 +459,9 @@ class _AddProductScreenState extends State<AddProductScreen> {
               return Padding(
                 padding: const EdgeInsets.only(bottom: 10),
                 child: TextField(
-                  controller: TextEditingController(text: categorySpecs[f])
-                    ..selection = TextSelection.collapsed(offset: categorySpecs[f]!.length),
+                  controller: _attributeController(_category, f),
                   onChanged: (v) {
-                    setState(() => categorySpecs[f] = v);
+                    categorySpecs[f] = v;
                   },
                   decoration: InputDecoration(
                     labelText: f,
@@ -543,10 +575,80 @@ class _AddProductScreenState extends State<AddProductScreen> {
             ),
           ],
 
-          _sectionTitle('Product माहिती'),
+          _sectionTitle('सर्व Product साठी आवश्यक माहिती'),
           _field('Product नाव *', _nameCtrl, hint: 'उदा: Organic Mango'),
+          _field('Brand / कंपनी (ऐच्छिक)', _brandCtrl, hint: 'उदा: Samsung, Tata, Amul'),
           _field('Description', _descCtrl, maxLines: 3, hint: 'Product बद्दल सांगा...'),
           _field('Search Keywords', _keywordsCtrl, hint: 'उदा: mango, आंबा, फळे'),
+
+          _sectionTitle('Product Weight'),
+          Row(
+            children: [
+              Expanded(
+                flex: 3,
+                child: _field('वजन (फक्त नंबर)', _weightCtrl, kb: const TextInputType.numberWithOptions(decimal: true), hint: 'उदा: 500'),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                flex: 2,
+                child: Padding(
+                  padding: const EdgeInsets.only(bottom: 14),
+                  child: DropdownButtonFormField<String>(
+                    initialValue: _weightUnit,
+                    decoration: InputDecoration(
+                      labelText: 'Unit',
+                      filled: true,
+                      fillColor: Colors.white,
+                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                    ),
+                    items: const [
+                      DropdownMenuItem(value: 'g', child: Text('Gram (g)')),
+                      DropdownMenuItem(value: 'kg', child: Text('Kilogram (kg)')),
+                    ],
+                    onChanged: (value) => setState(() => _weightUnit = value ?? 'g'),
+                  ),
+                ),
+              ),
+            ],
+          ),
+
+          _sectionTitle('Package Dimensions (Shipping साठी)'),
+          const Padding(
+            padding: EdgeInsets.only(bottom: 10),
+            child: Text(
+              'Product पाठवताना वापरल्या जाणाऱ्या पॅकेजची मापे भरा.',
+              style: TextStyle(fontSize: 12, color: AppColors.textLight),
+            ),
+          ),
+          Row(
+            children: [
+              Expanded(child: _field('Length', _lengthCtrl, kb: const TextInputType.numberWithOptions(decimal: true))),
+              const SizedBox(width: 8),
+              Expanded(child: _field('Width', _widthCtrl, kb: const TextInputType.numberWithOptions(decimal: true))),
+              const SizedBox(width: 8),
+              Expanded(child: _field('Height', _heightCtrl, kb: const TextInputType.numberWithOptions(decimal: true))),
+            ],
+          ),
+          Padding(
+            padding: const EdgeInsets.only(bottom: 14),
+            child: DropdownButtonFormField<String>(
+              initialValue: _dimensionUnit,
+              decoration: InputDecoration(
+                labelText: 'Dimensions Unit',
+                filled: true,
+                fillColor: Colors.white,
+                border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+              ),
+              items: const [
+                DropdownMenuItem(value: 'cm', child: Text('Centimeter (cm)')),
+                DropdownMenuItem(value: 'in', child: Text('Inch (in)')),
+              ],
+              onChanged: (value) => setState(() => _dimensionUnit = value ?? 'cm'),
+            ),
+          ),
+          _field('Shipping Weight (पॅकेजसह वजन, kg)', _shippingWeightCtrl, kb: const TextInputType.numberWithOptions(decimal: true), hint: 'ऐच्छिक'),
+
+          _buildCategorySpecs(),
 
           _sectionTitle('किंमत आणि Stock'),
           Row(children: [
