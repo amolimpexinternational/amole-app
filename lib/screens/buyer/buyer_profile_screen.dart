@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../constants/app_colors.dart';
+import '../../services/auth_service.dart';
+import '../common/mobile_number_screen.dart';
 import 'reward_wallet_screen.dart';
 import 'lucky_draw_screen.dart';
 import 'order_tracking_screen.dart';
@@ -461,8 +463,21 @@ class _BuyerProfileScreenState extends State<BuyerProfileScreen> {
                   SizedBox(
                     width: double.infinity,
                     child: OutlinedButton.icon(
-                      onPressed: () {
-                        Navigator.popUntil(context, (route) => route.isFirst);
+                      onPressed: () async {
+                        try {
+                          await AuthService().signOut();
+                          if (!context.mounted) return;
+                          Navigator.of(context, rootNavigator: true).pushAndRemoveUntil(
+                            MaterialPageRoute(builder: (_) => const MobileNumberScreen()),
+                            (route) => false,
+                          );
+                        } catch (e) {
+                          if (context.mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(content: Text('Logout करताना अडचण आली: $e')),
+                            );
+                          }
+                        }
                       },
                       icon: const Icon(Icons.logout, color: AppColors.errorRed),
                       label: const Text('Logout', style: TextStyle(color: AppColors.errorRed, fontSize: 16)),
