@@ -1,5 +1,6 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class AuthService {
   final FirebaseAuth _auth = FirebaseAuth.instance;
@@ -68,5 +69,11 @@ class AuthService {
   // ✅ लॉगआउट करण्यासाठी
   Future<void> signOut() async {
     await _auth.signOut();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove('selected_role');
+    await prefs.remove('phone_number');
+    await prefs.remove('isPromoter');
+    await prefs.remove('isDeliveryBoy');
+    await prefs.remove('isJoinedAathwadiBazar');
   }
 }
