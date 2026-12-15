@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import '../../services/auth_service.dart';
+import '../common/mobile_number_screen.dart';
 import '../../constants/app_colors.dart';
-import '../common/role_selection_screen.dart';
 
 class FranchiseProfileScreen extends StatefulWidget {
   const FranchiseProfileScreen({super.key});
@@ -82,20 +82,20 @@ class _FranchiseProfileScreenState extends State<FranchiseProfileScreen> {
     );
     if (confirm != true) return;
 
-    // SharedPreferences मधील सर्व स्टेटस क्लिअर करा
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.remove('selected_role');
-    await prefs.remove('isPromoter');
-    await prefs.remove('isDeliveryBoy');
-    await prefs.remove('isJoinedAathwadiBazar');
-
-    // Role Selection स्क्रीनवर पाठवा (सर्व मागील स्क्रीन काढून टाका)
-    if (mounted) {
-      Navigator.pushAndRemoveUntil(
-        context,
-        MaterialPageRoute(builder: (_) => const RoleSelectionScreen()),
-        (route) => false,
-      );
+    try {
+      await AuthService().signOut();
+      if (mounted) {
+        Navigator.of(context, rootNavigator: true).pushAndRemoveUntil(
+          MaterialPageRoute(builder: (_) => const MobileNumberScreen()),
+          (route) => false,
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Logout करताना अडचण आली: $e')),
+        );
+      }
     }
   }
 
