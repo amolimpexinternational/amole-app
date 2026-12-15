@@ -798,3 +798,18 @@ Section १७.६ मधील Amol-confirmed नियम अंतिम आ�
 
 ### 19.6 Implementation status
 हा निर्णय/architecture rule आहे; याचा अर्थ GPS-to-Firestore persistence किंवा 10 km product discovery आधीच implement झाले आहे असा नाही. संबंधित Seller/Buyer registration, model, Firestore schema, security rules आणि product query प्रत्यक्ष तपासून Amol ची मंजुरी घेतल्यावरच code बदलायचा.
+
+---
+
+## २०. CURRENT PROJECT STATE OVERRIDE — १६ डिसेंबर २०२६
+
+खालील नोंद या Rulebook मधील जुन्या Stage 2 / backend-pending / technology notes पेक्षा नवीन आहे.
+- Amole Stage 3 backend प्रत्यक्ष सुरू आहे: Firebase Auth/Firestore वापरात; Cloudflare R2 bucket तयार; Cloudflare Worker Hello World template तयार पण Deploy नाही.
+- Seller Add Product मधील photo crop/compression Android APK वर तपासले आणि यशस्वी झाले. R2 upload झालेले नाही; फोटो temporary local storage मध्येच असतो.
+- Firestore मध्ये वापरकर्त्याने पुष्टी केलेली एकमेव collection users; products, sellers, orders collections तयार नाहीत.
+- Firestore Rules temporary open आहेत: सर्व documents साठी 13 Jan 2027 पर्यंत unrestricted read/write. Production साठी असुरक्षित; Rules अजून बदललेले नाहीत.
+- R2 bucket amole-products Private, APAC, Standard. Public access off; custom domain/CORS configure नाही.
+- Firebase Spark plan कायम; Firebase Storage/Blaze वापरकर्त्याच्या स्पष्ट परवानगीशिवाय नाही.
+- तातडीचे priority: Seller Product प्रत्यक्ष Firestore मध्ये save होतो का verify; नंतर आधी मंजूर Global Shopping Buyer screen ला Firestore products जोडणे; त्यानंतर Security Rules/Worker/R2 secure upload.
+- नवीन स्थितीसाठी CURRENT_WORK.md आणि PROJECT_STATUS.md मधील १६ डिसेंबर २०२६ नोंदी वाचा.
+- GitHub/Codespaces free usage जपा; Codespace फक्त आवश्यक Flutter analyze/build/device test साठी. प्रत्येक code edit पूर्वी Marathi explanation + स्पष्ट OK, one change at a time.
