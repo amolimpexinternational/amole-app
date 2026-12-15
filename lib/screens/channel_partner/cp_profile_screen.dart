@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../constants/app_colors.dart';
+import '../../services/auth_service.dart';
+import '../common/mobile_number_screen.dart';
 
 class CpProfileScreen extends StatelessWidget {
   const CpProfileScreen({super.key});
@@ -202,7 +204,23 @@ class CpProfileScreen extends StatelessWidget {
                             actions: [
                               TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('नाही')),
                               ElevatedButton(
-                                onPressed: () => Navigator.popUntil(context, (route) => route.isFirst),
+                                onPressed: () async {
+                                  Navigator.pop(ctx);
+                                  try {
+                                    await AuthService().signOut();
+                                    if (!context.mounted) return;
+                                    Navigator.of(context, rootNavigator: true).pushAndRemoveUntil(
+                                      MaterialPageRoute(builder: (_) => const MobileNumberScreen()),
+                                      (route) => false,
+                                    );
+                                  } catch (e) {
+                                    if (context.mounted) {
+                                      ScaffoldMessenger.of(context).showSnackBar(
+                                        SnackBar(content: Text('Logout करताना अडचण आली: $e')),
+                                      );
+                                    }
+                                  }
+                                },
                                 style: ElevatedButton.styleFrom(backgroundColor: AppColors.errorRed),
                                 child: const Text('Logout', style: TextStyle(color: AppColors.white)),
                               ),
