@@ -72,6 +72,34 @@ class _AddProductScreenState extends State<AddProductScreen> {
   double get promoterComm => _promoterAdd ? (sellingPrice * 0.05) : 0;
   double get netIncome => sellingPrice - companyComm - promoterComm;
 
+  bool _isPickingImage = false;
+  final ImagePicker _imagePicker = ImagePicker();
+
+  @override
+  void initState() {
+    super.initState();
+    _recoverLostImage();
+  }
+
+  Future<void> _recoverLostImage() async {
+    try {
+      final response = await _imagePicker.retrieveLostData();
+      if (response.isEmpty || response.files == null || response.files!.isEmpty) {
+        return;
+      }
+      final file = File(response.files!.first.path);
+      final size = await file.length();
+      if (size > _maxOriginalImageBytes) return;
+      if (!mounted) return;
+      setState(() => _mainImage = file);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('निवडलेला फोटो परत मिळवला. Crop करायचा असल्यास Crop बटण दाबा.')),
+      );
+    } catch (_) {
+      // Picker मधून परत आलेला फोटो recover झाला नाही तर स्क्रीन चालू ठेवायची.
+    }
+  }
+
   @override
   void dispose() {
     _nameCtrl.dispose(); _mrpCtrl.dispose(); _discountCtrl.dispose();
@@ -133,15 +161,20 @@ class _AddProductScreenState extends State<AddProductScreen> {
   }
 
   Future<void> _pickImage(ImageSource source, bool isMain) async {
-    if (!isMain && _extraImages.length >= 4) return;
+    if (_isPickingImage || (!isMain && _extraImages.length >= 4)) return;
 
+    setState(() => _isPickingImage = true);
     try {
-      final img = await ImagePicker().pickImage(source: source);
+      final img = await _imagePicker.pickImage(
+        source: source,
+        maxWidth: 2400,
+        maxHeight: 2400,
+        imageQuality: 95,
+      );
       if (img == null) return;
 
-      final originalFile = File(img.path);
-      final originalSize = await originalFile.length();
-
+      final selectedFile = File(img.path);
+      final originalSize = await selectedFile.length();
       if (originalSize > _maxOriginalImageBytes) {
         if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
@@ -153,8 +186,43 @@ class _AddProductScreenState extends State<AddProductScreen> {
         return;
       }
 
+      if (!mounted) return;
+      setState(() {
+        if (isMain) {
+          _mainImage = selectedFile;
+        } else if (_extraImages.length < 4) {
+          _extraImages.add(selectedFile);
+        }
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('फोटो निवडला. आता हवा असल्यास Crop करा.')),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('फोटो निवडता आला नाही: $e'),
+          backgroundColor: Colors.red,
+          duration: const Duration(seconds: 5),
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _isPickingImage = false);
+    }
+  }
+
+  Future<void> _cropSelectedImage(bool isMain, {int? extraIndex}) async {
+    final selectedFile = isMain
+        ? _mainImage
+        : (extraIndex != null && extraIndex < _extraImages.length
+            ? _extraImages[extraIndex]
+            : null);
+    if (selectedFile == null || _isPickingImage) return;
+
+    setState(() => _isPickingImage = true);
+    try {
       final cropped = await ImageCropper().cropImage(
-        sourcePath: originalFile.path,
+        sourcePath: selectedFile.path,
         compressFormat: ImageCompressFormat.jpg,
         compressQuality: 100,
         uiSettings: [
@@ -169,17 +237,18 @@ class _AddProductScreenState extends State<AddProductScreen> {
         ],
       );
 
+      // Crop रद्द केल्यास आधी निवडलेला फोटो तसाच ठेवायचा.
       if (cropped == null) return;
 
       final compressedFile = await _compressProductImage(File(cropped.path));
       final finalSize = await compressedFile.length();
-
       if (!mounted) return;
+
       setState(() {
         if (isMain) {
           _mainImage = compressedFile;
-        } else if (_extraImages.length < 4) {
-          _extraImages.add(compressedFile);
+        } else if (extraIndex != null && extraIndex < _extraImages.length) {
+          _extraImages[extraIndex] = compressedFile;
         }
       });
 
@@ -198,11 +267,13 @@ class _AddProductScreenState extends State<AddProductScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('फोटो तयार करता आला नाही: $e'),
+          content: Text('फोटो Crop/Compress करता आला नाही: $e'),
           backgroundColor: Colors.red,
           duration: const Duration(seconds: 5),
         ),
       );
+    } finally {
+      if (mounted) setState(() => _isPickingImage = false);
     }
   }
 
@@ -412,7 +483,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
           _sectionTitle('फोटो'),
           Center(
             child: GestureDetector(
-              onTap: () => _showImageOptions(true),
+              onTap: _isPickingImage ? null : () => _showImageOptions(true),
               child: Container(
                 width: 110, height: 110,
                 decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), border: Border.all(color: AppColors.primaryBlue.withValues(alpha: 0.3), width: 2)),
@@ -426,6 +497,16 @@ class _AddProductScreenState extends State<AddProductScreen> {
               ),
             ),
           ),
+          if (_mainImage != null) ...[
+            const SizedBox(height: 8),
+            Center(
+              child: OutlinedButton.icon(
+                onPressed: _isPickingImage ? null : () => _cropSelectedImage(true),
+                icon: const Icon(Icons.crop),
+                label: const Text('फोटो Crop करा (ऐच्छिक)'),
+              ),
+            ),
+          ],
           if (isMultiPhoto) ...[
             const SizedBox(height: 16),
             const Text('अजून ४ फोटो जोडा (ऐच्छिक)', style: TextStyle(fontSize: 12, color: AppColors.textLight)),
@@ -435,8 +516,12 @@ class _AddProductScreenState extends State<AddProductScreen> {
               children: List.generate(4, (index) {
                 return GestureDetector(
                   onTap: () {
-                    if (index < _extraImages.length) return;
-                    _showImageOptions(false);
+                    if (_isPickingImage) return;
+                    if (index < _extraImages.length) {
+                      _cropSelectedImage(false, extraIndex: index);
+                    } else {
+                      _showImageOptions(false);
+                    }
                   },
                   child: Container(
                     width: 65, height: 65,
