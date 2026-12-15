@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:firebase_auth/firebase_auth.dart'; // ✅ Logout साठी
-import 'package:shared_preferences/shared_preferences.dart'; // ✅ Logout साठी
+import '../../services/auth_service.dart';
+import '../common/mobile_number_screen.dart';
 import '../../constants/app_colors.dart';
 import 'seller_profile_detail_screen.dart'; 
-import '../common/splash_screen.dart'; // ✅ Logout नंतर पाठवण्यासाठी
 
 class SellerViewProfileScreen extends StatefulWidget {
   const SellerViewProfileScreen({super.key});
@@ -134,15 +133,11 @@ class _SellerViewProfileScreenState extends State<SellerViewProfileScreen> {
             height: 50,
             child: ElevatedButton.icon(
               onPressed: () async {
-                await FirebaseAuth.instance.signOut();
-                
-                final prefs = await SharedPreferences.getInstance();
-                await prefs.remove('selected_role');
-                await prefs.remove('phone_number');
+                await AuthService().signOut();
 
                 if (context.mounted) {
                   Navigator.of(context, rootNavigator: true).pushAndRemoveUntil(
-                    MaterialPageRoute(builder: (_) => const SplashScreen()),
+                    MaterialPageRoute(builder: (_) => const MobileNumberScreen()),
                     (route) => false,
                   );
                 }
