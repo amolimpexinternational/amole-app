@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'dart:io';
 import '../../constants/app_colors.dart';
+import '../../services/auth_service.dart';
+import '../common/mobile_number_screen.dart';
 import 'admin_channel_partners_screen.dart';
 import 'admin_subadmin_screen.dart';
 
@@ -240,9 +242,22 @@ class _AdminProfileScreenState extends State<AdminProfileScreen> {
           TextButton(
               onPressed: () => Navigator.pop(ctx), child: const Text('रद्द')),
           ElevatedButton(
-            onPressed: () {
+            onPressed: () async {
               Navigator.pop(ctx);
-              Navigator.popUntil(context, (route) => route.isFirst);
+              try {
+                await AuthService().signOut();
+                if (!context.mounted) return;
+                Navigator.of(context, rootNavigator: true).pushAndRemoveUntil(
+                  MaterialPageRoute(builder: (_) => const MobileNumberScreen()),
+                  (route) => false,
+                );
+              } catch (e) {
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text('Logout करताना अडचण आली: $e')),
+                  );
+                }
+              }
             },
             style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
             child:
