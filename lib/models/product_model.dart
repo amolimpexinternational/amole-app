@@ -40,6 +40,7 @@ class ProductModel {
   bool oversized;
   bool codEligible;
   bool reversePickup;
+  Map<String, dynamic> attributes;
 
   ProductModel({
     required this.id,
@@ -81,6 +82,7 @@ class ProductModel {
     this.oversized = false,
     this.codEligible = true,
     this.reversePickup = true,
+    this.attributes = const {},
   });
 
   // ✅ किंमत मोजण्यासाठी
@@ -127,6 +129,7 @@ class ProductModel {
       'oversized': oversized,
       'codEligible': codEligible,
       'reversePickup': reversePickup,
+      'attributes': attributes,
       // 'id' इथे ठेवत नाही कारण Firestore स्वतःच ID तयार करतो
     };
   }
@@ -173,6 +176,9 @@ class ProductModel {
       oversized: map['oversized'] ?? false,
       codEligible: map['codEligible'] ?? true,
       reversePickup: map['reversePickup'] ?? true,
+      attributes: map['attributes'] is Map
+          ? Map<String, dynamic>.from(map['attributes'] as Map)
+          : <String, dynamic>{},
     );
   }
 
@@ -217,6 +223,7 @@ class ProductModel {
     bool? oversized,
     bool? codEligible,
     bool? reversePickup,
+    Map<String, dynamic>? attributes,
   }) {
     return ProductModel(
       id: id ?? this.id,
@@ -258,6 +265,7 @@ class ProductModel {
       oversized: oversized ?? this.oversized,
       codEligible: codEligible ?? this.codEligible,
       reversePickup: reversePickup ?? this.reversePickup,
+      attributes: attributes ?? this.attributes,
     );
   }
 }
