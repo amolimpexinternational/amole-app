@@ -1168,3 +1168,59 @@ Amol ने सेवा-निहाय Order Completion आणि Referral Rew
 - Global Shopping unrestricted discovery कायम ठेवणे.
 - Google Maps Directions external link only; Maps API integration नाही.
 - Existing Rider/Delivery/Cargo Stand Location and radius workflow मध्ये बदल करू नये.
+
+
+## 34. CURRENT VERIFIED PROJECT STATE — 16 DECEMBER 2026
+
+हा विभाग जुन्या Stage 2/Stage 3 स्थितीविषयीच्या नोंदींपेक्षा नवीन आहे.
+
+### 34.1 प्रत्यक्ष पूर्ण / तपासलेले
+- Seller Add Product मधील image selection → crop → preview → Save action Android फोनवर यशस्वीपणे तपासला; APK build यशस्वी.
+- flutter_image_compress 2.5.1 वापरले; source photo max 5 MB, compression target 200 KB, hard max 500 KB; main + up to 4 additional photos.
+- Crop/compression झाले आहे; फोटो अजून device temporary directory मध्ये असतो. R2 upload/permanent CDN URL नाही.
+- flutter analyze 2>&1 | grep "error •" | head -20 output रिकामा होता; यावरून पूर्ण analyzer clean असल्याचा व्यापक दावा करू नये.
+- Cloudflare R2 bucket amole-products तयार: APAC, Standard, Private; Public Access आणि Public Development URL बंद; Custom Domain/CORS अजून नाही.
+- Cloudflare Worker amole-upload-api Hello World template पर्यंत तयार; Deploy नाही, R2 binding/upload endpoint नाही.
+- Firestore मध्ये सध्या फक्त users collection असल्याचे वापरकर्त्याने सांगितले. एका document मध्ये createdAt, phone, role=buyer, uid आहेत. products/sellers/orders collections नाहीत.
+- Seller Save action UI test झाला; Firestore मध्ये Product document persist झाल्याची खात्री नाही. Buyer ला product दिसत नसल्याचे तपासायचे आहे.
+
+### 34.2 Firestore Rules — असुरक्षित temporary स्थिती
+वापरकर्त्याने १६ डिसेंबर २०२६ रोजी Console मधील Rules दिले. मुख्य अट:
+
+    match /{document=**} {
+      allow read, write: if request.time < timestamp.date(2027, 1, 13);
+    }
+
+- 13 Jan 2027 पूर्वी सर्व paths साठी सर्वांना read/write access; authentication, role किंवा ownership तपासणी नाही.
+- Production-ready नाहीत. Rules अद्याप बदललेले नाहीत. AI ने Console Rules स्वतःहून बदलू नयेत; schema/ownership review, Marathi explanation आणि स्पष्ट मंजुरी आवश्यक.
+- users/{uid}.role client-editable असल्यास तो एकटाच Worker authorization साठी trusted source नाही; role elevation रोखणारी server-controlled व्यवस्था आवश्यक.
+
+### 34.3 सध्या सुरू असलेले
+- Firebase Auth ID Token ची server-side verification आणि trusted Seller role/ownership ठरवणे.
+- Cloudflare Worker + R2 secure upload design.
+- Seller Product Firestore save आणि Buyer Global Shopping display मधील जोडणी/अडचण तपासणे.
+
+### 34.4 पुढील कामाचा प्राधान्यक्रम
+1. Current branch मधील ProductService, ProductModel, Seller Add Product आणि Seller Products screen पुन्हा inspect करा.
+2. products collection नसल्याने Seller Save action चा वास्तविक परिणाम शोधा; demo/local save आणि Firestore save वेगळे ओळखा.
+3. आधी मंजूर Global Shopping scope: lib/screens/buyer/global_shopping_home_screen.dart आणि आवश्यकतेनुसार lib/services/product_service.dart. Existing Cart/Product Detail/demo fallback न मोडता Firestore products दाखवा. प्रत्येक code edit पूर्वी Amol कडून स्पष्ट OK घ्या.
+4. Seller → Firestore Product → Buyer Global Shopping end-to-end test करा.
+5. Firestore schema/ownership आणि default-deny Security Rules design करा; production आधी लागू करा.
+6. Firebase ID Token + trusted Seller authorization नंतरच Worker upload endpoint तयार करा; R2 binding, MIME/size validation आणि CDN domain नंतर.
+7. Orders/Cart/Payments व इतर Stage 3 modules पुढील टप्प्यांत.
+
+### 34.5 Cloudflare/R2 सुरक्षा व खर्च नियम
+- Firebase Spark plan कायम; Blaze किंवा Firebase Storage साठी स्वतंत्र स्पष्ट मंजुरी आवश्यक.
+- R2 bucket Private ठेवायचा; Public access आत्ता enable करू नये.
+- Flutter App मध्ये R2 secret/API token ठेवायचा नाही. स्वतंत्र R2 API token तयार केलेला नाही.
+- Worker Hello World अजून deploy नाही. Worker Paid plan किंवा paid feature साठी मंजुरी आवश्यक.
+- amole.in domain खरेदी झाले आहे; DNS/custom domain/CDN configure नाही. DNS बदलापूर्वी plan व मंजुरी घ्या.
+- Product images R2 वर upload झाल्याचा किंवा permanent CDN URL उपलब्ध असल्याचा दावा करू नये.
+
+### 34.6 AI workflow / खर्च वाचवणे
+- User beginner आहे; मराठीत सोपे स्पष्टीकरण द्या.
+- प्रत्येक code edit आधी files आणि कारण सांगून स्पष्ट OK घ्या; एकावेळी एकच बदल.
+- Login/OTP/logout flow किंवा unrelated screens बदलू नयेत.
+- GitHub/Codespaces free usage जपा; शक्यतो GitHub connector वापरून approved scoped edits; Codespace फक्त आवश्यक Flutter analyze/build/device test साठी.
+- git add ., git reset --hard, git revert, branch मागे नेणे निषिद्ध.
+- User test/approval शिवाय code commit करू नये.
