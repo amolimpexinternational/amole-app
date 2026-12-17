@@ -1224,3 +1224,24 @@ Amol ने सेवा-निहाय Order Completion आणि Referral Rew
 - GitHub/Codespaces free usage जपा; शक्यतो GitHub connector वापरून approved scoped edits; Codespace फक्त आवश्यक Flutter analyze/build/device test साठी.
 - git add ., git reset --hard, git revert, branch मागे नेणे निषिद्ध.
 - User test/approval शिवाय code commit करू नये.
+
+## 35. SELLER PROFILE + PERMANENT SELLER PUBLIC ID WORKER — 18 DECEMBER 2026
+
+### Code integration committed to main
+- `workers/seller-id/src/index.js` आता Firebase Phone Auth ID Token ची signature, issuer, audience, expiry आणि verified phone number तपासतो.
+- Seller self-registration साठी Custom Claim आवश्यक ठेवलेला नाही. Worker फक्त caller च्या स्वतःच्या UID साठी Seller Profile तयार/अपडेट करतो; existing `users/{uid}` मध्ये दुसरा role असल्यास request नाकारतो. या endpoint मधून Admin, Franchise किंवा CP अधिकार मिळत नाहीत.
+- एका Firestore transaction मध्ये `sellerProfiles/{uid}`, `users/{uid}` मधील `role: seller`, आणि `counters/sellerPublicId` update होतात. आधीचा Seller Public ID कायम राहतो; नवीन Seller साठी counter मधून unique ID तयार होतो.
+- `lib/services/seller_store_service.dart` Worker API call वापरते; `seller_profile_detail_screen.dart` यशस्वी save नंतर Seller ID दाखवते.
+- `http: ^1.6.0` dependency जोडली; lockfile मधील विद्यमान package direct main म्हणून नोंदवला.
+- Worker README मध्ये endpoint, body, response आणि deployment checklist अद्ययावत केली.
+
+### Not yet deployed or runtime-tested
+- Cloudflare Worker deploy नाही; Google Service Account secrets जोडलेले नाहीत.
+- Firestore API/IAM/billing परिणाम तपासून स्वतंत्र परवानगी घ्यावी; Firebase Blaze किंवा कोणताही paid upgrade करू नये.
+- Flutter build मध्ये actual Worker URL `AMOLE_SELLER_ID_WORKER_URL` dart-define मधून द्यावा.
+- Flutter `pub get` / analyze / APK build आणि Worker runtime tests बाकी.
+- Rate limiting, token revocation आणि abuse monitoring बाकी.
+- Worker Service Account Firestore REST API वापरतो; त्याचे IAM permissions अत्यंत मर्यादित ठेवावेत. Client Firestore Rules बदलण्याची गरज या Worker write flow साठी नाही.
+- Seller Public Profile मध्ये private KYC/bank/Aadhaar/PAN माहिती कधीही ठेवू नये.
+
+**Status: Code integration committed, deployment and verification pending. Production-ready नाही.**
