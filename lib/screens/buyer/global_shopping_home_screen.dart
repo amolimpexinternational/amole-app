@@ -227,11 +227,22 @@ class _GlobalShoppingHomeScreenState
                   height: 110,
                   width: double.infinity,
                   color: AppColors.lightGrey,
-                  child: const Icon(
-                    Icons.shopping_bag_outlined,
-                    size: 54,
-                    color: AppColors.primaryBlue,
-                  ),
+                  child: product.image.trim().isNotEmpty
+                      ? Image.network(
+                          product.image,
+                          fit: BoxFit.cover,
+                          width: double.infinity,
+                          errorBuilder: (_, _, _) => const Icon(
+                            Icons.shopping_bag_outlined,
+                            size: 54,
+                            color: AppColors.primaryBlue,
+                          ),
+                        )
+                      : const Icon(
+                          Icons.shopping_bag_outlined,
+                          size: 54,
+                          color: AppColors.primaryBlue,
+                        ),
                 ),
                 Positioned(
                   top: 4,
