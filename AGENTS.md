@@ -718,6 +718,16 @@ Referral चे दोन स्वतंत्र प्रकार आहे�
 - CP-1 ते CP-5 हे District allocation slots आहेत; permanent User IDs नाहीत.
 - Referral Code/Link हा Public Unique ID पेक्षा वेगळा secure token असू शकतो.
 
+
+### १७.४.१ One Mobile Number — One Account — One Role (Amol-confirmed)
+- एक मोबाइल नंबर = एक Firebase Authentication account = एक Public Unique ID = एक Role.
+- एकाच मोबाइल नंबरवर Buyer आणि Seller किंवा इतर दोन वेगवेगळे Role/Profile तयार करता येणार नाहीत.
+- Buyer ने Seller व्हायचे असल्यास किंवा Seller ने Buyer म्हणून खरेदी करायची असल्यास, सध्याच्या account मधून Logout करून दुसऱ्या मोबाइल नंबरने नोंदणीकृत account मध्ये Login करायचे.
+- Buyer, Seller, Franchise आणि CP यांसह प्रत्येक Role account चे स्वतंत्र Profile, कायमस्वरूपी Public Unique ID आणि लागू असल्यास स्वतंत्र Public Share Link असतील.
+- मोबाइल नंबर, नाव, पत्ता, Pincode, District किंवा Subscription बदलल्याने आधीचा Public Unique ID बदलू नये.
+- Role uniqueness आणि mobile-number uniqueness फक्त UI वर अवलंबून ठेवू नयेत; Authentication/Backend आणि Firestore Security Rules मध्येही enforce करायचे.
+- विद्यमान account चा Role बदलणे, दोन accounts merge करणे किंवा एका मोबाइल नंबरला दुसरा Role जोडणे Amol च्या स्पष्ट मंजुरीशिवाय करू नये.
+
 ## १७.५ Referral — अंतिम नियम
 Section १७.६ मधील Amol-confirmed नियम अंतिम आहेत. Referrer कोणत्याही भूमिकेतील असू शकतो; पण Referral Reward Points फक्त Buyer Referrer ला. Buyer X ने नवीन Buyer Y ला जोडल्यास Y च्या प्रत्येक पात्र खरेदीवर X ला Points. Seller/Franchise/CP/Admin Referrer ला Points नाहीत. Referral attribution immutable ठेवायचे. Return/refund नंतर reward reversal/timing लागू करण्यापूर्वी Amol ची policy घ्यायची.
 
