@@ -11,21 +11,59 @@ service cloud.firestore {
       return signedIn() && request.auth.uid == uid;
     }
 
-    // User records are private. Client-side role fields are not trusted
-    // for authorization, so this baseline grants no client writes.
+    function isRegisteredActiveSeller(uid) {
+      return signedIn()
+        && request.auth.uid == uid
+        && exists(/databases/$(database)/documents/users/$(uid))
+        && get(/databases/$(database)/documents/users/$(uid)).data.role == 'seller'
+        && exists(/databases/$(database)/documents/sellerProfiles/$(uid))
+        && get(/databases/$(database)/documents/sellerProfiles/$(uid)).data.ownerUid == uid
+        && get(/databases/$(database)/documents/sellerProfiles/$(uid)).data.isActive == true;
+    }
+
+    function validProductFields(data) {
+      return data.keys().hasOnly([
+        'sellerId', 'name', 'mrp', 'discount', 'stock', 'category',
+        'description', 'keywords', 'isActive', 'isReturnable',
+        'deliveryAvailable', 'isPromoterAdd', 'brand', 'sellerName',
+        'image', 'images', 'productWeight', 'weightUnit',
+        'shippingWeight', 'packageLength', 'packageWidth',
+        'packageHeight', 'dimensionUnit', 'sku', 'minimumOrderQty',
+        'packageCount', 'volumetricWeight', 'amoleDelivery',
+        'sellerSelfDelivery', 'courierDelivery', 'localDelivery',
+        'interCityDelivery', 'processingTime', 'fragile', 'liquid',
+        'perishable', 'oversized', 'codEligible', 'reversePickup',
+        'attributes', 'createdAt'
+      ])
+      && data.keys().hasAll([
+        'sellerId', 'name', 'mrp', 'discount', 'stock',
+        'category', 'isActive', 'createdAt'
+      ])
+      && data.sellerId is string
+      && data.name is string
+      && data.name.size() > 0
+      && data.name.size() <= 200
+      && data.mrp is number
+      && data.mrp > 0
+      && data.discount is number
+      && data.discount >= 0
+      && data.discount <= 100
+      && data.stock is int
+      && data.stock >= 0
+      && data.category is string
+      && data.isActive is bool
+      && data.createdAt is timestamp
+      && (!('images' in data) || (data.images is list && data.images.size() <= 5))
+      && (!('image' in data) || data.image is string)
+      && (!('attributes' in data) || data.attributes is map);
+    }
+
     match /users/{uid} {
       allow read: if isOwner(uid);
       allow create, update, delete: if false;
     }
 
-    // IMPORTANT: Firestore Rules allow or deny an entire document; they do
-    // not hide individual fields. Keep this document limited to public
-    // seller-profile data only (including any fields visible to anonymous
-    // visitors). Store private seller data in a separate private document.
-    // Public reads require the profile to be explicitly public and active.
-    // The owner may also read their own profile.
-    // Client writes remain disabled until trusted seller authorization and
-    // field validation are implemented.
+    // Seller Profile documents are written only by the trusted Seller ID Worker.
     match /sellerProfiles/{storeId} {
       allow get, list: if
         (resource.data.isPublic == true && resource.data.isActive == true)
@@ -33,29 +71,34 @@ service cloud.firestore {
       allow create, update, delete: if false;
     }
 
-    // Product documents are readable as whole documents when active and
-    // attached to an active, public seller profile. Do not put private data
-    // in product documents. Owners may read their own products.
-    // Writes remain disabled until server-verified seller ownership exists.
     match /products/{productId} {
       allow get, list: if
         (
           resource.data.isActive == true
-          && exists(
-            /databases/$(database)/documents/sellerProfiles/$(resource.data.sellerId)
-          )
-          && get(
-            /databases/$(database)/documents/sellerProfiles/$(resource.data.sellerId)
-          ).data.isPublic == true
-          && get(
-            /databases/$(database)/documents/sellerProfiles/$(resource.data.sellerId)
-          ).data.isActive == true
+          && exists(/databases/$(database)/documents/sellerProfiles/$(resource.data.sellerId))
+          && get(/databases/$(database)/documents/sellerProfiles/$(resource.data.sellerId)).data.isPublic == true
+          && get(/databases/$(database)/documents/sellerProfiles/$(resource.data.sellerId)).data.isActive == true
         )
         || (signedIn() && resource.data.sellerId == request.auth.uid);
-      allow create, update, delete: if false;
+
+      allow create: if
+        isRegisteredActiveSeller(request.auth.uid)
+        && request.resource.data.sellerId == request.auth.uid
+        && request.resource.data.createdAt == request.time
+        && validProductFields(request.resource.data);
+
+      allow update: if
+        isRegisteredActiveSeller(request.auth.uid)
+        && resource.data.sellerId == request.auth.uid
+        && request.resource.data.sellerId == resource.data.sellerId
+        && request.resource.data.createdAt == resource.data.createdAt
+        && validProductFields(request.resource.data);
+
+      allow delete: if
+        isRegisteredActiveSeller(request.auth.uid)
+        && resource.data.sellerId == request.auth.uid;
     }
 
-    // All other collections and documents are denied by default.
     match /{document=**} {
       allow read, write: if false;
     }
