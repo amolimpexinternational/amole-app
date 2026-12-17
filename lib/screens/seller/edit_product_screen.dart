@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import '../../constants/app_colors.dart';
 import '../../data/product_database.dart';
 import '../../models/product_model.dart';
+import '../../services/product_service.dart';
 
 class EditProductScreen extends StatefulWidget {
   final ProductModel product;
@@ -19,7 +21,8 @@ class _EditProductScreenState extends State<EditProductScreen> {
   late final TextEditingController _keywordsCtrl;
   late String _category;
 
-  bool _promoterOn = true; // ✅ Promoter commission ON/OFF
+  bool _promoterOn = false; // Product मधील सध्याची स्थिती initState मध्ये घेतली जाते.
+  bool _isSaving = false;
 
   static const double _companyPercent = 10.0;
   static const double _promoterPercent = 5.0;
@@ -77,6 +80,7 @@ class _EditProductScreenState extends State<EditProductScreen> {
   void initState() {
     super.initState();
     final p = widget.product;
+    _promoterOn = p.isPromoterAdd;
     _nameCtrl = TextEditingController(text: p.name);
     // जुना sellingPrice = ग्राहक किंमत
     _customerPriceCtrl = TextEditingController(text: p.sellingPrice.toStringAsFixed(0));
@@ -100,7 +104,9 @@ class _EditProductScreenState extends State<EditProductScreen> {
     super.dispose();
   }
 
-  void _save() {
+  Future<void> _save() async {
+    if (_isSaving) return;
+
     if (_nameCtrl.text.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Product नाव आवश्यक आहे'), backgroundColor: Colors.red));
@@ -112,24 +118,57 @@ class _EditProductScreenState extends State<EditProductScreen> {
       return;
     }
 
-    final updated = ProductModel(
-      id: widget.product.id,
-      name: _nameCtrl.text.trim(),
-      mrp: widget.product.mrp,
-      discount: widget.product.discount,
-      stock: int.tryParse(_stockCtrl.text) ?? 0,
-      category: _category,
-      description: _descCtrl.text.trim(),
-      keywords: _keywordsCtrl.text.trim(),
-      isActive: widget.product.isActive,
-      isReturnable: widget.product.isReturnable,
-      deliveryAvailable: widget.product.deliveryAvailable,
-      image: widget.product.image,
-    );
-    ProductDatabase.updateProduct(updated);
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Product Update झाला! ✅'), backgroundColor: Colors.green));
-    Navigator.pop(context);
+    setState(() => _isSaving = true);
+
+    try {
+      final oldProduct = widget.product;
+      // ग्राहक किंमत ही Product ची sellingPrice आहे. जुना discount कायम ठेवून MRP मोजतो.
+      final safeDiscount = oldProduct.discount.clamp(0.0, 99.99);
+      final updatedMrp = customerPrice / (1 - safeDiscount / 100);
+
+      final updated = oldProduct.copyWith(
+        name: _nameCtrl.text.trim(),
+        mrp: updatedMrp,
+        discount: safeDiscount,
+        stock: int.tryParse(_stockCtrl.text) ?? 0,
+        category: _category,
+        description: _descCtrl.text.trim(),
+        keywords: _keywordsCtrl.text.trim(),
+        isPromoterAdd: _promoterOn,
+      );
+
+      final currentUser = FirebaseAuth.instance.currentUser;
+      if (currentUser != null) {
+        await ProductService().updateProduct(updated.id, updated.toMap());
+      }
+
+      // Demo/local list सुद्धा अद्ययावत ठेवतो.
+      ProductDatabase.updateProduct(updated);
+
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(currentUser != null
+              ? 'Product Firestore मध्ये Update झाला! ✅'
+              : 'Demo Product Update झाला!'),
+          backgroundColor: Colors.green,
+        ),
+      );
+      Navigator.pop(context);
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Product Update झाला नाही: $e'),
+          backgroundColor: Colors.red,
+          duration: const Duration(seconds: 5),
+        ),
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _isSaving = false);
+      }
+    }
   }
 
   Widget _field(String label, TextEditingController ctrl,
@@ -173,7 +212,7 @@ class _EditProductScreenState extends State<EditProductScreen> {
         foregroundColor: Colors.white,
         actions: [
           TextButton(
-            onPressed: _save,
+            onPressed: _isSaving ? null : _save,
             child: const Text('Save', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16)),
           ),
         ],
@@ -275,12 +314,12 @@ class _EditProductScreenState extends State<EditProductScreen> {
           SizedBox(
             width: double.infinity, height: 52,
             child: ElevatedButton(
-              onPressed: _save,
+              onPressed: _isSaving ? null : _save,
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.primaryBlue,
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
-              child: const Text('Product Save करा',
-                style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
+              child: Text(_isSaving ? 'सेव्ह होत आहे...' : 'Product Save करा',
+                style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
             ),
           ),
           const SizedBox(height: 24),
