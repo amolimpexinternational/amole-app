@@ -4,11 +4,16 @@ class ProductService {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
 
   // ✅ नवीन प्रॉडक्ट जोडणे
-  Future<void> addProduct(Map<String, dynamic> productData) async {
-    await _firestore.collection('products').add({
+  // Firestore कडून कायमस्वरूपी Product ID तयार करून परत देतो.
+  Future<String> addProduct(Map<String, dynamic> productData) async {
+    final productRef = _firestore.collection('products').doc();
+
+    await productRef.set({
       ...productData,
       'createdAt': FieldValue.serverTimestamp(),
     });
+
+    return productRef.id;
   }
 
   // ✅ सर्व प्रॉडक्ट्स मिळवणे (Live Stream)
