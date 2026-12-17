@@ -3,7 +3,6 @@ import 'package:firebase_auth/firebase_auth.dart'; // ✅ नवीन इम्
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../services/auth_service.dart';
 import '../buyer/buyer_home_screen.dart';
-import '../buyer/product_detail_screen.dart';
 import '../seller/seller_home_screen.dart';
 import '../franchise/franchise_home_screen.dart';
 import '../channel_partner/channel_partner_home_screen.dart';
@@ -129,25 +128,6 @@ class _OTPScreenState extends State<OTPScreen> {
         final prefs = await SharedPreferences.getInstance();
         await prefs.setString('selected_role', role);
         await prefs.setString('phone_number', lastTenDigits);
-
-        final pendingProductId = prefs.getString('pending_product_id');
-        if (role == 'buyer' && pendingProductId != null && pendingProductId.isNotEmpty) {
-          await prefs.remove('pending_product_id');
-          await prefs.remove('pending_product_name');
-          await prefs.remove('pending_product_price');
-          await prefs.remove('pending_seller_name');
-          await prefs.remove('pending_product_quantity');
-
-          if (!mounted) return;
-          Navigator.pushAndRemoveUntil(
-            context,
-            MaterialPageRoute(
-              builder: (_) => ProductDetailScreen(productId: pendingProductId),
-            ),
-            (route) => false,
-          );
-          return;
-        }
 
         if (!mounted) return;
         Navigator.pushAndRemoveUntil(
