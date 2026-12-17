@@ -336,6 +336,22 @@ function validateSellerProfile(input) {
   if (!/^\d{6}$/.test(fields.pincode)) {
     throw new WorkerError("Seller pincode must contain six digits.", 400);
   }
+  for (const name of ["description", "city"]) {
+    const value = typeof input[name] === "string" ? input[name].trim() : "";
+    if (value.length > 500) {
+      throw new WorkerError("Seller profile details are invalid.", 400);
+    }
+    fields[name] = value;
+  }
+  const logoUrl = typeof input.logoUrl === "string" ? input.logoUrl.trim() : "";
+  if (logoUrl.length > 2048 || (logoUrl && !/^https:\/\//i.test(logoUrl))) {
+    throw new WorkerError("Seller profile details are invalid.", 400);
+  }
+  fields.logoUrl = logoUrl;
+  fields.isPublic = input.isPublic === undefined ? true : input.isPublic;
+  if (typeof fields.isPublic !== "boolean") {
+    throw new WorkerError("Seller profile details are invalid.", 400);
+  }
   return fields;
 }
 
@@ -390,7 +406,10 @@ async function allocateSellerId(uid, phone, profileInput, env) {
         category: { stringValue: profileInputFields.category },
         district: { stringValue: profileInputFields.district },
         pincode: { stringValue: profileInputFields.pincode },
-        isPublic: { booleanValue: true },
+        description: { stringValue: profileInputFields.description },
+        logoUrl: { stringValue: profileInputFields.logoUrl },
+        city: { stringValue: profileInputFields.city },
+        isPublic: { booleanValue: profileInputFields.isPublic },
         isActive: { booleanValue: true },
         sellerPublicId: { stringValue: publicId },
         updatedAt: { timestampValue: now },
