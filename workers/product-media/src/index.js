@@ -1,11 +1,8 @@
 const FIREBASE_JWKS_URL = "https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com";
-const GOOGLE_TOKEN_URL = "https://oauth2.googleapis.com/token";
-const FIRESTORE_SCOPE = "https://www.googleapis.com/auth/datastore";
 const MAX_IMAGE_BYTES = 500 * 1024;
 const ALLOWED_SLOTS = new Set(["main", "extra-1", "extra-2", "extra-3", "extra-4"]);
 
 let jwksCache;
-let googleTokenCache;
 
 class HttpError extends Error {
   constructor(message, status) {
@@ -80,59 +77,21 @@ async function verifyFirebaseToken(token, projectId) {
   return claims;
 }
 
-function pemToArrayBuffer(pem) {
-  const body = pem.replace(/\\n/g, "\n")
-    .replace("-----BEGIN PRIVATE KEY-----", "")
-    .replace("-----END PRIVATE KEY-----", "").replace(/\s/g, "");
-  const standard = body.replace(/-/g, "+").replace(/_/g, "/");
-  const padded = standard.padEnd(standard.length + ((4 - standard.length % 4) % 4), "=");
-  return Uint8Array.from(atob(padded), (c) => c.charCodeAt(0)).buffer;
-}
-
-async function googleAccessToken(env) {
-  if (googleTokenCache && googleTokenCache.expiresAt > Date.now() + 60000) return googleTokenCache.token;
-  if (!env.GOOGLE_SERVICE_ACCOUNT_EMAIL || !env.GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY) {
-    throw new HttpError("Worker service is not configured.", 503);
-  }
-  const now = Math.floor(Date.now() / 1000);
-  const encode = (value) => {
-    const bytes = new TextEncoder().encode(JSON.stringify(value));
-    let binary = "";
-    for (const byte of bytes) binary += String.fromCharCode(byte);
-    return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
-  };
-  const unsigned = encode({ alg: "RS256", typ: "JWT" }) + "." + encode({
-    iss: env.GOOGLE_SERVICE_ACCOUNT_EMAIL, scope: FIRESTORE_SCOPE,
-    aud: GOOGLE_TOKEN_URL, iat: now, exp: now + 3600,
-  });
-  const signingKey = await crypto.subtle.importKey("pkcs8", pemToArrayBuffer(env.GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY), {
-    name: "RSASSA-PKCS1-v1_5", hash: "SHA-256",
-  }, false, ["sign"]);
-  const signature = await crypto.subtle.sign("RSASSA-PKCS1-v1_5", signingKey, new TextEncoder().encode(unsigned));
-  let binary = "";
-  for (const byte of new Uint8Array(signature)) binary += String.fromCharCode(byte);
-  const assertion = unsigned + "." + btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
-  const result = await fetch(GOOGLE_TOKEN_URL, {
-    method: "POST",
-    headers: { "content-type": "application/x-www-form-urlencoded" },
-    body: new URLSearchParams({
-      grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer", assertion,
-    }),
-  });
-  const data = await result.json().catch(() => ({}));
-  if (!result.ok || !data.access_token) throw new HttpError("Database authorization unavailable.", 503);
-  googleTokenCache = { token: data.access_token, expiresAt: Date.now() + Number(data.expires_in || 3600) * 1000 };
-  return googleTokenCache.token;
-}
-
-async function verifyProductOwner(env, uid, productId) {
+async function verifyProductOwner(env, uid, productId, firebaseIdToken) {
   if (!/^[A-Za-z0-9_-]{1,150}$/.test(productId)) throw new HttpError("Invalid product ID.", 400);
-  const token = await googleAccessToken(env);
   const database = encodeURIComponent(env.FIRESTORE_DATABASE_ID || "(default)");
   const url = "https://firestore.googleapis.com/v1/projects/" + env.FIREBASE_PROJECT_ID +
     "/databases/" + database + "/documents/products/" + encodeURIComponent(productId);
-  const result = await fetch(url, { headers: { authorization: "Bearer " + token } });
+
+  // Use the signed-in Seller's Firebase ID token so Firestore Security Rules
+  // enforce document ownership. No service account or Google Cloud IAM key.
+  const result = await fetch(url, {
+    headers: { authorization: "Bearer " + firebaseIdToken },
+  });
   if (result.status === 404) throw new HttpError("Product not found.", 404);
+  if (result.status === 401 || result.status === 403) {
+    throw new HttpError("You are not allowed to access this product.", 403);
+  }
   if (!result.ok) throw new HttpError("Product ownership check unavailable.", 503);
   const doc = await result.json();
   if (doc.fields?.sellerId?.stringValue !== uid) throw new HttpError("You do not own this product.", 403);
@@ -181,7 +140,7 @@ export default {
       const productId = url.searchParams.get("productId") || "";
       const slot = url.searchParams.get("slot") || "main";
       if (!ALLOWED_SLOTS.has(slot)) throw new HttpError("Invalid image slot.", 400);
-      await verifyProductOwner(env, claims.sub, productId);
+      await verifyProductOwner(env, claims.sub, productId, match[1]);
 
       const contentLength = request.headers.get("content-length");
       const declaredLength = Number(contentLength || 0);
