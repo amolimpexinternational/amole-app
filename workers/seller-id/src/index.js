@@ -197,7 +197,7 @@ async function firestoreBatchGet(url, token, body) {
   }
   // Firestore batchGet is a streamed response: one JSON object per line,
   // not a single JSON array.
-  return text.split(/\\r?\\n/).map((line) => line.trim()).filter(Boolean).map((line) => JSON.parse(line));
+  return text.split(/\r?\n/).map((line) => line.trim()).filter(Boolean).map((line) => JSON.parse(line));
 }
 
 function stringField(doc, name) {
