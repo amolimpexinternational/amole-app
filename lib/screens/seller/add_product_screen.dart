@@ -326,6 +326,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
     }
 
     setState(() => _isSaving = true);
+    String? imageWarning;
 
     try {
       // Category-specific माहिती Description मध्ये न मिसळता स्वतंत्र attributes मध्ये सेव्ह.
@@ -416,11 +417,9 @@ class _AddProductScreenState extends State<AddProductScreen> {
           }
 
           if (uploadErrors.isNotEmpty) {
-            throw Exception(
-              'Product सेव्ह झाला; पण ${uploadErrors.length} फोटो अपलोड झाले नाहीत. '
-              '${uploadedUrls.length} फोटो यशस्वी झाले. '
-              'कृपया Seller Products मध्ये Product तपासा.',
-            );
+            imageWarning =
+                '${uploadedUrls.length} फोटो अपलोड झाले; '
+                '${uploadErrors.length} फोटो अपलोड झाले नाहीत.';
           }
         }
       }
@@ -430,14 +429,18 @@ class _AddProductScreenState extends State<AddProductScreen> {
 
       if (!mounted) return;
 
-      final message = currentUser != null
-          ? 'Product Firestore मध्ये सेव्ह झाला! ✅'
-          : 'Demo Product जोडला! Firebase Login नसल्यामुळे Firestore मध्ये सेव्ह झाला नाही.';
+      final message = imageWarning != null
+          ? 'Product सेव्ह झाला. $imageWarning'
+          : currentUser != null
+              ? 'Product Firestore मध्ये सेव्ह झाला! ✅'
+              : 'Demo Product जोडला! Firebase Login नसल्यामुळे Firestore मध्ये सेव्ह झाला नाही.';
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(message),
-          backgroundColor: currentUser != null ? Colors.green : Colors.orange,
+          backgroundColor: imageWarning != null || currentUser == null
+              ? Colors.orange
+              : Colors.green,
           duration: const Duration(seconds: 4),
         ),
       );
