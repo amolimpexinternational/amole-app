@@ -1,0 +1,58 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    // User records are private. Client-side role fields are not trusted
+    // for authorization, so this baseline grants no client writes.
+    match /users/{uid} {
+      allow read: if isOwner(uid);
+      allow create, update, delete: if false;
+    }
+
+    // Public seller profile fields may be read only while the profile is
+    // explicitly public and active. The owner may read their own profile.
+    // Client writes remain disabled until trusted seller authorization and
+    // field validation are implemented.
+    match /sellerProfiles/{storeId} {
+      allow get, list: if
+        (resource.data.isPublic == true && resource.data.isActive == true)
+        || (signedIn() && resource.data.ownerUid == request.auth.uid);
+      allow create, update, delete: if false;
+    }
+
+    // Product documents are public only when active and attached to an
+    // active, public seller profile. Owners may read their own products.
+    // Writes remain disabled until server-verified seller ownership exists.
+    match /products/{productId} {
+      allow get, list: if
+        (
+          resource.data.isActive == true
+          && exists(
+            /databases/$(database)/documents/sellerProfiles/$(resource.data.sellerId)
+          )
+          && get(
+            /databases/$(database)/documents/sellerProfiles/$(resource.data.sellerId)
+          ).data.isPublic == true
+          && get(
+            /databases/$(database)/documents/sellerProfiles/$(resource.data.sellerId)
+          ).data.isActive == true
+        )
+        || (signedIn() && resource.data.sellerId == request.auth.uid);
+      allow create, update, delete: if false;
+    }
+
+    // All other collections and documents are denied by default.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
