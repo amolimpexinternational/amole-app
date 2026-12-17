@@ -152,3 +152,26 @@
 - amole.in domain खरेदी झाले आहे; DNS/custom domain/CDN अजून configure नाही. Nameserver/DNS बदलण्यापूर्वी plan समजावून परवानगी घ्या.
 - आधी AGENTS.md, CURRENT_WORK.md, PROJECT_STATUS.md, STAGE_3_FULL_PROMPT.md आणि TESTING_PLAN.md वाचा. १६ डिसेंबरची नोंद जुन्या backend-pending/R2-not-created नोंदींपेक्षा नवीन आहे.
 - Codespaces/GitHub free usage जपा; Codespace फक्त Flutter analyze/build/device testing साठी. Login/OTP/logout flow विनाकारण बदलू नका.
+
+---
+
+## ७. Seller Profile + Permanent Seller Public ID — १८ डिसेंबर २०२६
+
+### Code changes committed to main
+- `workers/seller-id/src/index.js`: Worker आता Firebase Phone Auth ID Token ची signature, issuer, audience, expiry आणि verified phone number तपासतो. Custom Claim role=seller ची अट काढली; हा endpoint फक्त स्वतःची Seller नोंदणी/Profile save करण्यासाठी आहे. तो Admin/Franchise/CP अधिकार देत नाही.
+- Worker एका Firestore transaction मध्ये `sellerProfiles/{uid}`, `users/{uid}` मधील `role: seller`, आणि `counters/sellerPublicId` update करतो. Counter नसल्यास पहिला क्रमांक 1 पासून transaction मध्ये तयार होतो. Existing Seller ID पुन्हा वापरला जातो.
+- `lib/services/seller_store_service.dart`: direct client Firestore Profile write ऐवजी Worker ला Firebase ID Token सह Profile पाठवतो आणि Seller Public ID परत घेतो.
+- `lib/screens/seller/seller_profile_detail_screen.dart`: save success message मध्ये Seller Public ID दाखवतो.
+- `pubspec.yaml` / `pubspec.lock`: विद्यमान transitive http 1.6.0 dependency direct dependency म्हणून नोंदवली.
+- `workers/seller-id/README.md`: नवीन endpoint request/response आणि setup checklist नोंदवली.
+
+### अजून पूर्ण/तपासायचे
+- Worker Deploy केलेला नाही; Service Account secrets configure केलेले नाहीत.
+- Google Cloud Firestore API/IAM/billing परिणाम तपासून स्वतंत्र मंजुरी आवश्यक. कोणताही paid upgrade करू नये.
+- Flutter build साठी प्रत्यक्ष Worker URL `--dart-define=AMOLE_SELLER_ID_WORKER_URL=...` द्यावा लागेल.
+- Codespace मधून `flutter pub get`, `flutter analyze` आणि Worker runtime/test अजून चालवलेले नाहीत.
+- Worker rate limiting, token revocation check आणि production abuse monitoring बाकी आहेत.
+- Existing `users/{uid}` document मध्ये role आधीपासून buyer/इतर असल्यास त्याच UID ला Seller म्हणून बदलण्याऐवजी Worker नोंदणी नाकारतो; one mobile = one role नियम जपला जातो.
+- Public Profile मध्ये फक्त सार्वजनिक fields ठेवायचे; KYC/बँक/आधार/PAN माहिती या Worker मध्ये पाठवायची नाही.
+
+**स्थिती: Code integration committed; deployment आणि runtime verification pending. याला अजून production-ready किंवा tested म्हणू नये.**
