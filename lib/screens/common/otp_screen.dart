@@ -1,5 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart'; // ✅ नवीन इम्पोर्ट
+import 'package:shared_preferences/shared_preferences.dart';
+import '../../services/auth_service.dart';
+import '../buyer/buyer_home_screen.dart';
+import '../seller/seller_home_screen.dart';
+import '../franchise/franchise_home_screen.dart';
+import '../channel_partner/channel_partner_home_screen.dart';
 import '../../constants/app_colors.dart';
 import '../../constants/app_strings.dart';
 import 'role_selection_screen.dart';
@@ -32,13 +38,11 @@ class _OTPScreenState extends State<OTPScreen> {
   }
 
   Future<void> _verifyOTP() async {
-    if (!_isValid) return;
-
-    // जर Auto-verification झालं असेल तर थेट पुढे जा
     if (widget.verificationId.isEmpty) {
-      _navigateToRoleSelection();
+      await _continueAfterAuthentication();
       return;
     }
+    if (!_isValid) return;
 
     setState(() => _isLoading = true);
 
@@ -50,8 +54,8 @@ class _OTPScreenState extends State<OTPScreen> {
 
       // ✅ Firebase मध्ये खरं लॉगिन करा
       await _auth.signInWithCredential(credential);
-      
-      if (mounted) _navigateToRoleSelection();
+
+      if (mounted) await _continueAfterAuthentication();
       
     } on FirebaseAuthException catch (e) {
       setState(() => _isLoading = false);
@@ -63,11 +67,83 @@ class _OTPScreenState extends State<OTPScreen> {
     }
   }
 
-  void _navigateToRoleSelection() {
-    Navigator.pushReplacement(
-      context,
-      MaterialPageRoute(builder: (_) => const RoleSelectionScreen()),
-    );
+  Future<void> _continueAfterAuthentication() async {
+    final phone = widget.phoneNumber.replaceAll(RegExp(r'\\D'), '');
+    final lastTenDigits = phone.length >= 10
+        ? phone.substring(phone.length - 10)
+        : phone;
+
+    String? role;
+    Widget? destination;
+
+    switch (lastTenDigits) {
+      case '9999999999':
+        role = 'buyer';
+        destination = const BuyerHomeScreen();
+        break;
+      case '8888888888':
+      case '8888888881':
+      case '8888888882':
+        role = 'seller';
+        destination = const SellerHomeScreen();
+        break;
+      case '7777777777':
+      case '7777777771':
+      case '7777777772':
+        role = 'franchise';
+        destination = const FranchiseHomeScreen();
+        break;
+      case '6666666666':
+      case '6666666661':
+      case '6666666662':
+        role = 'channel_partner';
+        destination = const ChannelPartnerHomeScreen();
+        break;
+    }
+
+    if (role != null && destination != null) {
+      setState(() => _isLoading = true);
+      try {
+        final user = _auth.currentUser;
+        if (user == null) {
+          throw Exception('Firebase login पूर्ण झाले नाही.');
+        }
+
+        await AuthService().saveUserToFirestore(
+          uid: user.uid,
+          phoneNumber: user.phoneNumber ?? widget.phoneNumber,
+          role: role,
+        );
+
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.setString('selected_role', role);
+        await prefs.setString('phone_number', lastTenDigits);
+
+        if (!mounted) return;
+        Navigator.pushAndRemoveUntil(
+          context,
+          MaterialPageRoute(builder: (_) => destination!),
+          (route) => false,
+        );
+      } catch (e) {
+        if (!mounted) return;
+        setState(() => _isLoading = false);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('लॉगिन डेटा सेव्ह करताना अडचण: $e'),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+      return;
+    }
+
+    if (mounted) {
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (_) => const RoleSelectionScreen()),
+      );
+    }
   }
 
   @override
