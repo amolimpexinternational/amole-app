@@ -17,6 +17,7 @@ class ProductModel {
   String brand;
   String sellerName;
   String image;
+  List<String> images;
   double productWeight;
   String weightUnit;
   double shippingWeight;
@@ -59,6 +60,7 @@ class ProductModel {
     this.brand = '',
     this.sellerName = '',
     this.image = '',
+    this.images = const [],
     this.productWeight = 0,
     this.weightUnit = 'kg',
     this.shippingWeight = 0,
@@ -106,6 +108,7 @@ class ProductModel {
       'brand': brand,
       'sellerName': sellerName,
       'image': image,
+      'images': images,
       'productWeight': productWeight,
       'weightUnit': weightUnit,
       'shippingWeight': shippingWeight,
@@ -153,6 +156,11 @@ class ProductModel {
       brand: map['brand'] ?? '',
       sellerName: map['sellerName'] ?? '',
       image: map['image'] ?? '',
+      images: map['images'] is List
+          ? List<String>.from(map['images'] as List)
+          : (map['image'] is String && (map['image'] as String).isNotEmpty
+              ? <String>[map['image'] as String]
+              : <String>[]),
       productWeight: (map['productWeight'] as num?)?.toDouble() ?? 0.0,
       weightUnit: map['weightUnit'] ?? 'kg',
       shippingWeight: (map['shippingWeight'] as num?)?.toDouble() ?? 0.0,
@@ -200,6 +208,7 @@ class ProductModel {
     String? brand,
     String? sellerName,
     String? image,
+    List<String>? images,
     double? productWeight,
     String? weightUnit,
     double? shippingWeight,
@@ -242,6 +251,7 @@ class ProductModel {
       brand: brand ?? this.brand,
       sellerName: sellerName ?? this.sellerName,
       image: image ?? this.image,
+      images: images ?? this.images,
       productWeight: productWeight ?? this.productWeight,
       weightUnit: weightUnit ?? this.weightUnit,
       shippingWeight: shippingWeight ?? this.shippingWeight,
