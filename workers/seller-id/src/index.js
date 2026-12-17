@@ -147,10 +147,14 @@ async function verifyFirebaseToken(token, projectId) {
     throw new WorkerError("Invalid or expired Firebase login token.", 401);
   }
 
-  // Never trust client-editable users/{uid}.role for authorization.
-  // This claim must be assigned only by a trusted Admin-only process.
-  if (claims.role !== "seller") {
-    throw new WorkerError("Trusted Seller authorization is required.", 403);
+  // Phone Auth proves the caller controls this mobile number.
+  // This endpoint only permits self-registration of the caller's own Seller
+  // profile; it does not grant Admin, Franchise or Channel Partner privileges.
+  if (
+    typeof claims.phone_number !== "string" ||
+    !/^\+[1-9]\d{7,14}$/.test(claims.phone_number)
+  ) {
+    throw new WorkerError("A verified phone login is required.", 403);
   }
   return claims;
 }
@@ -502,9 +506,11 @@ export default {
       const status = error instanceof WorkerError ? error.status : 502;
       // Keep internal Google/Firestore errors, tokens and configuration details private.
       return response(
-        { error: status === 401 ? "Firebase login required." :
+        { error: status === 400 ? "Seller profile details are invalid." :
+          status === 401 ? "Firebase login required." :
           status === 403 ? "Seller authorization failed." :
-          status === 409 ? "Seller profile needs setup or review." :
+          status === 409 ? "This account is already registered with another role or needs review." :
+          status === 413 ? "Seller profile details are too large." :
           "Seller ID service is temporarily unavailable." },
         status,
         origin,
