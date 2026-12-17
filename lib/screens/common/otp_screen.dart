@@ -32,6 +32,16 @@ class _OTPScreenState extends State<OTPScreen> {
   final FirebaseAuth _auth = FirebaseAuth.instance;
 
   @override
+  void initState() {
+    super.initState();
+    if (widget.verificationId.isEmpty) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _continueAfterAuthentication();
+      });
+    }
+  }
+
+  @override
   void dispose() {
     _otpController.dispose();
     super.dispose();
@@ -68,7 +78,7 @@ class _OTPScreenState extends State<OTPScreen> {
   }
 
   Future<void> _continueAfterAuthentication() async {
-    final phone = widget.phoneNumber.replaceAll(RegExp(r'\\D'), '');
+    final phone = widget.phoneNumber.replaceAll(RegExp(r'\D'), '');
     final lastTenDigits = phone.length >= 10
         ? phone.substring(phone.length - 10)
         : phone;
