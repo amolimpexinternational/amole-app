@@ -53,6 +53,7 @@ dependencies:
   # नवीन ॲड केलेले पॅकेज (रेफर लिंक WhatsApp/FB/Insta वर शेअर करण्यासाठी)
   share_plus: ^13.3.1
   url_launcher: ^6.3.3
+  app_links: ^7.2.2
   provider: ^6.1.5+1
   image_cropper: ^14.0.0
   flutter_image_compress: ^2.5.1
