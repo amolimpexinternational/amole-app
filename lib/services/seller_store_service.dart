@@ -1,5 +1,7 @@
+import 'dart:convert';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:http/http.dart' as http;
 
 /// Seller च्या सार्वजनिक Store Profile साठी सेवा.
 ///
@@ -31,9 +33,12 @@ class SellerStoreService {
     return user.uid;
   }
 
-  /// स्वतःच्या Store ची सार्वजनिक माहिती सेव्ह किंवा अपडेट करते.
-  /// फक्त allowlist मधील सार्वजनिक फील्ड्सच सेव्ह होतात.
-  Future<void> savePublicProfile({
+  /// Profile आणि कायमस्वरूपी Seller Public ID trusted Worker कडून सेव्ह करते.
+  /// Worker Firebase Phone Auth token तपासतो आणि Profile/ID एकाच transaction मध्ये लिहितो.
+  static const String _sellerIdWorkerUrl =
+      String.fromEnvironment('AMOLE_SELLER_ID_WORKER_URL');
+
+  Future<String> savePublicProfile({
     required String shopName,
     required String ownerName,
     required String category,
@@ -44,31 +49,54 @@ class SellerStoreService {
     String pincode = '',
     bool isPublic = true,
   }) async {
-    final storeId = currentStoreId;
-    final profileRef = _profiles.doc(storeId);
-    final existing = await profileRef.get();
-
-    final publicData = <String, dynamic>{
-      'storeId': storeId,
-      'ownerUid': storeId,
-      'shopName': shopName.trim(),
-      'ownerName': ownerName.trim(),
-      'category': category.trim(),
-      'description': description.trim(),
-      'logoUrl': logoUrl.trim(),
-      'city': city.trim(),
-      'district': district.trim(),
-      'pincode': pincode.trim(),
-      'isPublic': isPublic,
-      'isActive': true,
-      'updatedAt': FieldValue.serverTimestamp(),
-    };
-
-    if (!existing.exists) {
-      publicData['createdAt'] = FieldValue.serverTimestamp();
+    final user = _auth.currentUser;
+    if (user == null) {
+      throw StateError('Store Profile सेव्ह करण्यासाठी Seller Login आवश्यक आहे.');
+    }
+    if (_sellerIdWorkerUrl.isEmpty) {
+      throw StateError(
+        'Seller ID सेवा अजून जोडलेली नाही. Worker Deploy झाल्यावर App Configuration पूर्ण करावी लागेल.',
+      );
     }
 
-    await profileRef.set(publicData, SetOptions(merge: true));
+    final idToken = await user.getIdToken();
+    if (idToken == null || idToken.isEmpty) {
+      throw StateError('Firebase Login Token मिळाला नाही. पुन्हा Login करा.');
+    }
+
+    final response = await http.post(
+      Uri.parse(_sellerIdWorkerUrl),
+      headers: {
+        'authorization': 'Bearer $idToken',
+        'content-type': 'application/json',
+      },
+      body: jsonEncode({
+        'shopName': shopName.trim(),
+        'ownerName': ownerName.trim(),
+        'category': category.trim(),
+        'district': district.trim(),
+        'pincode': pincode.trim(),
+      }),
+    );
+
+    Map<String, dynamic> result;
+    try {
+      final decoded = jsonDecode(response.body);
+      result = decoded is Map<String, dynamic> ? decoded : <String, dynamic>{};
+    } catch (_) {
+      result = <String, dynamic>{};
+    }
+
+    if (response.statusCode != 200) {
+      final message = (result['error'] ?? 'Seller Profile सेव्ह झाली नाही.').toString();
+      throw StateError(message);
+    }
+
+    final publicId = result['sellerPublicId'];
+    if (publicId is! String || !RegExp(r'^AM-SEL-\d{6,}$').hasMatch(publicId)) {
+      throw StateError('Worker कडून वैध Seller Public ID मिळाली नाही.');
+    }
+    return publicId;
   }
 
   /// Login केलेल्या Seller ची स्वतःची Profile मिळवते.
