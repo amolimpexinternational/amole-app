@@ -361,13 +361,15 @@ class _AddProductScreenState extends State<AddProductScreen> {
         isPromoterAdd: _promoterAdd,
       );
 
+      var savedProduct = p;
       if (currentUser != null) {
-        // Firebase Login असल्यास Product प्रत्यक्ष Firestore मध्ये सेव्ह होईल.
-        await ProductService().addProduct(p.toMap());
+        // Firestore कडून मिळालेला कायमस्वरूपी Document ID ProductModel मध्ये ठेवायचा.
+        final productId = await ProductService().addProduct(p.toMap());
+        savedProduct = p.copyWith(id: productId);
       }
 
       // जुनी Local Demo सुविधा कायम ठेवली आहे.
-      ProductDatabase.addProduct(p);
+      ProductDatabase.addProduct(savedProduct);
 
       if (!mounted) return;
 
