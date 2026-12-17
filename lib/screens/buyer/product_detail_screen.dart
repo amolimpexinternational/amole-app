@@ -1,10 +1,13 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter/material.dart';
 import '../../constants/app_colors.dart';
 import '../../data/buyer_shopping_data.dart';
 import '../../models/product_model.dart';
 import 'cart_screen.dart';
 import 'checkout_screen.dart';
+import '../common/mobile_number_screen.dart';
 
 class ProductDetailScreen extends StatefulWidget {
   final String productName;
@@ -132,6 +135,38 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text('$_name Cart मध्ये जोडले'), duration: const Duration(seconds: 2)),
+    );
+  }
+
+  Future<void> _buyNow() async {
+    if (FirebaseAuth.instance.currentUser == null) {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString('pending_product_id', _productId);
+      await prefs.setString('pending_product_name', _name);
+      await prefs.setString('pending_product_price', _unitPrice.toString());
+      await prefs.setString('pending_seller_name', _seller);
+      await prefs.setInt('pending_product_quantity', quantity);
+
+      if (!mounted) return;
+      Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => const MobileNumberScreen()),
+      );
+      return;
+    }
+
+    if (!mounted) return;
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => CheckoutScreen(
+          productName: _name,
+          unitPrice: _unitPrice,
+          quantity: quantity,
+          sellerName: _seller,
+          productId: _productId,
+        ),
+      ),
     );
   }
 
@@ -401,22 +436,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                   SizedBox(
                     width: double.infinity,
                     child: ElevatedButton(
-                      onPressed: _stock > 0
-                          ? () {
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (_) => CheckoutScreen(
-                                    productName: _name,
-                                    unitPrice: _unitPrice,
-                                    quantity: quantity,
-                                    sellerName: _seller,
-                                    productId: _productId,
-                                  ),
-                                ),
-                              );
-                            }
-                          : null,
+                      onPressed: _stock > 0 ? _buyNow : null,
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.primaryBlue,
                         padding: const EdgeInsets.symmetric(vertical: 14),
