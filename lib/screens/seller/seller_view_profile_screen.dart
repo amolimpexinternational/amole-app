@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:share_plus/share_plus.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import '../../services/auth_service.dart';
 import '../../services/seller_store_service.dart';
 import '../common/mobile_number_screen.dart';
@@ -24,6 +27,55 @@ class _SellerViewProfileScreenState extends State<SellerViewProfileScreen> {
 
   void _loadProfile() {
     _profileFuture = _storeService.getMyProfile();
+  }
+
+  String get _storeProfileLink =>
+      'https://amole.in/store/${FirebaseAuth.instance.currentUser!.uid}';
+
+  Future<void> _shareStoreProfile() async {
+    final link = _storeProfileLink;
+    await SharePlus.instance.share(
+      ShareParams(
+        title: 'Amole Store Profile',
+        text: 'माझे Amole Store Profile पाहा:\n$link',
+      ),
+    );
+  }
+
+  Future<void> _copyStoreProfileLink() async {
+    await Clipboard.setData(ClipboardData(text: _storeProfileLink));
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Store Profile Link कॉपी झाली.')),
+    );
+  }
+
+  Widget _buildShareProfileSection() {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 16),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(14),
+        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.04), blurRadius: 6)],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text('माझे Store Profile शेअर करा', style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: AppColors.primaryBlue)),
+          const SizedBox(height: 8),
+          const Text('ही लिंक ग्राहकांना पाठवा. Profile पाहण्यासाठी Login आवश्यक नाही; Order करण्यासाठी Login आवश्यक असेल.'),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(child: OutlinedButton.icon(onPressed: _copyStoreProfileLink, icon: const Icon(Icons.copy), label: const Text('Link कॉपी'))),
+              const SizedBox(width: 10),
+              Expanded(child: ElevatedButton.icon(onPressed: _shareStoreProfile, icon: const Icon(Icons.share, color: Colors.white), label: const Text('Share', style: TextStyle(color: Colors.white)), style: ElevatedButton.styleFrom(backgroundColor: AppColors.primaryBlue))),
+            ],
+          ),
+        ],
+      ),
+    );
   }
 
   Future<void> _openEditProfile() async {
@@ -128,6 +180,7 @@ class _SellerViewProfileScreenState extends State<SellerViewProfileScreen> {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
+        _buildShareProfileSection(),
         Center(
           child: Column(
             children: [
