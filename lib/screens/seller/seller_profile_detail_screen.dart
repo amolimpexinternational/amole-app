@@ -2,6 +2,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import '../../constants/app_colors.dart';
+import '../../services/seller_store_service.dart';
 
 class SellerProfileDetailScreen extends StatefulWidget {
   const SellerProfileDetailScreen({super.key});
@@ -12,27 +13,59 @@ class SellerProfileDetailScreen extends StatefulWidget {
 
 class _SellerProfileDetailScreenState extends State<SellerProfileDetailScreen> {
   final _formKey = GlobalKey<FormState>();
+  final SellerStoreService _storeService = SellerStoreService();
+  bool _isLoadingProfile = true;
+  bool _isSaving = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadExistingProfile();
+  }
+
+  Future<void> _loadExistingProfile() async {
+    try {
+      final profile = await _storeService.getMyProfile();
+      if (!mounted || profile == null) return;
+
+      _shopNameController.text = (profile['shopName'] ?? '').toString();
+      _ownerNameController.text = (profile['ownerName'] ?? '').toString();
+      _selectedCategory = _categories.contains(profile['category'])
+          ? profile['category'] as String
+          : _categories.first;
+      _districtController.text = (profile['district'] ?? '').toString();
+      _pincodeController.text = (profile['pincode'] ?? '').toString();
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('जुनी प्रोफाइल लोड झाली नाही: $error')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _isLoadingProfile = false);
+    }
+  }
 
   // --- मूलभूत माहिती ---
-  final _shopNameController = TextEditingController(text: 'AMOLE Farmer Store');
-  final _ownerNameController = TextEditingController(text: 'राजेश पाटील');
-  final _mobileController = TextEditingController(text: '9876543210');
+  final _shopNameController = TextEditingController();
+  final _ownerNameController = TextEditingController();
+  final _mobileController = TextEditingController();
   String _selectedCategory = 'किराणा';
   String _selectedPlan = 'Free Plan';
 
   // --- पत्ता व लोकेशन ---
-  final _addressController = TextEditingController(text: 'गल्ली नं. ४, हडपसर');
-  final _stateController = TextEditingController(text: 'महाराष्ट्र');
-  final _districtController = TextEditingController(text: 'पुणे');
-  final _talukaController = TextEditingController(text: 'हवेली');
-  final _pincodeController = TextEditingController(text: '411028');
-  String _gpsLocation = '18.5204° N, 73.8567° E (हवेली, पुणे)';
+  final _addressController = TextEditingController();
+  final _stateController = TextEditingController();
+  final _districtController = TextEditingController();
+  final _talukaController = TextEditingController();
+  final _pincodeController = TextEditingController();
+  String _gpsLocation = '';
 
   // --- KYC माहिती ---
-  final _aadhaarController = TextEditingController(text: '1234 5678 9012');
-  final _panController = TextEditingController(text: 'ABCDE1234F');
-  final _bankAccController = TextEditingController(text: '123456789012');
-  final _ifscController = TextEditingController(text: 'SBIN0001234');
+  final _aadhaarController = TextEditingController();
+  final _panController = TextEditingController();
+  final _bankAccController = TextEditingController();
+  final _ifscController = TextEditingController();
 
   // --- फोटो अपलोड ---
   File? _shopPhoto;
@@ -41,7 +74,7 @@ class _SellerProfileDetailScreenState extends State<SellerProfileDetailScreen> {
   File? _chequePhoto;
 
   // --- शोध कीवर्ड ---
-  final _keywordsController = TextEditingController(text: 'किराणा, तांदूळ, साखर, पुणे');
+  final _keywordsController = TextEditingController();
 
   final List<String> _categories = ['किराणा', 'भाजीपाला', 'मेडिकल', 'कपडे', 'खाद्यपदार्थ', 'इलेक्ट्रॉनिक्स'];
   final List<String> _plans = ['Free Plan', 'Plan 2 (₹499 / 5 months)', 'Plan 3 (₹999 / 1 year)', 'Plan 4 (₹1500 / 1 year)'];
@@ -68,61 +101,42 @@ class _SellerProfileDetailScreenState extends State<SellerProfileDetailScreen> {
     );
   }
 
-  // ✅ पेमेंट डायलॉग (पेड प्लॅन निवडल्यास)
-  void _showPaymentDialog() {
-    showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Text('पेमेंट करा (Payment)'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(Icons.qr_code_scanner, size: 80, color: AppColors.primaryBlue),
-            const SizedBox(height: 16),
-            Text('तुम्ही "$_selectedPlan" निवडला आहे. हा प्लॅन सुरू करण्यासाठी कृपया पेमेंट करा.', textAlign: TextAlign.center),
-            const SizedBox(height: 10),
-            const Text('(Stage 3: Cashfree Payment Gateway)', style: TextStyle(fontSize: 10, color: Colors.grey)),
-          ],
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('रद्द करा')),
-          ElevatedButton(
-            onPressed: () {
-              Navigator.pop(ctx);
-              _saveProfile(); // पेमेंट यशस्वी झाल्यावर सेव्ह करा
-            },
-            style: ElevatedButton.styleFrom(backgroundColor: AppColors.successGreen),
-            child: const Text('पेमेंट झाले (Demo)', style: TextStyle(color: Colors.white)),
+  Future<void> _saveProfile() async {
+    if (!_formKey.currentState!.validate() || _isLoadingProfile || _isSaving) return;
+
+    setState(() => _isSaving = true);
+    try {
+      await _storeService.savePublicProfile(
+        shopName: _shopNameController.text,
+        ownerName: _ownerNameController.text,
+        category: _selectedCategory,
+        district: _districtController.text,
+        pincode: _pincodeController.text,
+      );
+
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            _selectedPlan == 'Free Plan'
+                ? 'प्रोफाइल Firestore मध्ये सेव्ह झाली.'
+                : 'प्रोफाइल सेव्ह झाली. निवडलेल्या प्लॅनचे पेमेंट/अॅक्टिव्हेशन अजून जोडलेले नाही.',
           ),
-        ],
-      ),
-    );
-  }
-
-  void _saveProfile() {
-    if (!_formKey.currentState!.validate()) return;
-
-    // जर Free Plan नाही निवडला असेल तर आधी पेमेंट विचारा
-    if (_selectedPlan != 'Free Plan' && _selectedPlan != 'Plan 2 (₹499 / 5 months)' && _selectedPlan != 'Plan 3 (₹999 / 1 year)' && _selectedPlan != 'Plan 4 (₹1500 / 1 year)') {
-       // हा भाग फक्त लॉजिक स्पष्ट करण्यासाठी आहे
+          backgroundColor: Colors.green,
+        ),
+      );
+      Navigator.pop(context);
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('प्रोफाइल सेव्ह झाली नाही: $error'),
+          backgroundColor: Colors.red,
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _isSaving = false);
     }
-
-    if (_selectedPlan != 'Free Plan') {
-      // TODO: Stage 3 - Open Payment Gateway
-      _showPaymentDialog();
-      return;
-    }
-
-    // TODO: Stage 3 - Save to Supabase
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('✅ प्रोफाइल यशस्वीरित्या अपडेट झाली! (Demo)'),
-        backgroundColor: Colors.green,
-      ),
-    );
-    Navigator.pop(context); // सेव्ह केल्यावर मागे जा
   }
 
   @override
@@ -152,7 +166,9 @@ class _SellerProfileDetailScreenState extends State<SellerProfileDetailScreen> {
         backgroundColor: AppColors.primaryBlue,
         foregroundColor: Colors.white,
       ),
-      body: Form(
+      body: _isLoadingProfile
+          ? const Center(child: CircularProgressIndicator())
+          : Form(
         key: _formKey,
         child: ListView(
           padding: const EdgeInsets.all(16),
@@ -276,12 +292,14 @@ class _SellerProfileDetailScreenState extends State<SellerProfileDetailScreen> {
             SizedBox(
               height: 50,
               child: ElevatedButton(
-                onPressed: _saveProfile,
+                onPressed: _isSaving ? null : _saveProfile,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.successGreen,
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                 ),
-                child: const Text(
+                child: _isSaving
+                    ? const CircularProgressIndicator(color: Colors.white)
+                    : const Text(
                   'बदल सेव्ह करा',
                   style: TextStyle(fontSize: 16, color: Colors.white, fontWeight: FontWeight.bold),
                 ),
