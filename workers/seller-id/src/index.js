@@ -179,6 +179,27 @@ async function firestorePost(url, token, body) {
   return data;
 }
 
+async function firestoreBatchGet(url, token, body) {
+  const result = await fetch(url, {
+    method: "POST",
+    headers: { authorization: "Bearer " + token, "content-type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  const text = await result.text();
+  if (!result.ok) {
+    let message = "Firestore batch read failed.";
+    try {
+      message = JSON.parse(text).error?.message || message;
+    } catch (_) {}
+    const error = new Error(message);
+    error.status = result.status;
+    throw error;
+  }
+  // Firestore batchGet is a streamed response: one JSON object per line,
+  // not a single JSON array.
+  return text.split(/\\r?\\n/).map((line) => line.trim()).filter(Boolean).map((line) => JSON.parse(line));
+}
+
 function stringField(doc, name) {
   return doc?.fields?.[name]?.stringValue || "";
 }
@@ -198,11 +219,10 @@ async function allocateSellerId(uid, env) {
     const tx = await firestorePost(base + ":beginTransaction", accessToken, {
       options: { readWrite: {} },
     });
-    const batch = await firestorePost(base + ":batchGet", accessToken, {
+    const items = await firestoreBatchGet(base + ":batchGet", accessToken, {
       documents: [profileName, counterName],
       transaction: tx.transaction,
     });
-    const items = Array.isArray(batch) ? batch : [];
     const profile = items.find((item) => item.found?.name === profileName)?.found;
     const counter = items.find((item) => item.found?.name === counterName)?.found;
 
