@@ -46,7 +46,7 @@ async function getFirebaseKey(kid) {
     const result = await fetch(FIREBASE_JWKS_URL);
     if (!result.ok) throw new HttpError("Token verification unavailable.", 503);
     const data = await result.json();
-    const maxAge = Number((result.headers.get("cache-control") || "").match(/max-age=(\\d+)/)?.[1] || 3600);
+    const maxAge = Number((result.headers.get("cache-control") || "").match(/max-age=(\d+)/)?.[1] || 3600);
     jwksCache = { keys: data.keys || [], expiresAt: Date.now() + Math.min(maxAge, 86400) * 1000 };
     key = jwksCache.keys.find((item) => item.kid === kid);
   }
