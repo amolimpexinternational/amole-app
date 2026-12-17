@@ -211,7 +211,7 @@ class _SellerProfileDetailScreenState extends State<SellerProfileDetailScreen> {
             _sectionTitle('१. मूलभूत माहिती'),
             _buildField('दुकानाचे नाव *', _shopNameController, 'उदा. पाटील किराणा स्टोअर', isRequired: true),
             _buildField('मालकाचे नाव *', _ownerNameController, 'उदा. राजेश पाटील', isRequired: true),
-            _buildField('मोबाईल नंबर *', _mobileController, '10 अंकी नंबर', keyboard: TextInputType.phone, isRequired: true),
+            _buildField('मोबाईल नंबर (खाजगी)', _mobileController, '10 अंकी नंबर', keyboard: TextInputType.phone),
 
             _label('श्रेणी (Category) *'),
             DropdownButtonFormField<String>(
@@ -268,10 +268,17 @@ class _SellerProfileDetailScreenState extends State<SellerProfileDetailScreen> {
 
             // === ३. KYC माहिती ===
             _sectionTitle('३. KYC माहिती'),
-            _buildField('आधार क्रमांक *', _aadhaarController, 'XXXX XXXX XXXX', keyboard: TextInputType.number, isRequired: true),
-            _buildField('पॅन कार्ड क्रमांक *', _panController, 'ABCDE1234F', isRequired: true),
-            _buildField('बँक खाते क्रमांक *', _bankAccController, 'Account Number', keyboard: TextInputType.number, isRequired: true),
-            _buildField('IFSC कोड *', _ifscController, 'SBIN0001234', isRequired: true),
+            const Padding(
+              padding: EdgeInsets.only(bottom: 10),
+              child: Text(
+                'KYC आणि बँक माहितीची सुरक्षित सेव्हिंग/अपलोड सुविधा अजून जोडलेली नाही. सध्या येथे खरी संवेदनशील माहिती भरू नका.',
+                style: TextStyle(color: Colors.deepOrange, fontSize: 12),
+              ),
+            ),
+            _buildField('आधार क्रमांक (खाजगी)', _aadhaarController, 'XXXX XXXX XXXX', keyboard: TextInputType.number),
+            _buildField('पॅन कार्ड क्रमांक (खाजगी)', _panController, 'ABCDE1234F'),
+            _buildField('बँक खाते क्रमांक (खाजगी)', _bankAccController, 'Account Number', keyboard: TextInputType.number),
+            _buildField('IFSC कोड (खाजगी)', _ifscController, 'SBIN0001234'),
 
             // === ४. फोटो अपलोड ===
             _sectionTitle('४. KYC फोटो अपलोड'),
