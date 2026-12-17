@@ -728,6 +728,20 @@ Referral चे दोन स्वतंत्र प्रकार आहे�
 - Role uniqueness आणि mobile-number uniqueness फक्त UI वर अवलंबून ठेवू नयेत; Authentication/Backend आणि Firestore Security Rules मध्येही enforce करायचे.
 - विद्यमान account चा Role बदलणे, दोन accounts merge करणे किंवा एका मोबाइल नंबरला दुसरा Role जोडणे Amol च्या स्पष्ट मंजुरीशिवाय करू नये.
 
+
+### १७.४.२ Seller Public Profile, Catalog आणि Individual Product/Service Links (Amol-confirmed)
+- Seller ला स्वतःची Public Profile Link वेबसाइटसारखी वापरता आणि WhatsApp/इतर माध्यमांत share करता आली पाहिजे.
+- Seller Profile मध्ये दुकान/व्यवसायाची माहिती आणि त्याच्या Catalog कडे जाण्याचा पर्याय असावा.
+- Seller ला स्वतंत्र Catalog Link share करता आली पाहिजे; त्या Catalog मध्ये त्याचे Products आणि Services एकत्र दाखवता येतील.
+- Catalog मधील प्रत्येक Product किंवा Service साठी स्वतंत्र permanent ID आणि स्वतंत्र shareable detail link असावी.
+- Profile, Catalog आणि Individual Product/Service या तिन्ही public links login शिवाय पाहता याव्यात. Add to Cart, Order किंवा booking सारख्या कृतींसाठी Login आवश्यक.
+- प्रत्येक Seller ची Profile Link आणि Catalog Link एकाच Seller account/Public ID शी जोडलेली असावी; प्रत्येक Product/Service link योग्य item ID शी जोडलेली असावी.
+- जुनी `/store/{UID}` link compatibility साठी चालू ठेवायची; ती बंद किंवा तोडायची नाही. नवीन Seller Public ID आधारित Profile/Catalog links जोडताना जुन्या links योग्य Seller कडेच उघडल्या पाहिजेत.
+- Individual Product/Service link साठी `/product/{PRODUCT_ID}` किंवा योग्य item-type route वापरता येईल; अंतिम URL routing/website fallback/app links implementation आधी तपासायचे.
+- Link उघडल्यावर login नसलेल्या व्यक्तीला संबंधित public details दिसावेत. Login/Sign Up पूर्ण झाल्यावर निवडलेल्या Role च्या Home screen वरच जायचे; आधी उघडलेल्या Product/Service details कडे आपोआप परत redirect करायचे नाही.
+- Public links, website routing, Android App Links आणि website fallback प्रत्यक्ष कार्यरत आहेत असे code व domain configuration तपासल्याशिवाय गृहीत धरू नये. Domain/DNS/assetlinks किंवा production deployment बदलण्यापूर्वी Amol ची स्वतंत्र मंजुरी घ्यावी.
+- हे नियम architecture requirements आहेत; याचा अर्थ सर्व share links/website routes आधीच implement झाले आहेत असा नाही. संबंधित code तपासून Amol ची मंजुरी घेतल्यावरच implementation करायचे.
+
 ## १७.५ Referral — अंतिम नियम
 Section १७.६ मधील Amol-confirmed नियम अंतिम आहेत. Referrer कोणत्याही भूमिकेतील असू शकतो; पण Referral Reward Points फक्त Buyer Referrer ला. Buyer X ने नवीन Buyer Y ला जोडल्यास Y च्या प्रत्येक पात्र खरेदीवर X ला Points. Seller/Franchise/CP/Admin Referrer ला Points नाहीत. Referral attribution immutable ठेवायचे. Return/refund नंतर reward reversal/timing लागू करण्यापूर्वी Amol ची policy घ्यायची.
 
