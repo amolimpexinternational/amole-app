@@ -54,7 +54,7 @@ function decodePart(value) {
 function encode64url(bytes) {
   let binary = "";
   for (const byte of bytes) binary += String.fromCharCode(byte);
-  return btoa(binary).replace(/\\+/g, "-").replace(/\\//g, "_").replace(/=+$/g, "");
+  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
 }
 
 async function loadFirebaseKeys() {
@@ -70,7 +70,7 @@ async function loadFirebaseKeys() {
     throw new WorkerError("Firebase token verification is temporarily unavailable.", 503);
   }
   const cache = result.headers.get("cache-control") || "";
-  const maxAge = Number((cache.match(/max-age=(\\d+)/) || [])[1] || 3600);
+  const maxAge = Number((cache.match(/max-age=(\d+)/) || [])[1] || 3600);
   jwksCache = {
     keys: data.keys,
     expiresAt: Date.now() + Math.min(maxAge, 86400) * 1000,
@@ -159,11 +159,11 @@ function pemToArrayBuffer(pem) {
   if (typeof pem !== "string" || !pem.includes("-----BEGIN PRIVATE KEY-----")) {
     throw new WorkerError("Worker service configuration is unavailable.", 503);
   }
-  const normalized = pem.replace(/\\\\n/g, "\n");
+  const normalized = pem.replace(/\\n/g, "\n");
   const body = normalized
     .replace("-----BEGIN PRIVATE KEY-----", "")
     .replace("-----END PRIVATE KEY-----", "")
-    .replace(/\\s/g, "");
+    .replace(/\s/g, "");
   const standard = body.replace(/-/g, "+").replace(/_/g, "/");
   const padded = standard.padEnd(standard.length + ((4 - standard.length % 4) % 4), "=");
   try {
@@ -288,7 +288,7 @@ async function firestoreBatchGet(url, token, body) {
   }
   // Firestore batchGet is a streamed response: one JSON object per line.
   try {
-    return text.split(/\\r?\\n/).map((line) => line.trim()).filter(Boolean).map((line) => JSON.parse(line));
+    return text.split(/\r?\n/).map((line) => line.trim()).filter(Boolean).map((line) => JSON.parse(line));
   } catch (_) {
     throw new WorkerError("Database returned an invalid response.", 502);
   }
@@ -342,7 +342,7 @@ async function allocateSellerId(uid, env) {
 
       const oldId = stringField(profile, "sellerPublicId");
       if (oldId) {
-        if (!/^AM-SEL-\\d{6,}$/.test(oldId)) {
+        if (!/^AM-SEL-\d{6,}$/.test(oldId)) {
           throw new WorkerError("Existing Seller Public ID needs administrator review.", 409);
         }
         return oldId;
@@ -416,7 +416,7 @@ export default {
       return response({ error: "Not found." }, 404, origin);
     }
 
-    const match = (request.headers.get("authorization") || "").match(/^Bearer\\s+(.+)$/i);
+    const match = (request.headers.get("authorization") || "").match(/^Bearer\s+(.+)$/i);
     if (!match) return response({ error: "Firebase login required." }, 401, origin);
 
     try {
