@@ -1,0 +1,14 @@
+name = "amole-product-media-api"
+main = "src/index.js"
+compatibility_date = "2026-12-18"
+
+[vars]
+FIREBASE_PROJECT_ID = "amole-app"
+FIRESTORE_DATABASE_ID = "(default)"
+
+[[r2_buckets]]
+binding = "PRODUCT_MEDIA"
+bucket_name = "amole-products"
+
+[observability]
+enabled = true
