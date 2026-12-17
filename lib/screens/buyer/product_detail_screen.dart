@@ -1,6 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter/material.dart';
 import '../../constants/app_colors.dart';
 import '../../data/buyer_shopping_data.dart';
@@ -111,6 +110,14 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
   bool get _isInCart => BuyerShoppingData.cartItems.any((item) => item['id'] == _productId);
 
   void _addToCart({bool goToCart = false}) {
+    if (FirebaseAuth.instance.currentUser == null) {
+      Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => const MobileNumberScreen()),
+      );
+      return;
+    }
+
     BuyerShoppingData.addToCart(
       id: _productId,
       name: _name,
@@ -140,13 +147,6 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
 
   Future<void> _buyNow() async {
     if (FirebaseAuth.instance.currentUser == null) {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setString('pending_product_id', _productId);
-      await prefs.setString('pending_product_name', _name);
-      await prefs.setString('pending_product_price', _unitPrice.toString());
-      await prefs.setString('pending_seller_name', _seller);
-      await prefs.setInt('pending_product_quantity', quantity);
-
       if (!mounted) return;
       Navigator.push(
         context,
