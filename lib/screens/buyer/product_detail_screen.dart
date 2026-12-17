@@ -1,3 +1,4 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import '../../constants/app_colors.dart';
 import '../../data/buyer_shopping_data.dart';
@@ -10,6 +11,7 @@ class ProductDetailScreen extends StatefulWidget {
   final String price;
   final String sellerName;
   final ProductModel? product;
+  final String? productId;
 
   const ProductDetailScreen({
     super.key,
@@ -17,6 +19,7 @@ class ProductDetailScreen extends StatefulWidget {
     this.price = '₹0',
     this.sellerName = 'AMOLE Seller',
     this.product,
+    this.productId,
   });
 
   @override
@@ -25,8 +28,45 @@ class ProductDetailScreen extends StatefulWidget {
 
 class _ProductDetailScreenState extends State<ProductDetailScreen> {
   int quantity = 1;
+  ProductModel? _loadedProduct;
+  bool _isLoadingProduct = false;
+  bool _productUnavailable = false;
 
-  ProductModel? get _product => widget.product;
+  @override
+  void initState() {
+    super.initState();
+    if (widget.product == null && widget.productId != null && widget.productId!.isNotEmpty) {
+      _loadProductById(widget.productId!);
+    }
+  }
+
+  Future<void> _loadProductById(String id) async {
+    setState(() => _isLoadingProduct = true);
+    try {
+      final snapshot = await FirebaseFirestore.instance.collection('products').doc(id).get();
+      if (!mounted) return;
+      final data = snapshot.data();
+      if (!snapshot.exists || data == null || data['isActive'] != true) {
+        setState(() {
+          _isLoadingProduct = false;
+          _productUnavailable = true;
+        });
+        return;
+      }
+      setState(() {
+        _loadedProduct = ProductModel.fromMap(data, snapshot.id);
+        _isLoadingProduct = false;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _isLoadingProduct = false;
+        _productUnavailable = true;
+      });
+    }
+  }
+
+  ProductModel? get _product => widget.product ?? _loadedProduct;
 
   String get _name => _product?.name ?? widget.productName;
 
@@ -216,7 +256,27 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
           ),
         ],
       ),
-      body: SingleChildScrollView(
+      body: _isLoadingProduct
+          ? const Center(child: CircularProgressIndicator())
+          : _productUnavailable
+              ? Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(Icons.inventory_2_outlined, size: 64, color: AppColors.textLight),
+                        const SizedBox(height: 12),
+                        const Text('हे उत्पादन सध्या उपलब्ध नाही.', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                        const SizedBox(height: 8),
+                        const Text('उत्पादन काढले गेले असेल किंवा लिंक चुकीची असू शकते.'),
+                        const SizedBox(height: 16),
+                        ElevatedButton(onPressed: () => Navigator.pop(context), child: const Text('मागे जा')),
+                      ],
+                    ),
+                  ),
+                )
+              : SingleChildScrollView(
         child: Column(
           children: [
             // === फोटो ===
