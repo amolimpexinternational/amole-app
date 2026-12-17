@@ -76,6 +76,10 @@ class SellerStoreService {
         'category': category.trim(),
         'district': district.trim(),
         'pincode': pincode.trim(),
+        'description': description.trim(),
+        'logoUrl': logoUrl.trim(),
+        'city': city.trim(),
+        'isPublic': isPublic,
       }),
     );
 
