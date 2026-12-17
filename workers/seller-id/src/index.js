@@ -316,10 +316,34 @@ function integerField(doc, name) {
   return value === undefined ? NaN : Number(value);
 }
 
-async function allocateSellerId(uid, env) {
+function validateSellerProfile(input) {
+  if (!input || typeof input !== "object" || Array.isArray(input)) {
+    throw new WorkerError("Seller profile details are required.", 400);
+  }
+  const fields = {};
+  for (const name of ["shopName", "ownerName", "category", "district", "pincode"]) {
+    const value = typeof input[name] === "string" ? input[name].trim() : "";
+    const max = name === "shopName" || name === "ownerName" ? 120 : 80;
+    if (!value || value.length > max) {
+      throw new WorkerError("Seller profile details are invalid.", 400);
+    }
+    fields[name] = value;
+  }
+  if (!/^\d{6}$/.test(fields.pincode)) {
+    throw new WorkerError("Seller pincode must contain six digits.", 400);
+  }
+  return fields;
+}
+
+async function allocateSellerId(uid, phone, profileInput, env) {
+  if (typeof phone !== "string" || !/^\+[1-9]\d{7,14}$/.test(phone)) {
+    throw new WorkerError("A verified phone login is required.", 403);
+  }
+  const profileInputFields = validateSellerProfile(profileInput);
   const base = firestoreUrl(env);
   const profileName = base + "/sellerProfiles/" + encodeURIComponent(uid);
   const counterName = base + "/counters/sellerPublicId";
+  const userName = base + "/users/" + encodeURIComponent(uid);
   const accessToken = await googleAccessToken(env);
 
   for (let attempt = 0; attempt < 3; attempt += 1) {
@@ -329,56 +353,93 @@ async function allocateSellerId(uid, env) {
     let committed = false;
     try {
       const items = await firestoreBatchGet(base + ":batchGet", accessToken, {
-        documents: [profileName, counterName],
+        documents: [profileName, counterName, userName],
         transaction: tx.transaction,
       });
       const profile = items.find((item) => item.found?.name === profileName)?.found;
       const counter = items.find((item) => item.found?.name === counterName)?.found;
+      const user = items.find((item) => item.found?.name === userName)?.found;
 
-      if (!profile) throw new WorkerError("Seller profile is not ready for ID allocation.", 409);
-      if (stringField(profile, "ownerUid") !== uid) {
+      if (user && stringField(user, "role") !== "seller") {
+        throw new WorkerError("This account is already registered with another role.", 409);
+      }
+      if (profile && stringField(profile, "ownerUid") !== uid) {
         throw new WorkerError("Seller profile ownership verification failed.", 403);
       }
 
       const oldId = stringField(profile, "sellerPublicId");
-      if (oldId) {
-        if (!/^AM-SEL-\d{6,}$/.test(oldId)) {
-          throw new WorkerError("Existing Seller Public ID needs administrator review.", 409);
-        }
-        return oldId;
-      }
-      if (!counter) {
-        throw new WorkerError("Seller ID counter is not initialized.", 503);
+      if (oldId && !/^AM-SEL-\d{6,}$/.test(oldId)) {
+        throw new WorkerError("Existing Seller Public ID needs administrator review.", 409);
       }
 
-      const next = integerField(counter, "nextNumber");
+      let next = counter ? integerField(counter, "nextNumber") : 1;
       if (!Number.isSafeInteger(next) || next < 1 || !Number.isSafeInteger(next + 1)) {
         throw new WorkerError("Seller ID counter needs administrator review.", 503);
       }
-      const publicId = "AM-SEL-" + String(next).padStart(6, "0");
+      const publicId = oldId || ("AM-SEL-" + String(next).padStart(6, "0"));
+      const now = new Date().toISOString();
+      const profileFields = {
+        storeId: { stringValue: uid },
+        ownerUid: { stringValue: uid },
+        shopName: { stringValue: profileInputFields.shopName },
+        ownerName: { stringValue: profileInputFields.ownerName },
+        category: { stringValue: profileInputFields.category },
+        district: { stringValue: profileInputFields.district },
+        pincode: { stringValue: profileInputFields.pincode },
+        isPublic: { booleanValue: true },
+        isActive: { booleanValue: true },
+        sellerPublicId: { stringValue: publicId },
+        updatedAt: { timestampValue: now },
+      };
+      const profileMask = Object.keys(profileFields);
+      if (!profile) {
+        profileFields.createdAt = { timestampValue: now };
+        profileMask.push("createdAt");
+      }
+      if (!oldId) {
+        profileFields.publicIdCreatedAt = { timestampValue: now };
+        profileMask.push("publicIdCreatedAt");
+      }
+
+      const userFields = {
+        uid: { stringValue: uid },
+        phone: { stringValue: phone },
+        role: { stringValue: "seller" },
+        updatedAt: { timestampValue: now },
+      };
+      const userMask = Object.keys(userFields);
+      if (!user) {
+        userFields.createdAt = { timestampValue: now };
+        userMask.push("createdAt");
+      }
+
+      const writes = [
+        {
+          update: { name: profileName, fields: profileFields },
+          updateMask: { fieldPaths: profileMask },
+          currentDocument: { exists: Boolean(profile) },
+        },
+        {
+          update: { name: userName, fields: userFields },
+          updateMask: { fieldPaths: userMask },
+          currentDocument: { exists: Boolean(user) },
+        },
+      ];
+      if (!oldId) {
+        writes.push({
+          update: {
+            name: counterName,
+            fields: { nextNumber: { integerValue: String(next + 1) } },
+          },
+          updateMask: { fieldPaths: ["nextNumber"] },
+          currentDocument: { exists: Boolean(counter) },
+        });
+      }
 
       try {
         await firestorePost(base + ":commit", accessToken, {
           transaction: tx.transaction,
-          writes: [
-            {
-              update: {
-                name: counterName,
-                fields: { nextNumber: { integerValue: String(next + 1) } },
-              },
-              updateMask: { fieldPaths: ["nextNumber"] },
-            },
-            {
-              update: {
-                name: profileName,
-                fields: {
-                  sellerPublicId: { stringValue: publicId },
-                  publicIdCreatedAt: { timestampValue: new Date().toISOString() },
-                },
-              },
-              updateMask: { fieldPaths: ["sellerPublicId", "publicIdCreatedAt"] },
-            },
-          ],
+          writes,
         });
         committed = true;
         return publicId;
@@ -424,7 +485,18 @@ export default {
         throw new WorkerError("Worker service configuration is unavailable.", 503);
       }
       const claims = await verifyFirebaseToken(match[1], env.FIREBASE_PROJECT_ID);
-      const publicId = await allocateSellerId(claims.sub, env);
+      let profileInput;
+      try {
+        const bodyText = await request.text();
+        if (bodyText.length > 8192) {
+          throw new WorkerError("Seller profile details are too large.", 413);
+        }
+        profileInput = JSON.parse(bodyText);
+      } catch (error) {
+        if (error instanceof WorkerError) throw error;
+        throw new WorkerError("Seller profile details are invalid.", 400);
+      }
+      const publicId = await allocateSellerId(claims.sub, claims.phone_number, profileInput, env);
       return response({ sellerPublicId: publicId }, 200, origin);
     } catch (error) {
       const status = error instanceof WorkerError ? error.status : 502;
