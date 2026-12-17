@@ -5,9 +5,6 @@ import '../../constants/app_colors.dart';
 import '../../constants/app_strings.dart';
 import 'otp_screen.dart';
 import '../admin/admin_home_screen.dart'; // ✅ टेस्टिंगसाठी
-import '../channel_partner/channel_partner_home_screen.dart'; // ✅
-import '../franchise/franchise_home_screen.dart'; // ✅
-import '../seller/seller_home_screen.dart'; // ✅
 
 class MobileNumberScreen extends StatefulWidget {
   const MobileNumberScreen({super.key});
