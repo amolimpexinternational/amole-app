@@ -106,7 +106,7 @@ class _SellerProfileDetailScreenState extends State<SellerProfileDetailScreen> {
 
     setState(() => _isSaving = true);
     try {
-      await _storeService.savePublicProfile(
+      final sellerPublicId = await _storeService.savePublicProfile(
         shopName: _shopNameController.text,
         ownerName: _ownerNameController.text,
         category: _selectedCategory,
@@ -119,8 +119,8 @@ class _SellerProfileDetailScreenState extends State<SellerProfileDetailScreen> {
         SnackBar(
           content: Text(
             _selectedPlan == 'Free Plan'
-                ? 'प्रोफाइल Firestore मध्ये सेव्ह झाली.'
-                : 'प्रोफाइल सेव्ह झाली. निवडलेल्या प्लॅनचे पेमेंट/अॅक्टिव्हेशन अजून जोडलेले नाही.',
+                ? 'प्रोफाइल सेव्ह झाली. तुमचा Seller ID: $sellerPublicId'
+                : 'प्रोफाइल सेव्ह झाली. Seller ID: $sellerPublicId. निवडलेल्या प्लॅनचे पेमेंट/अॅक्टिव्हेशन अजून जोडलेले नाही.',
           ),
           backgroundColor: Colors.green,
         ),
