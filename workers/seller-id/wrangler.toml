@@ -1,0 +1,10 @@
+name = "amole-seller-id-api"
+main = "src/index.js"
+compatibility_date = "2026-12-18"
+
+[vars]
+FIREBASE_PROJECT_ID = "amole-app"
+FIRESTORE_DATABASE_ID = "(default)"
+
+[observability]
+enabled = true
