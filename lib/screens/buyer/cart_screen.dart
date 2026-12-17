@@ -103,9 +103,30 @@ class _CartScreenState extends State<CartScreen> {
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Container(width: 76, height: 76,
-                  decoration: BoxDecoration(color: AppColors.lightGrey, borderRadius: BorderRadius.circular(10)),
-                  child: const Icon(Icons.shopping_bag_outlined, size: 38, color: AppColors.primaryBlue)),
+                Container(
+                  width: 76,
+                  height: 76,
+                  decoration: BoxDecoration(
+                    color: AppColors.lightGrey,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  clipBehavior: Clip.antiAlias,
+                  child: (item['image'] as String? ?? '').trim().isNotEmpty
+                      ? Image.network(
+                          (item['image'] as String).trim(),
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, _, _) => const Icon(
+                            Icons.shopping_bag_outlined,
+                            size: 38,
+                            color: AppColors.primaryBlue,
+                          ),
+                        )
+                      : const Icon(
+                          Icons.shopping_bag_outlined,
+                          size: 38,
+                          color: AppColors.primaryBlue,
+                        ),
+                ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
