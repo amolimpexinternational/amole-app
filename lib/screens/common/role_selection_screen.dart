@@ -6,7 +6,6 @@ import '../../constants/app_strings.dart';
 import '../../services/auth_service.dart'; // ✅ नवीन इम्पोर्ट
 import 'terms_screen.dart';
 import 'contact_screen.dart';
-import '../admin/admin_home_screen.dart';
 import '../channel_partner/channel_partner_home_screen.dart';
 import '../franchise/franchise_home_screen.dart';
 import '../seller/seller_type_selection_screen.dart';
@@ -213,7 +212,6 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen> {
               Wrap(
                 alignment: WrapAlignment.center,
                 children: [
-                  _testingShortcut('Admin Login', Icons.admin_panel_settings_outlined, const AdminHomeScreen()),
                   _testingShortcut('CP Login', Icons.handshake_outlined, const ChannelPartnerHomeScreen()),
                   _testingShortcut('Franchise Login', Icons.business_outlined, const FranchiseHomeScreen()),
                 ],
