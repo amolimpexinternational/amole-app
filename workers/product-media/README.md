@@ -16,14 +16,9 @@
 
 ## Worker secrets
 
-Cloudflare Worker Secrets मध्ये खालील दोन Secrets configure करणे आवश्यक आहे:
+या Worker ला कोणतेही Google Service Account Secret किंवा Private Key लागत नाही. Seller चा Firebase ID Token वापरून Firestore REST API कडून Product document वाचला जातो. त्यामुळे Firestore Security Rules लागू राहतात आणि Service Account/IAM key व्यवस्थापनाची गरज नाही.
 
-- `GOOGLE_SERVICE_ACCOUNT_EMAIL`
-- `GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY`
-
-हीच नावे Seller ID Worker मध्ये वापरली आहेत. Private Key फक्त Cloudflare Secret मध्ये द्यावी; GitHub किंवा Chat मध्ये कधीही ठेवू नये.
-
-Service Account ला Firestore मधील `products/{productId}` document वाचण्यापुरता आवश्यक किमान IAM access द्यावा. IAM बदलण्यापूर्वी Google Cloud billing/charges तपासून स्वतंत्र मंजुरी घ्यावी. Firebase Spark plan मुळे Google Cloud API वापर आपोआप मोफत होत नाही.
+Cloudflare Worker मध्ये फक्त `wrangler.toml` मधील Firebase project/database variables आणि R2 binding configure असणे आवश्यक आहे.
 
 ## Endpoints
 
@@ -43,7 +38,7 @@ Service Account ला Firestore मधील `products/{productId}` document �
 - `extra-3`
 - `extra-4`
 
-Worker Firebase ID Token ची signature, issuer, audience आणि expiry तपासतो. त्यानंतर Firestore मधील Product document वाचून `sellerId` हा Login UID शी जुळतो का ते तपासतो. फक्त त्या Product चा मालक फोटो Upload करू शकतो.
+Worker Firebase ID Token ची signature, issuer, audience आणि expiry तपासतो. त्याच Firebase ID Token ने Firestore REST API मधून Product document वाचतो. Firestore Security Rules अंतर्गत Login केलेल्या Seller ला स्वतःचा Product वाचण्याची परवानगी असणे आवश्यक आहे. त्यानंतर `sellerId` हा Login UID शी जुळतो का ते Worker तपासतो. फक्त त्या Product चा मालक फोटो Upload करू शकतो.
 
 फोटो कमाल 500 KB, JPEG content type आणि JPEG file signature तपासूनच R2 मध्ये लिहिला जातो. Object key Worker स्वतः तयार करतो:
 
@@ -62,9 +57,8 @@ Product photos या सार्वजनिक Catalog content असल्�
 
 1. Cloudflare account मध्ये Worker तयार/Deploy करण्याची परवानगी.
 2. `amole-products` R2 binding जोडणे.
-3. Firestore read-only service account आणि सुरक्षित Secrets.
-4. Google Cloud API/IAM/billing तपासणी.
-5. Worker URL मिळाल्यावर Flutter App मध्ये endpoint जोडणे.
-6. Seller upload, दुसऱ्या Seller चा product वापरून नकार, invalid JPEG, 500 KB पेक्षा मोठा फोटो, public image GET या चाचण्या.
+3. Firestore Security Rules मध्ये Login केलेल्या Seller ला स्वतःचा Product document वाचता येतो याची खात्री.
+4. Worker URL मिळाल्यावर Flutter App मध्ये endpoint जोडणे.
+5. Seller upload, दुसऱ्या Seller चा product वापरून नकार, invalid JPEG, 500 KB पेक्षा मोठा फोटो, public image GET या चाचण्या.
 
-**कोणताही Worker deploy, Secret configure, IAM/billing बदल किंवा DNS/custom-domain बदल या source-code कामातून आपोआप होत नाहीत. त्यासाठी स्वतंत्र मंजुरी आणि प्रत्यक्ष चाचणी आवश्यक आहे.**
+**Worker deploy, R2 binding configure किंवा DNS/custom-domain बदल या source-code कामातून आपोआप होत नाहीत. त्यासाठी स्वतंत्र मंजुरी आणि प्रत्यक्ष चाचणी आवश्यक आहे.**
