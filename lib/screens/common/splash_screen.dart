@@ -6,7 +6,6 @@ import '../buyer/buyer_home_screen.dart';
 import '../seller/seller_home_screen.dart';
 import '../franchise/franchise_home_screen.dart';
 import '../channel_partner/channel_partner_home_screen.dart';
-import '../admin/admin_home_screen.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -59,7 +58,9 @@ class _SplashScreenState extends State<SplashScreen>
           nextScreen = const ChannelPartnerHomeScreen();
           break;
         case 'admin':
-          nextScreen = const AdminHomeScreen();
+          // जुन्या सेव्ह केलेल्या Admin role मुळे पासवर्ड स्क्रीन टाळली जाऊ नये.
+          await prefs.remove('selected_role');
+          nextScreen = const OnboardingScreen();
           break;
         default:
           nextScreen = const OnboardingScreen();
