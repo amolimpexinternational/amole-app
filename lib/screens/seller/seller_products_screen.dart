@@ -32,20 +32,55 @@ class _SellerProductsScreenState extends State<SellerProductsScreen> {
     }).toList();
   }
 
-  void _toggleActive(ProductModel p) {
-    setState(() => p.isActive = !p.isActive);
+  Future<void> _toggleActive(ProductModel p) async {
+    final newValue = !p.isActive;
+    final user = FirebaseAuth.instance.currentUser;
+
+    try {
+      if (user != null) {
+        await ProductService().updateProduct(p.id, {'isActive': newValue});
+      } else {
+        setState(() => p.isActive = newValue);
+      }
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(newValue ? '${p.name} Active केला' : '${p.name} Inactive केला'),
+        ),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Status बदलता आला नाही: $e'), backgroundColor: Colors.red),
+      );
+    }
   }
 
-  void _togglePromoterAdd(ProductModel p) {
-    setState(() => p.isPromoterAdd = !p.isPromoterAdd);
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(p.isPromoterAdd 
-          ? '${p.name} - प्रमोटर जोड सुरू (५% कमिशन)' 
-          : '${p.name} - प्रमोटर जोड बंद'),
-        backgroundColor: p.isPromoterAdd ? Colors.purple : Colors.grey,
-      ),
-    );
+  Future<void> _togglePromoterAdd(ProductModel p) async {
+    final newValue = !p.isPromoterAdd;
+    final user = FirebaseAuth.instance.currentUser;
+
+    try {
+      if (user != null) {
+        await ProductService().updateProduct(p.id, {'isPromoterAdd': newValue});
+      } else {
+        setState(() => p.isPromoterAdd = newValue);
+      }
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(newValue
+              ? '${p.name} - प्रमोटर जोड सुरू (५% कमिशन)'
+              : '${p.name} - प्रमोटर जोड बंद'),
+          backgroundColor: newValue ? Colors.purple : Colors.grey,
+        ),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Promoter Status बदलता आला नाही: $e'), backgroundColor: Colors.red),
+      );
+    }
   }
 
   void _deleteProduct(ProductModel p) {
@@ -57,12 +92,26 @@ class _SellerProductsScreenState extends State<SellerProductsScreen> {
         actions: [
           TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
           TextButton(
-            onPressed: () {
-              setState(() => ProductDatabase.deleteProduct(p.id));
-              Navigator.pop(context);
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text('${p.name} delete झाला'), backgroundColor: Colors.red),
-              );
+            onPressed: () async {
+              final user = FirebaseAuth.instance.currentUser;
+              try {
+                if (user != null) {
+                  await ProductService().deleteProduct(p.id);
+                } else {
+                  ProductDatabase.deleteProduct(p.id);
+                }
+                if (!mounted) return;
+                Navigator.pop(context);
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(content: Text('${p.name} delete झाला'), backgroundColor: Colors.red),
+                );
+              } catch (e) {
+                if (!mounted) return;
+                Navigator.pop(context);
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(content: Text('Product delete करता आला नाही: $e'), backgroundColor: Colors.red),
+                );
+              }
             },
             child: const Text('Delete', style: TextStyle(color: Colors.red)),
           ),
