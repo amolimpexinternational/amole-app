@@ -35,18 +35,6 @@ class _MobileNumberScreenState extends State<MobileNumberScreen> {
     String? roleToSave;
 
     switch (phone) {
-      case '8888888888':
-        destination = const SellerHomeScreen();
-        roleToSave = 'seller';
-        break;
-      case '7777777777':
-        destination = const FranchiseHomeScreen();
-        roleToSave = 'franchise';
-        break;
-      case '6666666666':
-        destination = const ChannelPartnerHomeScreen();
-        roleToSave = 'channel_partner';
-        break;
       case '9657741742':
         destination = const AdminHomeScreen();
         roleToSave = 'admin';
@@ -74,10 +62,7 @@ class _MobileNumberScreenState extends State<MobileNumberScreen> {
     final phone = _phoneController.text.trim();
 
     // ✅ टेस्टिंग नंबर तपासा (OTP शिवाय थेट पुढे)
-    if (phone == '8888888888' ||
-        phone == '7777777777' ||
-        phone == '6666666666' ||
-        phone == '9657741742') {
+    if (phone == '9657741742') {
       _handleTestNumber(phone);
       return;
     }
