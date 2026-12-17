@@ -43,8 +43,14 @@ async function getFirebaseKey(kid) {
   let key = jwksCache.keys.find((item) => item.kid === kid);
   if (!key) {
     jwksCache = null;
-    return getFirebaseKey(kid);
+    const result = await fetch(FIREBASE_JWKS_URL);
+    if (!result.ok) throw new HttpError("Token verification unavailable.", 503);
+    const data = await result.json();
+    const maxAge = Number((result.headers.get("cache-control") || "").match(/max-age=(\\d+)/)?.[1] || 3600);
+    jwksCache = { keys: data.keys || [], expiresAt: Date.now() + Math.min(maxAge, 86400) * 1000 };
+    key = jwksCache.keys.find((item) => item.kid === kid);
   }
+  if (!key) throw new HttpError("Invalid Firebase token.", 401);
   return key;
 }
 
@@ -177,8 +183,11 @@ export default {
       if (!ALLOWED_SLOTS.has(slot)) throw new HttpError("Invalid image slot.", 400);
       await verifyProductOwner(env, claims.sub, productId);
 
-      const declaredLength = Number(request.headers.get("content-length") || 0);
-      if (declaredLength > MAX_IMAGE_BYTES) throw new HttpError("Image must be 500 KB or smaller.", 413);
+      const contentLength = request.headers.get("content-length");
+      const declaredLength = Number(contentLength || 0);
+      if (!contentLength || !Number.isSafeInteger(declaredLength) || declaredLength < 1 || declaredLength > MAX_IMAGE_BYTES) {
+        throw new HttpError("Image must be between 1 byte and 500 KB.", 413);
+      }
       if ((request.headers.get("content-type") || "").split(";")[0].trim().toLowerCase() !== "image/jpeg") {
         throw new HttpError("Only compressed JPEG images are accepted.", 415);
       }
