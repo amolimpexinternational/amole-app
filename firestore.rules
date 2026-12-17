@@ -18,8 +18,12 @@ service cloud.firestore {
       allow create, update, delete: if false;
     }
 
-    // Public seller profile fields may be read only while the profile is
-    // explicitly public and active. The owner may read their own profile.
+    // IMPORTANT: Firestore Rules allow or deny an entire document; they do
+    // not hide individual fields. Keep this document limited to public
+    // seller-profile data only (including any fields visible to anonymous
+    // visitors). Store private seller data in a separate private document.
+    // Public reads require the profile to be explicitly public and active.
+    // The owner may also read their own profile.
     // Client writes remain disabled until trusted seller authorization and
     // field validation are implemented.
     match /sellerProfiles/{storeId} {
@@ -29,8 +33,9 @@ service cloud.firestore {
       allow create, update, delete: if false;
     }
 
-    // Product documents are public only when active and attached to an
-    // active, public seller profile. Owners may read their own products.
+    // Product documents are readable as whole documents when active and
+    // attached to an active, public seller profile. Do not put private data
+    // in product documents. Owners may read their own products.
     // Writes remain disabled until server-verified seller ownership exists.
     match /products/{productId} {
       allow get, list: if
