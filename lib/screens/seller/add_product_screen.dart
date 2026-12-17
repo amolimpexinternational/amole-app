@@ -8,6 +8,7 @@ import '../../constants/app_colors.dart';
 import '../../data/product_database.dart';
 import '../../models/product_model.dart';
 import '../../services/product_service.dart';
+import '../../services/product_media_service.dart';
 
 class AddProductScreen extends StatefulWidget {
   const AddProductScreen({super.key});
@@ -361,11 +362,67 @@ class _AddProductScreenState extends State<AddProductScreen> {
         isPromoterAdd: _promoterAdd,
       );
 
+      final selectedImages = <File>[
+        if (_mainImage != null) _mainImage!,
+        ..._extraImages,
+      ];
+      final mediaService = ProductMediaService();
+
+      if (currentUser != null &&
+          selectedImages.isNotEmpty &&
+          !mediaService.isConfigured) {
+        throw Exception(
+          'फोटो अपलोड करण्यासाठी Cloudflare Worker URL सेट करणे बाकी आहे. '
+          'फोटो अपलोड सेवा सुरू होईपर्यंत फोटो न निवडता Product सेव्ह करू शकता.',
+        );
+      }
+
       var savedProduct = p;
       if (currentUser != null) {
-        // Firestore कडून मिळालेला कायमस्वरूपी Document ID ProductModel मध्ये ठेवायचा.
+        // आधी Firestore Document तयार करायचा; Worker मालकी तपासण्यासाठी हाच ID वापरतो.
         final productId = await ProductService().addProduct(p.toMap());
         savedProduct = p.copyWith(id: productId);
+
+        if (selectedImages.isNotEmpty) {
+          final uploadedUrls = <String>[];
+          final uploadErrors = <String>[];
+
+          for (var index = 0; index < selectedImages.length; index++) {
+            final slot = index == 0 ? 'main' : 'extra-$index';
+            try {
+              // Crop न केलेला फोटोसुद्धा Worker च्या 500 KB JPEG मर्यादेत आणायचा.
+              final compressedFile =
+                  await _compressProductImage(selectedImages[index]);
+              final imageUrl = await mediaService.uploadProductImage(
+                imageFile: compressedFile,
+                productId: productId,
+                slot: slot,
+              );
+              uploadedUrls.add(imageUrl);
+            } catch (error) {
+              uploadErrors.add(error.toString());
+            }
+          }
+
+          if (uploadedUrls.isNotEmpty) {
+            await ProductService().updateProduct(productId, {
+              'image': uploadedUrls.first,
+              'images': uploadedUrls,
+            });
+            savedProduct = savedProduct.copyWith(
+              image: uploadedUrls.first,
+              images: uploadedUrls,
+            );
+          }
+
+          if (uploadErrors.isNotEmpty) {
+            throw Exception(
+              'Product सेव्ह झाला; पण ${uploadErrors.length} फोटो अपलोड झाले नाहीत. '
+              '${uploadedUrls.length} फोटो यशस्वी झाले. '
+              'कृपया Seller Products मध्ये Product तपासा.',
+            );
+          }
+        }
       }
 
       // जुनी Local Demo सुविधा कायम ठेवली आहे.
