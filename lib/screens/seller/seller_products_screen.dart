@@ -277,6 +277,9 @@ class _SellerProductsScreenState extends State<SellerProductsScreen> {
                   itemCount: products.length,
                   itemBuilder: (context, index) {
                     final p = products[index];
+                    final productImageUrl = p.image.trim().isNotEmpty
+                        ? p.image.trim()
+                        : (p.images.isNotEmpty ? p.images.first.trim() : '');
                     final isOutOfStock = p.stock <= 0;
                     
                     // किंमत गणित
@@ -303,14 +306,39 @@ class _SellerProductsScreenState extends State<SellerProductsScreen> {
                           Row(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              // Product Image Icon
+                              // Product Image
                               Container(
-                                width: 50, height: 50,
+                                width: 50,
+                                height: 50,
                                 decoration: BoxDecoration(
-                                  color: p.isActive ? AppColors.primaryBlue.withValues(alpha: 0.1) : Colors.grey.shade200,
+                                  color: p.isActive
+                                      ? AppColors.primaryBlue.withValues(alpha: 0.1)
+                                      : Colors.grey.shade200,
                                   borderRadius: BorderRadius.circular(10),
                                 ),
-                                child: Icon(Icons.inventory_2_outlined, color: p.isActive ? AppColors.primaryBlue : Colors.grey, size: 24),
+                                clipBehavior: Clip.antiAlias,
+                                child: productImageUrl.isNotEmpty
+                                    ? Image.network(
+                                        productImageUrl,
+                                        width: 50,
+                                        height: 50,
+                                        fit: BoxFit.cover,
+                                        errorBuilder: (context, error, stackTrace) =>
+                                            Icon(
+                                          Icons.inventory_2_outlined,
+                                          color: p.isActive
+                                              ? AppColors.primaryBlue
+                                              : Colors.grey,
+                                          size: 24,
+                                        ),
+                                      )
+                                    : Icon(
+                                        Icons.inventory_2_outlined,
+                                        color: p.isActive
+                                            ? AppColors.primaryBlue
+                                            : Colors.grey,
+                                        size: 24,
+                                      ),
                               ),
                               const SizedBox(width: 12),
 
